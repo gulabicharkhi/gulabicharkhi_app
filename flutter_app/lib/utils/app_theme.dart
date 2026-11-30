@@ -18,7 +18,10 @@ class AppColors {
   // Text colors
   static const Color textDark = Color(0xFF1A1A2E);
   static const Color textGrey = Color(0xFF9E9E9E);
+  static const Color textMuted = Color(0xFF7A7389);   // subtitles on auth screens
   static const Color textPink = Color(0xFFE91E8C);
+  static const Color fieldFill = Color(0xFFFBF6FA);   // input fill inside white cards
+  static const Color fieldBorder = Color(0xFFF1DCEA);
   
   // Status colors
   static const Color success = Color(0xFF4CAF50);
@@ -31,7 +34,9 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       scaffoldBackgroundColor: AppColors.bgPink,
-      fontFamily: 'SF Pro Display',
+      // Inter (bundled in assets/fonts) with a sans-serif fallback
+      fontFamily: 'Inter',
+      fontFamilyFallback: const ['Roboto', 'sans-serif'],
       colorScheme: const ColorScheme.light(
         primary: AppColors.primaryPink,
         secondary: AppColors.primaryPurple,

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../utils/app_theme.dart';
 import '../services/battle_service.dart';
 import '../widgets/leaderboard_sheet.dart';
 
@@ -12,6 +11,8 @@ import '../widgets/leaderboard_sheet.dart';
 ///   accepted → both captains "Start Battle"
 ///   live     → score + "Claim Cut" + live feed (auto refresh 10s)
 ///              + floating PLAYERS panel (side drawer) with quick-claim
+///              Captain: claims for any player of their team, ends the match
+///              Player : claims their OWN cut, approves/rejects when they are the defeated player
 ///   final    → result + winner banner + stats
 class MatchDetailScreen extends StatefulWidget {
   final String matchId;
@@ -35,6 +36,12 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   // Players side panel state
   bool _panelOpen = false;
 
+  // My role in this match: captain | player | viewer
+  String get _mySide => (_m?['mySide'] ?? '').toString();      // challenger | opponent | ''
+  String get _myId   => (_m?['myUserId'] ?? '').toString();
+  bool get _iAmCaptain => _m?['myCaptainRole'] != null;
+  bool get _iAmPlayer  => _mySide.isNotEmpty && !_iAmCaptain;
+
   // Animation for LIVE pulsing dot
   late final AnimationController _pulse;
   late final Animation<double>    _pulseAnim;
@@ -47,13 +54,21 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       ..repeat(reverse: true);
     _pulseAnim = Tween(begin: 0.5, end: 1.0).animate(_pulse);
     _load();
-    _timer = Timer.periodic(const Duration(seconds: 10), (_) {
+    // LIVE match: refresh every 3s so claims / approvals / player scores show up almost instantly.
+    // Other states refresh every ~9s.
+    _timer = Timer.periodic(const Duration(seconds: 3), (_) {
       final st = _m?['status'];
-      if (st == 'live' || st == 'accepted' || st == 'pending') {
+      _tick++;
+      if (st == 'live') {
+        _load(silent: true);
+      } else if ((st == 'accepted' || st == 'pending') && _tick % 3 == 0) {
         _load(silent: true);
       }
     });
   }
+
+  int  _tick = 0;
+  bool _fetching = false;
 
   @override
   void dispose() {
@@ -63,8 +78,11 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   }
 
   Future<void> _load({bool silent = false}) async {
+    if (silent && _fetching) return; // a slow request must not pile up
+    _fetching = true;
     if (!silent) setState(() => _loading = true);
     final res = await BattleService.detail(widget.matchId);
+    _fetching = false;
     if (!mounted) return;
     if (res['success'] != true) {
       if (silent && _m != null) return;
@@ -154,12 +172,19 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
 
   // ── bout sheet: who won (own team), who lost (opposing team) ──────
   Future<Map<String, List<String>>?> _openBoutSheet(Map<String, dynamic> m) {
-    final myRole = (m['myCaptainRole'] ?? '').toString();
     final rosters = BattleService.asMap(m['rosters']) ?? {};
     final ch = BattleService.asMap(m['challengerTeam']) ?? {};
     final op = BattleService.asMap(m['opponentTeam']) ?? {};
-    final iAmChallenger = myRole == 'challenger';
+    final iAmChallenger = _mySide == 'challenger';
     final myPlayers  = BattleService.asList(rosters[iAmChallenger ? 'challenger' : 'opponent']);
+    // A normal player can only claim their own cut -> winner is locked to them
+    String? lockedId, lockedName;
+    if (_iAmPlayer) {
+      lockedId = _myId;
+      for (final p in myPlayers) {
+        if ((p['id'] ?? '').toString() == _myId) lockedName = (p['name'] ?? '').toString();
+      }
+    }
     final oppPlayers = BattleService.asList(rosters[iAmChallenger ? 'opponent' : 'challenger']);
     final myName  = ((iAmChallenger ? ch['name'] : op['name']) ?? '').toString();
     final oppName = ((iAmChallenger ? op['name'] : ch['name']) ?? '').toString();
@@ -173,6 +198,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         oppTeamName: oppName,
         myPlayers: myPlayers,
         oppPlayers: oppPlayers,
+        lockedWinnerId: lockedId,
+        lockedWinnerName: lockedName,
       ),
     );
   }
@@ -188,7 +215,9 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         title: const Text('Claim Cut ✂️',
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
         content: Text(
-          '$winnerName (your team) cut $loserName\'s kite?',
+          winnerId == _myId
+              ? 'You cut $loserName\'s kite?'
+              : '$winnerName (your team) cut $loserName\'s kite?',
           style: const TextStyle(fontSize: 13.5, color: Color(0xFF555555)),
         ),
         actions: [
@@ -218,7 +247,6 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   @override
   Widget build(BuildContext context) {
     final isLive = _m?['status'] == 'live';
-    final isCaptain = _m?['myCaptainRole'] != null;
     final showPanel = isLive; // panel visible during live match for all, claim only for captains
 
     return Scaffold(
@@ -314,9 +342,11 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     final m = _m;
     if (m == null) return const SizedBox.shrink();
 
-    final myRole = (m['myCaptainRole'] ?? '').toString();
-    final isCaptain = myRole == 'challenger' || myRole == 'opponent';
-    final iAmChallenger = myRole == 'challenger';
+    final isCaptain = _iAmCaptain;
+    final isPlayer  = _iAmPlayer;
+    // A viewer (not in either team) sees the challenger on the "my" side
+    final iAmChallenger = _mySide != 'opponent';
+    final isViewer = _mySide.isEmpty;
 
     final rosters = BattleService.asMap(m['rosters']) ?? {};
     final ch = BattleService.asMap(m['challengerTeam']) ?? {};
@@ -391,7 +421,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               ]),
             ),
 
-            if (isCaptain)
+            if (isCaptain || isPlayer)
               Container(
                 margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
@@ -400,14 +430,16 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   borderRadius: BorderRadius.circular(10),
                   border: Border.all(color: const Color(0xFFFBBF24), width: 1),
                 ),
-                child: const Row(children: [
-                  Icon(Icons.info_outline_rounded,
+                child: Row(children: [
+                  const Icon(Icons.info_outline_rounded,
                       size: 14, color: Color(0xFFB45309)),
-                  SizedBox(width: 6),
+                  const SizedBox(width: 6),
                   Expanded(
                     child: Text(
-                      'Tap a player from your team, then tap an opponent to claim a cut.',
-                      style: TextStyle(
+                      isCaptain
+                          ? 'Tap a player from your team, then tap an opponent to claim a cut.'
+                          : 'Tap your own name, then tap the opponent whose kite you cut.',
+                      style: const TextStyle(
                           fontSize: 11, color: Color(0xFFB45309)),
                     ),
                   ),
@@ -421,7 +453,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   // ── My Team ──────────────────────────────────────────────
                   _panelTeamSection(
                     teamName: myTeamName,
-                    label: 'Your Team',
+                    label: isViewer ? 'Team' : 'Your Team',
                     labelColor: const Color(0xFF15803D),
                     players: myPlayers,
                     statsMap: statsMap,
@@ -436,7 +468,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   // ── Opponent Team ─────────────────────────────────────────
                   _panelTeamSection(
                     teamName: oppTeamName,
-                    label: 'Opponent',
+                    label: isViewer ? 'Team' : 'Opponent',
                     labelColor: const Color(0xFFB91C1C),
                     players: oppTeamPlayers,
                     statsMap: statsMap,
@@ -503,14 +535,17 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               final pid = (p['id'] ?? '').toString();
               final pname = (p['name'] ?? '').toString();
               final stat = statsMap[pid];
-              final wins   = stat?['wins']   as int? ?? 0;
-              final losses = stat?['losses'] as int? ?? 0;
+              final wins    = (stat?['wins']    as num?)?.toInt() ?? 0;
+              final losses  = (stat?['losses']  as num?)?.toInt() ?? 0;
+              final pending = (stat?['pending'] as num?)?.toInt() ?? 0;
 
               return _playerRow(
                 pid: pid,
                 name: pname,
+                isTeamCaptain: p['isCaptain'] == true,
                 wins: wins,
                 losses: losses,
+                pending: pending,
                 isMyTeam: isMyTeam,
                 isCaptain: isCaptain,
                 oppTeamPlayers: oppTeamPlayers,
@@ -525,19 +560,23 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   Widget _playerRow({
     required String pid,
     required String name,
+    bool isTeamCaptain = false,
     required int wins,
     required int losses,
+    int pending = 0,
     required bool isMyTeam,
     required bool isCaptain,
     required List<Map<String, dynamic>> oppTeamPlayers,
     required String oppTeamName,
   }) {
-    final hasStats = wins > 0 || losses > 0;
+    final isMe = pid == _myId;
+    // Captain can claim for anyone on their team; a player only for themselves
+    final canClaimFor = isMyTeam && (isCaptain || isMe) && oppTeamPlayers.isNotEmpty;
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: GestureDetector(
-        onTap: (isCaptain && isMyTeam && oppTeamPlayers.isNotEmpty)
+        onTap: canClaimFor
             ? () => _showOpponentPicker(
                   winnerId: pid,
                   winnerName: name,
@@ -548,12 +587,12 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
           decoration: BoxDecoration(
-            color: (isCaptain && isMyTeam)
+            color: canClaimFor
                 ? const Color(0xFFF0FDF4)
                 : const Color(0xFFFAFAFA),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(
-              color: (isCaptain && isMyTeam)
+              color: canClaimFor
                   ? const Color(0xFF86EFAC)
                   : const Color(0xFFEEEEEE),
               width: 1,
@@ -584,17 +623,37 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             const SizedBox(width: 10),
             // Name
             Expanded(
-              child: Text(name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A1A1A))),
+              child: Row(children: [
+                Flexible(
+                  child: Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFF1A1A1A))),
+                ),
+                if (isTeamCaptain) _roleChip('C', const Color(0xFFB45309)),
+                if (isMe) _roleChip('YOU', _pink),
+              ]),
             ),
-            // Cuts stats
-            if (hasStats) ...[
-              Container(
+            // Cuts stats (always visible, 0W · 0L too)
+            if (pending > 0) ...[
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF3CD),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: Text('⏳$pending',
+                      style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFFB45309))),
+                ),
+                const SizedBox(width: 4),
+            ],
+            Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: const Color(0xFFDCFCE7),
@@ -619,13 +678,128 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                         fontWeight: FontWeight.w900,
                         color: Color(0xFFB91C1C))),
               ),
-            ] else if (isCaptain && isMyTeam) ...[
+            if (canClaimFor) ...[
+              const SizedBox(width: 6),
               const Icon(Icons.arrow_forward_ios_rounded,
                   size: 13, color: Color(0xFFBBBBBB)),
             ],
           ]),
         ),
       ),
+    );
+  }
+
+  Widget _roleChip(String label, Color color) => Container(
+        margin: const EdgeInsets.only(left: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: Text(label,
+            style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: color)),
+      );
+
+  // ── "Your role" card: captain / player + my own full score in this match ───
+  int _iv(dynamic v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
+
+  Widget _roleBanner(Map<String, dynamic> m, String status) {
+    if (_mySide.isEmpty || status == 'cancelled') return const SizedBox.shrink();
+    final team = BattleService.asMap(m[_mySide == 'challenger' ? 'challengerTeam' : 'opponentTeam']) ?? {};
+    final board = BattleService.asList(m['playerBoard']);
+    Map<String, dynamic>? me;
+    for (final p in board) {
+      if ((p['id'] ?? '').toString() == _myId) me = p;
+    }
+    final w        = _iv(me?['wins']);            // kites I cut (approved)
+    final l        = _iv(me?['losses']);          // my kites that got cut
+    final claims   = _iv(me?['claims']);          // claims I sent
+    final approved = _iv(me?['claimsApproved']);
+    final rejected = _iv(me?['claimsRejected']);
+    final pending  = _iv(me?['claimsPending']);
+    final role = _iAmCaptain ? 'Captain' : 'Player';
+    final hint = status == 'live'
+        ? (_iAmCaptain
+            ? 'You can claim cuts for any player and end the match.'
+            : 'Cut an opponent kite? Tap “I cut a kite” — they or their captain will confirm.')
+        : status == 'final'
+            ? 'Match finished. Your score is saved on your profile.'
+            : 'You will play once the captains start the match.';
+
+    Widget tile(String value, String label, Color color) => Expanded(
+          child: Column(children: [
+            Text(value,
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: color)),
+            const SizedBox(height: 2),
+            Text(label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    fontSize: 9, color: Color(0xFF9E9E9E), fontWeight: FontWeight.w800)),
+          ]),
+        );
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFFCE4F1)),
+      ),
+      child: Column(children: [
+        Row(children: [
+          Container(
+            width: 40, height: 40,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(colors: [_pink, _purple]),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(_iAmCaptain ? Icons.shield_rounded : Icons.sports_rounded,
+                color: Colors.white, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('You are $role of ${_tname(team)}',
+                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: Color(0xFF1A1A1A))),
+              const SizedBox(height: 2),
+              Text(hint, style: const TextStyle(fontSize: 11.5, color: Color(0xFF9E9E9E))),
+            ]),
+          ),
+        ]),
+        if (status == 'live' || status == 'final') ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF5FA),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(children: [
+              const Text('MY SCORE',
+                  style: TextStyle(
+                      fontSize: 10,
+                      letterSpacing: 1,
+                      fontWeight: FontWeight.w900,
+                      color: _pink)),
+              const SizedBox(height: 8),
+              Row(children: [
+                tile('$w', 'KITES CUT', const Color(0xFF15803D)),
+                tile('$l', 'KITES LOST', const Color(0xFFB91C1C)),
+                tile('$claims', 'CLAIMS SENT', _purple),
+                tile('$pending', 'WAITING', const Color(0xFFB45309)),
+              ]),
+              if (approved > 0 || rejected > 0) ...[
+                const SizedBox(height: 8),
+                Text('$approved approved · $rejected rejected',
+                    style: const TextStyle(
+                        fontSize: 11, color: Color(0xFF9E9E9E), fontWeight: FontWeight.w700)),
+              ],
+            ]),
+          ),
+        ],
+      ]),
     );
   }
 
@@ -667,10 +841,17 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   // ── header ────────────────────────────────────────────────────────────────
   Widget _buildHeader() {
     final m     = _m;
-    final venue = (m?['venue'] ?? '').toString().trim();
-    final area  = (m?['area']  ?? '').toString().trim();
-    final title = venue.isNotEmpty ? venue : 'Match Detail';
-    final sub   = area;
+    final ch    = BattleService.asMap(m?['challengerTeam']) ?? {};
+    final op    = BattleService.asMap(m?['opponentTeam'])   ?? {};
+    final chName = (ch['name'] ?? '').toString().trim();
+    final opName = (op['name'] ?? '').toString().trim();
+    final title  = (chName.isNotEmpty && opName.isNotEmpty)
+        ? '$chName vs $opName'
+        : 'Match Detail';
+    final venue  = (m?['venue'] ?? '').toString().trim();
+    final area   = (m?['area']  ?? '').toString().trim();
+    final sub    = [if (venue.isNotEmpty) venue, if (area.isNotEmpty) area]
+        .join(' · ');
     final isLive = m?['status'] == 'live';
 
     return Container(
@@ -804,12 +985,26 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           // ── WINNER BANNER ───────────────────────────────────────────────
           if (status == 'final') ...[_winnerBanner(m, ch, op), const SizedBox(height: 10)],
 
-          // ── CAPTAIN ACTIONS ─────────────────────────────────────────────
+          // ── MY ROLE (captain / player) ──────────────────────────────────
+          _roleBanner(m, status),
+
+          // ── CLAIMS WAITING FOR MY APPROVAL (shown on top so it is never missed) ──
+          if (status == 'live' &&
+              cuts.any((c) => c['status'] == 'pending' && c['canRespond'] == true)) ...[
+            _sectionHead(
+                'Waiting for your approval (${cuts.where((c) => c['status'] == 'pending' && c['canRespond'] == true).length})'),
+            _card(Column(children: [
+              for (final c in cuts.where((c) => c['status'] == 'pending' && c['canRespond'] == true))
+                _cutRow(c, ch, op, m),
+            ])),
+          ],
+
+          // ── ACTIONS ─────────────────────────────────────────────────────
           _actions(m, status),
 
           // ── MATCH INFO ──────────────────────────────────────────────────
           const SizedBox(height: 10),
-          _sectionHead('Match info'),
+          _sectionHead('Match Info'),
           _infoCard(m),
           const SizedBox(height: 10),
 
@@ -830,7 +1025,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                         color: Color(0xFF9E9E9E),
                         fontWeight: FontWeight.w700)),
                 SizedBox(height: 4),
-                Text('It will appear here when a captain claims a kite cut.',
+                Text('It will appear here when a player or captain claims a kite cut.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                         fontSize: 12.5, color: Color(0xFF9E9E9E))),
@@ -853,8 +1048,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   Widget _scoreCard(Map<String, dynamic> m, String status,
       Map<String, dynamic> ch, Map<String, dynamic> op) {
     final showScore = status == 'live' || status == 'final';
-    final chCuts    = showScore ? '${m['challengerCuts'] ?? 0}' : '—';
-    final opCuts    = showScore ? '${m['opponentCuts']   ?? 0}' : '—';
+    final chCuts    = showScore ? (m['challengerCuts'] ?? 0) as int? ?? 0 : null;
+    final opCuts    = showScore ? (m['opponentCuts']   ?? 0) as int? ?? 0 : null;
 
     return Container(
       decoration: BoxDecoration(
@@ -867,59 +1062,251 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               offset: const Offset(0, 4))
         ],
       ),
-      padding: const EdgeInsets.fromLTRB(14, 18, 14, 18),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
         children: [
-          // Challenger side
-          Expanded(child: _teamCol(ch, chCuts, Alignment.centerLeft)),
-          // Centre
-          SizedBox(
-            width: 80,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+          // ── top: status pill ──────────────────────────────────────────
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+            child: Row(
               children: [
                 _statusPill(status),
-                const SizedBox(height: 10),
-                Text(showScore ? '$chCuts – $opCuts' : 'VS',
-                    style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A1A1A))),
-                const Text('CUTS',
-                    style: TextStyle(fontSize: 10, color: Color(0xFF9E9E9E))),
+                const Spacer(),
+                // scheduled time if available
+                if ((m['scheduledAt'] ?? '').toString().isNotEmpty)
+                  Row(children: [
+                    const Icon(Icons.calendar_today_rounded,
+                        size: 12, color: Color(0xFF9E9E9E)),
+                    const SizedBox(width: 4),
+                    Text(_fmt(m['scheduledAt']),
+                        style: const TextStyle(
+                            fontSize: 11.5, color: Color(0xFF9E9E9E))),
+                  ]),
               ],
             ),
           ),
-          // Opponent side
-          Expanded(child: _teamCol(op, opCuts, Alignment.centerRight)),
+          const Divider(height: 1, indent: 14, endIndent: 14),
+          // ── scoreboard row ────────────────────────────────────────────
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 16, 14, 16),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                // Challenger side
+                Expanded(child: _teamCol(ch, chCuts, Alignment.centerLeft, isCh: true)),
+                // Centre
+                SizedBox(
+                  width: 76,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (showScore) ...[
+                        Text('$chCuts',
+                            style: const TextStyle(
+                                fontSize: 36,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF1A1A1A))),
+                        const Text('—',
+                            style: TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFFCCCCCC))),
+                        Text('$opCuts',
+                            style: const TextStyle(
+                                fontSize: 36,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFF1A1A1A))),
+                        const SizedBox(height: 2),
+                        const Text('CUTS',
+                            style: TextStyle(
+                                fontSize: 9,
+                                fontWeight: FontWeight.w800,
+                                color: Color(0xFF9E9E9E),
+                                letterSpacing: 1)),
+                      ] else
+                        const Text('VS',
+                            style: TextStyle(
+                                fontSize: 28,
+                                fontWeight: FontWeight.w900,
+                                color: Color(0xFFDDDDDD))),
+                    ],
+                  ),
+                ),
+                // Opponent side
+                Expanded(child: _teamCol(op, opCuts, Alignment.centerRight, isCh: false)),
+              ],
+            ),
+          ),
+          // ── venue row if present ──────────────────────────────────────
+          if ((m['venue'] ?? '').toString().trim().isNotEmpty ||
+              (m['area'] ?? '').toString().trim().isNotEmpty)
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
+              decoration: const BoxDecoration(
+                color: Color(0xFFFAF5FF),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+              ),
+              child: Row(children: [
+                const Icon(Icons.location_on_rounded,
+                    size: 14, color: Color(0xFFE93D95)),
+                const SizedBox(width: 6),
+                Expanded(
+                  child: Text(
+                    [
+                      (m['venue'] ?? '').toString().trim(),
+                      (m['area'] ?? '').toString().trim()
+                    ].where((s) => s.isNotEmpty).join(' · '),
+                    style: const TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: Color(0xFF6B21A8)),
+                  ),
+                ),
+              ]),
+            ),
         ],
       ),
     );
   }
 
-  Widget _teamCol(Map<String, dynamic> t, String score, Alignment align) {
-    final name = (t['name'] ?? '').toString();
-    final tag  = (t['tag']  ?? '').toString();
-    final isLeft = align == Alignment.centerLeft;
+  Widget _teamCol(Map<String, dynamic> t, int? cuts, Alignment align,
+      {required bool isCh}) {
+    final name    = (t['name']    ?? '').toString();
+    final tag     = (t['tag']     ?? '').toString();
+    final region  = (t['region']  ?? t['city'] ?? '').toString().trim();
+    final members = t['memberCount'] != null ? '${t['memberCount']} players' : '';
+    // captain name from roster if available
+    final captainName = (t['captainName'] ?? '').toString().trim();
+    final isLeft  = align == Alignment.centerLeft;
+
     return Column(
       crossAxisAlignment:
           isLeft ? CrossAxisAlignment.start : CrossAxisAlignment.end,
       children: [
-        // avatar
-        _avatar(t, 52),
+        // Role label
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+          decoration: BoxDecoration(
+            color: isCh
+                ? const Color(0xFFE93D95).withValues(alpha: 0.1)
+                : const Color(0xFF6366F1).withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Text(
+            isCh ? 'CHALLENGER' : 'OPPONENT',
+            style: TextStyle(
+                fontSize: 8.5,
+                fontWeight: FontWeight.w900,
+                color: isCh
+                    ? const Color(0xFFE93D95)
+                    : const Color(0xFF6366F1)),
+          ),
+        ),
         const SizedBox(height: 8),
+        // Avatar
+        _avatar(t, 54),
+        const SizedBox(height: 8),
+        // Team name
         Text(name,
             maxLines: 2,
             textAlign: isLeft ? TextAlign.left : TextAlign.right,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w800,
+                fontSize: 14,
+                fontWeight: FontWeight.w900,
                 color: Color(0xFF1A1A1A))),
-        Text(tag,
-            style: const TextStyle(
-                fontSize: 11, color: Color(0xFF9E9E9E))),
+        // Tag
+        if (tag.isNotEmpty)
+          Text('[${tag.toUpperCase()}]',
+              style: const TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF9E9E9E))),
+        // Region
+        if (region.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Row(
+            mainAxisAlignment:
+                isLeft ? MainAxisAlignment.start : MainAxisAlignment.end,
+            children: [
+              if (!isLeft) ...[
+                Text(region,
+                    style: const TextStyle(
+                        fontSize: 10.5, color: Color(0xFF9E9E9E))),
+                const SizedBox(width: 2),
+                const Icon(Icons.location_on_outlined,
+                    size: 11, color: Color(0xFF9E9E9E)),
+              ] else ...[
+                const Icon(Icons.location_on_outlined,
+                    size: 11, color: Color(0xFF9E9E9E)),
+                const SizedBox(width: 2),
+                Flexible(
+                  child: Text(region,
+                      style: const TextStyle(
+                          fontSize: 10.5, color: Color(0xFF9E9E9E))),
+                ),
+              ],
+            ],
+          ),
+        ],
+        // Members
+        if (members.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Row(
+            mainAxisAlignment:
+                isLeft ? MainAxisAlignment.start : MainAxisAlignment.end,
+            children: [
+              if (!isLeft) ...[
+                Text(members,
+                    style: const TextStyle(
+                        fontSize: 10.5, color: Color(0xFF9E9E9E))),
+                const SizedBox(width: 2),
+                const Icon(Icons.group_outlined,
+                    size: 11, color: Color(0xFF9E9E9E)),
+              ] else ...[
+                const Icon(Icons.group_outlined,
+                    size: 11, color: Color(0xFF9E9E9E)),
+                const SizedBox(width: 2),
+                Flexible(
+                  child: Text(members,
+                      style: const TextStyle(
+                          fontSize: 10.5, color: Color(0xFF9E9E9E))),
+                ),
+              ],
+            ],
+          ),
+        ],
+        // Captain
+        if (captainName.isNotEmpty) ...[
+          const SizedBox(height: 3),
+          Row(
+            mainAxisAlignment:
+                isLeft ? MainAxisAlignment.start : MainAxisAlignment.end,
+            children: [
+              if (!isLeft) ...[
+                Text('C: $captainName',
+                    style: const TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFB45309))),
+                const SizedBox(width: 2),
+                const Icon(Icons.shield_rounded,
+                    size: 11, color: Color(0xFFB45309)),
+              ] else ...[
+                const Icon(Icons.shield_rounded,
+                    size: 11, color: Color(0xFFB45309)),
+                const SizedBox(width: 2),
+                Flexible(
+                  child: Text('C: $captainName',
+                      style: const TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFFB45309))),
+                ),
+              ],
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -957,10 +1344,12 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     final role = m['myCaptainRole']?.toString();
     final id   = widget.matchId;
 
+    if (role == null && _iAmPlayer) return _playerActions(m, status);
+
     if (role == null) {
       // Viewer
       final msg = status == 'live'
-          ? 'The match is LIVE. Captains update the score — it refreshes automatically here.'
+          ? 'The match is LIVE. Players and captains update the score — it refreshes automatically here.'
           : status == 'final'
               ? ''
               : 'Waiting for the captains to start.';
@@ -1096,44 +1485,163 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     );
   }
 
+  // ── actions for a normal PLAYER (not captain) ────────────────────────────
+  Widget _playerActions(Map<String, dynamic> m, String status) {
+    if (status == 'live') {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 4),
+        child: _bigBtn(
+          'I cut a kite ✂️',
+          Icons.content_cut_rounded,
+          () async {
+            final r = await _openBoutSheet(m);
+            if (r == null || !mounted) return;
+            await _act(() => BattleService.claimCut(widget.matchId,
+                winnerIds: r['winners']!, loserIds: r['losers']!));
+          },
+        ),
+      );
+    }
+    return const SizedBox.shrink();
+  }
+
   // ── info card ─────────────────────────────────────────────────────────────
   Widget _infoCard(Map<String, dynamic> m) {
-    final rows = <_InfoRow>[
-      _InfoRow('Venue', (m['venue'] ?? '').toString()),
-      _InfoRow('Area', (m['area'] ?? '').toString()),
+    // Timeline rows
+    final timeRows = <_InfoRow>[
       _InfoRow('Challenged', _fmt(m['challengedAt'])),
-      _InfoRow('Accepted', _fmt(m['acceptedAt'])),
-      _InfoRow('Started', _fmt(m['startedAt'])),
-      _InfoRow('Ended', _fmt(m['endedAt'])),
+      _InfoRow('Accepted',   _fmt(m['acceptedAt'])),
+      _InfoRow('Started',    _fmt(m['startedAt'])),
+      _InfoRow('Ended',      _fmt(m['endedAt'])),
     ].where((r) => r.value.isNotEmpty).toList();
 
-    if (rows.isEmpty) {
-      return _card(const Text('No details yet.',
-          style: TextStyle(color: Color(0xFF9E9E9E))));
-    }
+    // Team detail rows
+    final ch = BattleService.asMap(m['challengerTeam']) ?? {};
+    final op = BattleService.asMap(m['opponentTeam'])   ?? {};
 
-    return _card(Column(children: [
-      for (int i = 0; i < rows.length; i++) ...[
-        if (i > 0) const Divider(height: 1, color: Color(0xFFF5EEF5)),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10),
-          child: Row(children: [
-            Text(rows[i].key,
-                style: const TextStyle(
-                    color: Color(0xFF9E9E9E), fontSize: 13)),
-            const Spacer(),
-            Flexible(
-              child: Text(rows[i].value,
-                  textAlign: TextAlign.right,
-                  style: const TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
-                      color: Color(0xFF1A1A1A))),
-            ),
-          ]),
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      // ── Teams info ──────────────────────────────────────────────────
+      _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Padding(
+          padding: EdgeInsets.only(bottom: 10),
+          child: Text('Teams',
+              style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF9E9E9E),
+                  letterSpacing: 0.5)),
         ),
-      ],
-    ]));
+        _teamInfoRow(ch, label: 'Challenger', color: const Color(0xFFE93D95)),
+        const SizedBox(height: 10),
+        _teamInfoRow(op, label: 'Opponent',   color: const Color(0xFF6366F1)),
+      ])),
+
+      // ── Timeline ────────────────────────────────────────────────────
+      if (timeRows.isNotEmpty)
+        _card(Column(children: [
+          for (int i = 0; i < timeRows.length; i++) ...[
+            if (i > 0) const Divider(height: 1, color: Color(0xFFF5EEF5)),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 10),
+              child: Row(children: [
+                Icon(
+                  i == 0 ? Icons.flag_outlined
+                  : i == 1 ? Icons.check_circle_outline_rounded
+                  : i == 2 ? Icons.play_circle_outline_rounded
+                  : Icons.stop_circle_outlined,
+                  size: 16,
+                  color: const Color(0xFF9E9E9E),
+                ),
+                const SizedBox(width: 10),
+                Text(timeRows[i].key,
+                    style: const TextStyle(
+                        color: Color(0xFF9E9E9E), fontSize: 13)),
+                const Spacer(),
+                Flexible(
+                  child: Text(timeRows[i].value,
+                      textAlign: TextAlign.right,
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13,
+                          color: Color(0xFF1A1A1A))),
+                ),
+              ]),
+            ),
+          ],
+        ])),
+    ]);
+  }
+
+  Widget _teamInfoRow(Map<String, dynamic> t, {required String label, required Color color}) {
+    final name        = (t['name']        ?? '').toString();
+    final tag         = (t['tag']         ?? '').toString();
+    final region      = (t['region']      ?? t['city'] ?? '').toString().trim();
+    final captainName = (t['captainName'] ?? '').toString().trim();
+    final memberCount = t['memberCount'];
+
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      _avatar(t, 42),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Text(label.toUpperCase(),
+                  style: TextStyle(
+                      fontSize: 8.5, fontWeight: FontWeight.w900, color: color)),
+            ),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF1A1A1A))),
+            ),
+            if (tag.isNotEmpty) ...[
+              const SizedBox(width: 4),
+              Text('[$tag]',
+                  style: const TextStyle(
+                      fontSize: 11, color: Color(0xFF9E9E9E))),
+            ],
+          ]),
+          const SizedBox(height: 4),
+          Wrap(spacing: 10, children: [
+            if (captainName.isNotEmpty)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.shield_rounded, size: 12, color: Color(0xFFB45309)),
+                const SizedBox(width: 3),
+                Text('Captain: $captainName',
+                    style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFB45309))),
+              ]),
+            if (region.isNotEmpty)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.location_on_outlined, size: 12, color: Color(0xFF9E9E9E)),
+                const SizedBox(width: 3),
+                Text(region,
+                    style: const TextStyle(
+                        fontSize: 11.5, color: Color(0xFF9E9E9E))),
+              ]),
+            if (memberCount != null)
+              Row(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.group_outlined, size: 12, color: Color(0xFF9E9E9E)),
+                const SizedBox(width: 3),
+                Text('$memberCount players',
+                    style: const TextStyle(
+                        fontSize: 11.5, color: Color(0xFF9E9E9E))),
+              ]),
+          ]),
+        ]),
+      ),
+    ]);
   }
 
   // ── player board ──────────────────────────────────────────────────────────
@@ -1142,6 +1650,12 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     if (status != 'live' && status != 'final') return const [];
     final board = BattleService.asList(m['playerBoard']);
     if (board.isEmpty) return const [];
+
+    // Opponent roster (for the "who did you cut?" picker)
+    final rosters   = BattleService.asMap(m['rosters']) ?? {};
+    final oppKey    = _mySide == 'challenger' ? 'opponent' : 'challenger';
+    final oppRoster = BattleService.asList(rosters[oppKey]);
+    final oppName   = _tname(_mySide == 'challenger' ? op : ch);
 
     Widget teamBlock(String teamKey, String teamName) {
       final rows = board.where((p) => p['team'] == teamKey).toList();
@@ -1156,34 +1670,86 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   color: Color(0xFF9E9E9E))),
         ),
         for (final p in rows)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(children: [
-              Expanded(
-                child: Text((p['name'] ?? '').toString(),
-                    style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF1A1A1A))),
+          Builder(builder: (_) {
+            final pid  = (p['id'] ?? '').toString();
+            final pnm  = (p['name'] ?? '').toString();
+            final pend = (p['pending'] as num?)?.toInt() ?? 0;
+            // Captain: any player of own team. Player: only himself. Then pick the opponent.
+            final canTap = status == 'live' &&
+                teamKey == _mySide &&
+                (_iAmCaptain || pid == _myId) &&
+                oppRoster.isNotEmpty;
+            return InkWell(
+              borderRadius: BorderRadius.circular(10),
+              onTap: (!canTap || _busy)
+                  ? null
+                  : () => _showOpponentPicker(
+                        winnerId: pid,
+                        winnerName: pnm,
+                        oppPlayers: oppRoster,
+                        oppTeamName: oppName,
+                      ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+                child: Row(children: [
+                  Expanded(
+                    child: Row(children: [
+                      Flexible(
+                        child: Text(pnm,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: Color(0xFF1A1A1A))),
+                      ),
+                      if (p['isCaptain'] == true) _roleChip('C', const Color(0xFFB45309)),
+                      if (pid == _myId) _roleChip('YOU', _pink),
+                      if (canTap) ...[
+                        const SizedBox(width: 6),
+                        const Icon(Icons.content_cut_rounded,
+                            size: 14, color: Color(0xFFE93D95)),
+                      ],
+                    ]),
+                  ),
+                  if (pend > 0) ...[
+                    Text('⏳$pend',
+                        style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFFB45309))),
+                    const SizedBox(width: 10),
+                  ],
+                  Text('${p['wins'] ?? 0}W',
+                      style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF15803D))),
+                  const SizedBox(width: 10),
+                  Text('${p['losses'] ?? 0}L',
+                      style: const TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFFB91C1C))),
+                ]),
               ),
-              Text('${p['wins'] ?? 0}W',
-                  style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF15803D))),
-              const SizedBox(width: 10),
-              Text('${p['losses'] ?? 0}L',
-                  style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFFB91C1C))),
-            ]),
-          ),
+            );
+          }),
       ]);
     }
 
+    final canPlay = status == 'live' && _mySide.isNotEmpty;
     return [
       _sectionHead('Players'),
+      if (canPlay)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(
+            _iAmCaptain
+                ? 'Tap any player of your team (✂️), then pick the opponent he cut. Scores update live.'
+                : 'Tap your own name (✂️), then pick the opponent whose kite you cut. Scores update live.',
+            style: const TextStyle(fontSize: 11.5, color: Color(0xFF9E9E9E)),
+          ),
+        ),
       _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         teamBlock('challenger', _tname(ch)),
         teamBlock('opponent', _tname(op)),
@@ -1220,13 +1786,9 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             ? const Color(0xFFFEE2E2)
             : const Color(0xFFFFF3CD);
 
-    // Can I respond to this cut?
-    final myRole = m['myCaptainRole']?.toString();
-    final canRespond = m['status'] == 'live' &&
-        st == 'pending' &&
-        myRole != null &&
-        ((myRole == 'challenger' && !byCh) ||
-            (myRole == 'opponent' && byCh));
+    // Can I respond to this cut? -> opposing captain OR the defeated player (server decides)
+    final canRespond = m['status'] == 'live' && st == 'pending' && c['canRespond'] == true;
+    final claimerRole = (c['claimedByRole'] ?? 'captain').toString();
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -1247,7 +1809,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               Text(
                 [
                   team,
-                  if (claimer.isNotEmpty) 'by $claimer',
+                  if (claimer.isNotEmpty) 'by $claimer ($claimerRole)',
                   _ago(c['createdAt']),
                   if (st == 'rejected' && reason.isNotEmpty) 'Reason: $reason',
                 ].where((e) => e.isNotEmpty).join(' • '),
@@ -1500,12 +2062,17 @@ class _BoutSheet extends StatefulWidget {
   final String oppTeamName;
   final List<Map<String, dynamic>> myPlayers;
   final List<Map<String, dynamic>> oppPlayers;
+  // Set for a normal player: the winner is always themselves
+  final String? lockedWinnerId;
+  final String? lockedWinnerName;
 
   const _BoutSheet({
     required this.myTeamName,
     required this.oppTeamName,
     required this.myPlayers,
     required this.oppPlayers,
+    this.lockedWinnerId,
+    this.lockedWinnerName,
   });
 
   @override
@@ -1518,6 +2085,14 @@ class _BoutSheetState extends State<_BoutSheet> {
 
   final Set<String> _winners = {};
   final Set<String> _losers  = {};
+
+  bool get _locked => widget.lockedWinnerId != null && widget.lockedWinnerId!.isNotEmpty;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_locked) _winners.add(widget.lockedWinnerId!);
+  }
 
   bool get _canSubmit => _winners.isNotEmpty && _losers.isNotEmpty;
 
@@ -1589,13 +2164,31 @@ class _BoutSheetState extends State<_BoutSheet> {
                       fontWeight: FontWeight.w900,
                       color: Color(0xFF1A1A1A))),
               const SizedBox(height: 4),
-              const Text(
-                  'Pick who won and who lost. You can pick more than one player.',
-                  style: TextStyle(fontSize: 12.5, color: Color(0xFF9E9E9E))),
+              Text(
+                  _locked
+                      ? 'You made the cut. Pick whose kite you cut — they (or their captain) will confirm.'
+                      : 'Pick who won and who lost. You can pick more than one player.',
+                  style: const TextStyle(fontSize: 12.5, color: Color(0xFF9E9E9E))),
               const SizedBox(height: 16),
-              _group('${widget.myTeamName} — winners',
-                  'Player(s) of our team who made the cut',
-                  widget.myPlayers, _winners, const Color(0xFF15803D)),
+              if (_locked)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFDCFCE7),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                      '${widget.myTeamName} — winner: ${(widget.lockedWinnerName ?? '').isEmpty ? 'You' : '${widget.lockedWinnerName} (you)'}',
+                      style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF15803D))),
+                )
+              else
+                _group('${widget.myTeamName} — winners',
+                    'Player(s) of our team who made the cut',
+                    widget.myPlayers, _winners, const Color(0xFF15803D)),
               const SizedBox(height: 16),
               _group('${widget.oppTeamName} — losers',
                   'Player(s) of the opposing team whose kite was cut',

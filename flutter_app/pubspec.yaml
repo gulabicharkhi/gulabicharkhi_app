@@ -9,28 +9,57 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  
+
   # HTTP requests
   http: ^1.1.0
-  
+
   # Local storage (token save karne ke liye)
   shared_preferences: ^2.2.2
-  
+
   # Invite QR code (team page)
   qr_flutter: ^4.1.0
 
   # Icons
   cupertino_icons: ^1.0.6
   image_picker: ^1.2.2
-  mobile_scanner: ^5.2.3
+  mobile_scanner: ^7.5.0
   firebase_core: ^5.2.0
   firebase_messaging: ^17.1.0
   flutter_local_notifications: ^18.0.1
+
+  # Intro video (splash screen)
+  video_player: ^2.9.2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
+  flutter_launcher_icons: ^0.14.4
+
+
+
+flutter_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/app_icon.png"
 
 flutter:
   uses-material-design: true
+
+  assets:
+    - assets/images/Charkhi.webp
+    - assets/videos/intro.mp4
+
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/font/Inter-Regular.otf
+          weight: 400
+        - asset: assets/font/Inter-Medium.otf
+          weight: 500
+        - asset: assets/font/Inter-SemiBold.otf
+          weight: 600
+        - asset: assets/font/Inter-Bold.otf
+          weight: 700
+        - asset: assets/font/Inter-ExtraBold.otf
+          weight: 800

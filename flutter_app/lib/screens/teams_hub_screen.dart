@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
 import '../services/team_service.dart';
+import '../services/subscription_service.dart';
 import '../widgets/team_widgets.dart';
 import 'create_team_screen.dart';
 import 'join_team_screen.dart';
+import 'subscription_screen.dart';
 import 'team_detail_screen.dart';
 
 /// "Teams" screen: Join / Create cards + MY TEAMS list.
@@ -29,7 +31,6 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
   List<Map<String, dynamic>> _teams = [];
   List<Map<String, dynamic>> _pending = [];
 
-  bool get _hasTeam => _teams.isNotEmpty;
 
   @override
   void initState() {
@@ -57,6 +58,21 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
     widget.onChanged?.call();
   }
 
+  /// Free plan = 1 created team. More teams need a subscription (Starter / Pro / Max).
+  Future<void> _createTeam() async {
+    final created = _teams.where((t) => t['isCaptain'] == true).length;
+    final allowed = await SubscriptionService.allowedTeams();
+    if (!mounted) return;
+    if (created >= allowed) {
+      final paid = await Navigator.push<bool>(
+        context,
+        MaterialPageRoute(builder: (_) => SubscriptionScreen(createdTeams: created)),
+      );
+      if (paid != true || !mounted) return;
+    }
+    await _go(const CreateTeamScreen());
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -76,27 +92,22 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
                 padding: EdgeInsets.fromLTRB(16, 6, 16, widget.bottomPadding),
                 children: [
                   const SectionLabel('Get started'),
-                  // A user can be in only one team - if they have a team, these cards are disabled
                   _actionCard(
                     filled: false,
                     icon: Icons.person_add_alt_1_rounded,
                     title: 'Join a Team',
                     subtitle: 'Browse, scan a QR, or enter an invite code',
                     colors: const [Color(0xFF8B5CF6), Color(0xFFA64CF5)],
-                    onTap: _hasTeam
-                        ? () => AppUi.snack(context, 'You are already in a team. Leave it first to join another.', error: true)
-                        : () => _go(const JoinTeamScreen()),
+                    onTap: () => _go(const JoinTeamScreen()),
                   ),
                   const SizedBox(height: 10),
                   _actionCard(
                     filled: true,
                     icon: Icons.add_circle_outline_rounded,
                     title: 'Create your Team',
-                    subtitle: 'Start your own squad and invite players',
+                    subtitle: 'Start your own squad (more teams with a plan)',
                     colors: const [Color(0xFFEA3D97), Color(0xFFE91E63)],
-                    onTap: _hasTeam
-                        ? () => AppUi.snack(context, 'You are already in a team. Leave it first to create another.', error: true)
-                        : () => _go(const CreateTeamScreen()),
+                    onTap: _createTeam,
                   ),
                   SectionLabel('My teams',
                       trailing: Text('${_teams.length} ${_teams.length == 1 ? 'team' : 'teams'}',
@@ -153,9 +164,8 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
     required List<Color> colors,
     required VoidCallback onTap,
   }) {
-    final dim = _hasTeam;
     return Opacity(
-      opacity: dim ? 0.55 : 1,
+      opacity: 1,
       child: GestureDetector(
         onTap: onTap,
         child: Container(

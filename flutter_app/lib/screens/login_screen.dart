@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
+import '../widgets/auth_widgets.dart';
 import '../services/auth_service.dart';
 import 'register_screen.dart';
-import 'team_setup_screen.dart';
+import 'dashboard_screen.dart';
 import 'otp_screen.dart';
 import 'forgot_password_screen.dart';
 
@@ -23,7 +24,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
-  bool _obscurePass = true;
   bool _isLoading = false;
 
   @override
@@ -33,15 +33,7 @@ class _LoginScreenState extends State<LoginScreen> {
     if (widget.infoMessage != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(widget.infoMessage!),
-            backgroundColor: Colors.green.shade600,
-            behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-            margin: const EdgeInsets.all(16),
-          ),
-        );
+        AppUi.snack(context, widget.infoMessage!);
       });
     }
   }
@@ -70,12 +62,13 @@ class _LoginScreenState extends State<LoginScreen> {
     if (result['success'] == true) {
       Navigator.pushAndRemoveUntil(
         context,
-        MaterialPageRoute(builder: (_) => const TeamSetupScreen()),
+        MaterialPageRoute(builder: (_) => const DashboardScreen()),
         (route) => false,
       );
     } else if (result['requiresVerification'] == true) {
       // Email was not verified -> send to the OTP screen
-      _showError(result['message'] ?? 'Please verify your email');
+      AppUi.snack(context, result['message'] ?? 'Please verify your email',
+          error: true);
       Navigator.push(
         context,
         MaterialPageRoute(
@@ -88,178 +81,113 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       );
     } else {
-      _showError(result['message'] ?? 'Login failed');
+      AppUi.snack(context, result['message'] ?? 'Login failed', error: true);
     }
-  }
-
-  void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(msg),
-        backgroundColor: AppColors.error,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        margin: const EdgeInsets.all(16),
-      ),
-    );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bgPink,
-      body: SafeArea(
+    return AuthBackground(
+      child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              children: [
-                const SizedBox(height: 60),
-
-                // ---- Logo ----
-                Container(
-                  width: 70,
-                  height: 70,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [AppColors.gradientStart, AppColors.gradientEnd],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primaryPink.withValues(alpha: 0.35),
-                        blurRadius: 16,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const AuthLogo(height: 58),
+                  const SizedBox(height: 30),
+                  const AuthTitle(
+                    first: 'Welcome',
+                    accent: 'back',
+                    subtitle: 'Sign in to the Kite Battle Arena',
                   ),
-                  child: const Center(
-                    child: Icon(Icons.air, color: Colors.white, size: 36),
-                  ),
-                ),
+                  const SizedBox(height: 28),
 
-                const SizedBox(height: 28),
-
-                // ---- Title ----
-                RichText(
-                  text: const TextSpan(
-                    style: TextStyle(
-                      fontSize: 32,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.textDark,
-                    ),
-                    children: [
-                      TextSpan(text: 'Welcome '),
-                      TextSpan(
-                        text: 'Back',
-                        style: TextStyle(color: AppColors.primaryPink),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Sign in to Kite Battle Arena',
-                  style: TextStyle(color: AppColors.textGrey, fontSize: 15),
-                ),
-
-                const SizedBox(height: 40),
-
-                // ---- Email Field ----
-                _buildLabel('Email'),
-                const SizedBox(height: 6),
-                TextFormField(
-                  controller: _emailCtrl,
-                  keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(
-                    hintText: 'you@example.com',
-                    prefixIcon: Icon(Icons.email_outlined, color: AppColors.textGrey),
-                  ),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return 'Email required';
-                    if (!RegExp(r'^[\w.-]+@[\w.-]+\.\w+$').hasMatch(v)) {
-                      return 'Enter valid email';
-                    }
-                    return null;
-                  },
-                ),
-
-                const SizedBox(height: 18),
-
-                // ---- Password Field ----
-                _buildLabel('Password'),
-                const SizedBox(height: 6),
-                TextFormField(
-                  controller: _passCtrl,
-                  obscureText: _obscurePass,
-                  decoration: InputDecoration(
-                    hintText: '••••••••',
-                    prefixIcon: const Icon(Icons.lock_outline, color: AppColors.textGrey),
-                    suffixIcon: GestureDetector(
-                      onTap: () => setState(() => _obscurePass = !_obscurePass),
-                      child: Icon(
-                        _obscurePass ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                        color: AppColors.textGrey,
-                      ),
-                    ),
-                  ),
-                  validator: (v) {
-                    if (v == null || v.isEmpty) return 'Password required';
-                    if (v.length < 6) return 'Min 6 characters';
-                    return null;
-                  },
-                ),
-
-                const SizedBox(height: 32),
-
-                // ---- Login Button ----
-                GradientButton(
-                  text: 'Sign In',
-                  icon: Icons.login_rounded,
-                  isLoading: _isLoading,
-                  onPressed: _login,
-                ),
-
-                const SizedBox(height: 24),
-
-                // ---- Forgot password (left) + Register (right) ----
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    GestureDetector(
-                      onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => ForgotPasswordScreen(
-                            prefillEmail: _emailCtrl.text.trim(),
-                          ),
-                        ),
-                      ),
-                      child: const Text(
-                        'Forgot password?',
-                        style: TextStyle(
-                          color: AppColors.primaryPurple,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
+                  AuthCard(
+                    child: Column(
                       children: [
-                        const Text(
-                          'New here? ',
-                          style: TextStyle(color: AppColors.textGrey, fontSize: 14),
+                        AuthField(
+                          label: 'Email',
+                          controller: _emailCtrl,
+                          hint: 'you@example.com',
+                          icon: Icons.mail_outline_rounded,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          validator: AuthValidators.email,
                         ),
-                        GestureDetector(
-                          onTap: () => Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const RegisterScreen()),
+                        const SizedBox(height: 16),
+                        AuthField(
+                          label: 'Password',
+                          controller: _passCtrl,
+                          hint: 'Enter your password',
+                          icon: Icons.lock_outline_rounded,
+                          isPassword: true,
+                          textInputAction: TextInputAction.done,
+                          autofillHints: const [AutofillHints.password],
+                          onSubmitted: (_) => _login(),
+                          validator: AuthValidators.password,
+                        ),
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.primaryPurple,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 4, vertical: 8),
+                              minimumSize: const Size(0, 32),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            onPressed: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) => ForgotPasswordScreen(
+                                  prefillEmail: _emailCtrl.text.trim(),
+                                ),
+                              ),
+                            ),
+                            child: const Text(
+                              'Forgot password?',
+                              style: TextStyle(
+                                  fontSize: 13.5, fontWeight: FontWeight.w600),
+                            ),
                           ),
-                          child: const Text(
+                        ),
+                        const SizedBox(height: 8),
+                        GradientButton(
+                          text: 'Sign in',
+                          icon: Icons.login_rounded,
+                          isLoading: _isLoading,
+                          onPressed: _login,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 26),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
+                        'New to Gulabi Charkhi? ',
+                        style: TextStyle(
+                            color: AppColors.textMuted,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w400),
+                      ),
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => const RegisterScreen()),
+                        ),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 6),
+                          child: Text(
                             'Register',
                             style: TextStyle(
                               color: AppColors.primaryPink,
@@ -268,29 +196,13 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 40),
-              ],
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildLabel(String text) {
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Text(
-        text,
-        style: const TextStyle(
-          fontSize: 13,
-          fontWeight: FontWeight.w600,
-          color: AppColors.textDark,
         ),
       ),
     );

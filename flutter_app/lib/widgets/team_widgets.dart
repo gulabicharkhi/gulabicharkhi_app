@@ -306,25 +306,27 @@ class PillTabs extends StatelessWidget {
                   color: on ? const Color(0xFFA64CF5) : Colors.transparent,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(icons[i],
-                        size: 14, color: on ? Colors.white : const Color(0xFF8E3FD6)),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
+                // FittedBox: icon + label shrink together instead of being cut ("Scoreb...")
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(icons[i],
+                          size: 14, color: on ? Colors.white : const Color(0xFF8E3FD6)),
+                      const SizedBox(width: 4),
+                      Text(
                         labels[i],
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                           color: on ? Colors.white : const Color(0xFF8E3FD6),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

@@ -748,52 +748,120 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
           20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 24),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         // Handle
-        Container(
-          width: 40, height: 4,
-          decoration: BoxDecoration(
-              color: const Color(0xFFDDDDDD),
-              borderRadius: BorderRadius.circular(2)),
-        ),
-        const SizedBox(height: 18),
-        // Title
-        ShaderMask(
-          shaderCallback: (r) =>
-              const LinearGradient(colors: [_pink, _purple]).createShader(r),
-          child: Text(
-            'Challenge ${widget.teamName} 🪁',
-            style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                color: Colors.white),
+        Center(
+          child: Container(
+            width: 40, height: 4,
+            decoration: BoxDecoration(
+                color: const Color(0xFFDDDDDD),
+                borderRadius: BorderRadius.circular(2)),
           ),
         ),
-        const SizedBox(height: 4),
-        const Text('Match details are optional',
-            style: TextStyle(fontSize: 12.5, color: Color(0xFF9E9E9E))),
-        const SizedBox(height: 20),
+        const SizedBox(height: 18),
 
-        // Venue
+        // Header row
+        Row(children: [
+          Container(
+            width: 46, height: 46,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: [_pink, _purple]),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: const Icon(Icons.sports_kabaddi_rounded,
+                color: Colors.white, size: 24),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              const Text('Send Challenge',
+                  style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFF1A1A1A))),
+              Text(
+                'to ${widget.teamName}',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(fontSize: 13, color: Color(0xFF9E9E9E)),
+              ),
+            ]),
+          ),
+        ]),
+        const SizedBox(height: 16),
+
+        // Info tip
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFF3CD),
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(color: const Color(0xFFFBBF24), width: 1),
+          ),
+          child: const Row(children: [
+            Icon(Icons.info_outline_rounded, size: 15, color: Color(0xFFB45309)),
+            SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Venue and schedule are optional — you can challenge right away.',
+                style: TextStyle(fontSize: 11.5, color: Color(0xFFB45309)),
+              ),
+            ),
+          ]),
+        ),
+        const SizedBox(height: 18),
+
+        // Location fields
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: Text('LOCATION',
+              style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF9E9E9E),
+                  letterSpacing: 1)),
+        ),
+        const SizedBox(height: 8),
+
         TextField(
           controller: _venueCtl,
           textCapitalization: TextCapitalization.words,
-          decoration: _deco('Venue', 'Jhalana Ground, Lal Kothi…',
+          decoration: _deco('Venue / Ground name',
+              'e.g. Jhalana Ground, Lal Kothi…',
               Icons.location_on_outlined),
         ),
         const SizedBox(height: 10),
-        // Area
         TextField(
           controller: _areaCtl,
           textCapitalization: TextCapitalization.words,
-          decoration: _deco('Area / City', 'Jhalana, Jaipur', Icons.map_outlined),
+          decoration: _deco('Area / City', 'e.g. Jhalana, Jaipur',
+              Icons.map_outlined),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 18),
 
-        // Date picker
-        _picker(Icons.calendar_month_rounded, _dateStr, _date != null, _pickDate),
+        // Schedule fields
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: Text('SCHEDULE',
+              style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF9E9E9E),
+                  letterSpacing: 1)),
+        ),
         const SizedBox(height: 8),
-        // Time picker
-        _picker(Icons.access_time_rounded, _timeStr, _time != null, _pickTime),
-        const SizedBox(height: 20),
+
+        Row(children: [
+          Expanded(
+            child: _picker(Icons.calendar_month_rounded, _dateStr,
+                _date != null, _pickDate),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _picker(Icons.access_time_rounded, _timeStr,
+                _time != null, _pickTime),
+          ),
+        ]),
+        const SizedBox(height: 24),
 
         // Send button
         GestureDetector(
@@ -804,17 +872,31 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
             'time':  _time,
           }),
           child: Container(
-            width: double.infinity, height: 52,
+            width: double.infinity, height: 54,
             decoration: BoxDecoration(
               gradient: const LinearGradient(colors: [_pink, _purple]),
               borderRadius: BorderRadius.circular(14),
+              boxShadow: [
+                BoxShadow(
+                  color: _pink.withValues(alpha: 0.35),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
             ),
             alignment: Alignment.center,
-            child: const Text('Send Challenge 🪁',
-                style: TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w900,
-                    fontSize: 15)),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.send_rounded, color: Colors.white, size: 18),
+                SizedBox(width: 10),
+                Text('Send Challenge 🪁',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 16)),
+              ],
+            ),
           ),
         ),
         const SizedBox(height: 8),

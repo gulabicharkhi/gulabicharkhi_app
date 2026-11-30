@@ -247,11 +247,25 @@ class AuthService {
   }
 
   /// Profile photo update (PUT /api/profile/photo)
-  static Future<Map<String, dynamic>> updatePhoto(String photoDataUri) =>
-      _put('/profile/photo', {'photo': photoDataUri});
+  /// Pass '' to remove the photo. The cached user is updated too, so the
+  /// dashboard shows the new photo straight away and after an app restart.
+  static Future<Map<String, dynamic>> updatePhoto(String photoDataUri) async {
+    final res = await _put('/profile/photo', {'photo': photoDataUri});
+    if (res['success'] == true) {
+      final u = await getCurrentUser();
+      if (u != null) {
+        u['profilePhoto'] = res['profilePhoto'];
+        await _saveUser(u);
+      }
+    }
+    return res;
+  }
 
   /// Active sessions list (GET /api/profile/sessions)
   static Future<Map<String, dynamic>> getSessions() => _get('/profile/sessions');
+
+  /// Player performance: live stats + recent bouts (GET /api/profile/performance)
+  static Future<Map<String, dynamic>> getPerformance() => _get('/profile/performance');
 
   /// Clear all sessions (DELETE /api/profile/sessions)
   static Future<Map<String, dynamic>> clearSessions() async {

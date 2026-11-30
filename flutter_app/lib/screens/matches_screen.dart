@@ -2,13 +2,12 @@ import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
 import '../services/battle_service.dart';
 import '../widgets/match_card.dart';
-import '../widgets/team_widgets.dart';
 import '../widgets/leaderboard_sheet.dart';
 import 'match_detail_screen.dart';
 import 'battle_arena_screen.dart';
 
 /// Bottom nav "Matches" tab
-/// Live | Upcoming | Final tabs + Near me / All cities filter
+/// Past | Live | Upcoming tabs + city dropdown filter
 class MatchesScreen extends StatefulWidget {
   final String city;
   final double bottomPadding;
@@ -21,7 +20,11 @@ class MatchesScreen extends StatefulWidget {
 class _MatchesScreenState extends State<MatchesScreen>
     with SingleTickerProviderStateMixin {
   late final TabController _tab;
-  bool _allCities = false;
+
+  // City filter: null = Near Me (user's city), '' = All Cities, or a specific city
+  String? _selectedCity; // null means "Near me"
+  static const _allCitiesValue = '';
+
   List<Map<String, dynamic>> _items = [];
   Map<String, int> _counts = {};
   int _page = 1;
@@ -30,25 +33,46 @@ class _MatchesScreenState extends State<MatchesScreen>
   bool _loadingMore = false;
   String? _error;
 
-  // Incoming challenges (only filled for a team captain) - Accept / Decline right here
   List<Map<String, dynamic>> _incoming = [];
   bool _incBusy = false;
 
-  static const _statuses = ['live', 'upcoming', 'final'];
-  static const _labels   = ['Live', 'Upcoming', 'Final'];
-  static const _icons    = [
-    Icons.sensors_rounded,
-    Icons.schedule_rounded,
-    Icons.flag_rounded,
+  // Popular Indian kite-flying cities
+  static const _cities = [
+    'Jaipur', 'Ahmedabad', 'Delhi', 'Mumbai', 'Lucknow',
+    'Jodhpur', 'Bikaner', 'Udaipur', 'Surat', 'Vadodara',
+    'Hyderabad', 'Bangalore', 'Chennai', 'Kolkata', 'Pune',
+    'Bareilly', 'Allahabad', 'Agra', 'Kanpur', 'Varanasi',
   ];
 
-  String get _city =>
-      (_allCities || widget.city.trim().isEmpty) ? '' : widget.city.trim();
+  static const _statuses = ['final', 'live', 'upcoming'];
+  static const _labels   = ['Past', 'Live', 'Upcoming'];
+  static const _icons    = [
+    Icons.flag_rounded,
+    Icons.sensors_rounded,
+    Icons.schedule_rounded,
+  ];
+
+  String get _cityForApi {
+    if (_selectedCity == null) {
+      // Near me — use user's city
+      return widget.city.trim();
+    }
+    return _selectedCity!; // '' = all cities, or specific city
+  }
+
+  String get _cityDisplayLabel {
+    if (_selectedCity == null) {
+      return widget.city.trim().isEmpty ? 'All Cities' : 'Near me · ${widget.city.trim()}';
+    }
+    if (_selectedCity == '') return 'All Cities';
+    return _selectedCity!;
+  }
 
   @override
   void initState() {
     super.initState();
-    _tab = TabController(length: 3, vsync: this)
+    // Default tab = Live (index 1)
+    _tab = TabController(length: 3, vsync: this, initialIndex: 1)
       ..addListener(() {
         if (!_tab.indexIsChanging) _load();
       });
@@ -71,7 +95,7 @@ class _MatchesScreenState extends State<MatchesScreen>
     }
     final page = more ? _page + 1 : 1;
     final res = await BattleService.nearby(
-      city: _city,
+      city: _cityForApi,
       status: _statuses[_tab.index],
       page: page,
     );
@@ -96,6 +120,7 @@ class _MatchesScreenState extends State<MatchesScreen>
         _counts = {
           'live':     (counts['live']     as num?)?.toInt() ?? 0,
           'upcoming': (counts['upcoming'] as num?)?.toInt() ?? 0,
+          'final':    (counts['final']    as num?)?.toInt() ?? 0,
         };
       }
     });
@@ -158,6 +183,142 @@ class _MatchesScreenState extends State<MatchesScreen>
       await _loadIncoming();
       if (mounted) _load();
     }
+  }
+
+  // ── City dropdown sheet ──────────────────────────────────────────────────
+  void _showCityPicker() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        ),
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Handle
+            Center(
+              child: Container(
+                width: 40, height: 4,
+                decoration: BoxDecoration(
+                    color: const Color(0xFFDDDDDD),
+                    borderRadius: BorderRadius.circular(2)),
+              ),
+            ),
+            const SizedBox(height: 18),
+            const Text('Select City',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+            const SizedBox(height: 14),
+
+            // Near Me option
+            if (widget.city.trim().isNotEmpty)
+              _cityOption(
+                ctx,
+                label: 'Near me · ${widget.city.trim()}',
+                icon: Icons.my_location_rounded,
+                selected: _selectedCity == null,
+                onTap: () {
+                  setState(() => _selectedCity = null);
+                  _load();
+                  Navigator.pop(ctx);
+                },
+              ),
+
+            // All Cities option
+            _cityOption(
+              ctx,
+              label: 'All Cities',
+              icon: Icons.public_rounded,
+              selected: _selectedCity == '',
+              onTap: () {
+                setState(() => _selectedCity = '');
+                _load();
+                Navigator.pop(ctx);
+              },
+            ),
+
+            const Divider(height: 20),
+            const Text('Popular Cities',
+                style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFF9E9E9E))),
+            const SizedBox(height: 10),
+
+            // Grid of cities
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: _cities.map((city) {
+                final on = _selectedCity == city;
+                return GestureDetector(
+                  onTap: () {
+                    setState(() => _selectedCity = city);
+                    _load();
+                    Navigator.pop(ctx);
+                  },
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: on ? const Color(0xFFE93D95) : const Color(0xFFF5F5F5),
+                      borderRadius: BorderRadius.circular(20),
+                      border: on ? null : Border.all(color: const Color(0xFFEEEEEE)),
+                    ),
+                    child: Text(city,
+                        style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: on ? Colors.white : const Color(0xFF1A1A1A))),
+                  ),
+                );
+              }).toList(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _cityOption(BuildContext ctx, {
+    required String label,
+    required IconData icon,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFFFDE8F1) : const Color(0xFFF9F9F9),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+              color: selected ? const Color(0xFFE93D95) : const Color(0xFFEEEEEE),
+              width: selected ? 1.5 : 1),
+        ),
+        child: Row(children: [
+          Icon(icon, size: 18,
+              color: selected ? const Color(0xFFE93D95) : const Color(0xFF9E9E9E)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(label,
+                style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: selected ? const Color(0xFFE93D95) : const Color(0xFF1A1A1A))),
+          ),
+          if (selected)
+            const Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFFE93D95)),
+        ]),
+      ),
+    );
   }
 
   Widget _incomingBanner() {
@@ -248,7 +409,6 @@ class _MatchesScreenState extends State<MatchesScreen>
     return Column(
       children: [
         _header(),
-        _filterRow(),
         _incomingBanner(),
         _tabBar(),
         Expanded(
@@ -273,7 +433,6 @@ class _MatchesScreenState extends State<MatchesScreen>
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(0)),
       ),
       child: Row(
         children: [
@@ -286,19 +445,34 @@ class _MatchesScreenState extends State<MatchesScreen>
                         color: Colors.white,
                         fontSize: 22,
                         fontWeight: FontWeight.w900)),
-                Text(
-                  _city.isEmpty ? 'All cities' : 'Near $_city',
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
+                // City dropdown trigger
+                GestureDetector(
+                  onTap: _showCityPicker,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.location_on_rounded,
+                          color: Colors.white70, size: 13),
+                      const SizedBox(width: 3),
+                      Text(
+                        _cityDisplayLabel,
+                        style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.keyboard_arrow_down_rounded,
+                          color: Colors.white70, size: 16),
+                    ],
+                  ),
                 ),
               ],
             ),
           ),
+
           // Live count badge
           if ((_counts['live'] ?? 0) > 0)
             Container(
               margin: const EdgeInsets.only(right: 8),
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(
                 color: const Color(0xFFEF4444),
                 borderRadius: BorderRadius.circular(20),
@@ -306,8 +480,7 @@ class _MatchesScreenState extends State<MatchesScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const CircleAvatar(
-                      radius: 3, backgroundColor: Colors.white),
+                  const CircleAvatar(radius: 3, backgroundColor: Colors.white),
                   const SizedBox(width: 5),
                   Text('${_counts['live']} LIVE',
                       style: const TextStyle(
@@ -317,19 +490,20 @@ class _MatchesScreenState extends State<MatchesScreen>
                 ],
               ),
             ),
-          // Arena button
+
+          // Start Battle / Arena button
           GestureDetector(
             onTap: _openArena,
             child: Stack(clipBehavior: Clip.none, children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.22),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.sports_kabaddi_rounded,
-                    color: Colors.white, size: 22),
+                child: const Icon(Icons.add_circle_outline_rounded,
+                    color: Colors.white, size: 24),
               ),
               if (_incoming.isNotEmpty)
                 Positioned(
@@ -354,47 +528,6 @@ class _MatchesScreenState extends State<MatchesScreen>
     );
   }
 
-  // ── near me / all cities filter ──────────────────────────────────────────
-  Widget _filterRow() {
-    if (widget.city.trim().isEmpty) return const SizedBox.shrink();
-    return Container(
-      color: const Color(0xFFE93D95),
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-      child: Row(
-        children: [
-          _chip('Near me', !_allCities, () {
-            if (_allCities) { setState(() => _allCities = false); _load(); }
-          }),
-          const SizedBox(width: 8),
-          _chip('All cities', _allCities, () {
-            if (!_allCities) { setState(() => _allCities = true); _load(); }
-          }),
-        ],
-      ),
-    );
-  }
-
-  Widget _chip(String label, bool on, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-        decoration: BoxDecoration(
-          color: on ? Colors.white : Colors.white.withValues(alpha: 0.25),
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-            color: on ? const Color(0xFFE93D95) : Colors.white,
-          ),
-        ),
-      ),
-    );
-  }
-
   // ── tab bar ──────────────────────────────────────────────────────────────
   Widget _tabBar() {
     return Container(
@@ -407,11 +540,8 @@ class _MatchesScreenState extends State<MatchesScreen>
         indicatorWeight: 2.5,
         labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
         tabs: List.generate(3, (i) {
-          final count = i == 0
-              ? _counts['live']
-              : i == 1
-                  ? _counts['upcoming']
-                  : null;
+          final countKey = _statuses[i];
+          final count = _counts[countKey];
           return Tab(
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -422,10 +552,9 @@ class _MatchesScreenState extends State<MatchesScreen>
                 if (count != null && count > 0) ...[
                   const SizedBox(width: 4),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 5, vertical: 1),
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(
-                      color: i == 0
+                      color: i == 1
                           ? const Color(0xFFEF4444)
                           : const Color(0xFFE93D95),
                       borderRadius: BorderRadius.circular(10),
@@ -455,8 +584,7 @@ class _MatchesScreenState extends State<MatchesScreen>
       return _centred(Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.wifi_off_rounded,
-              size: 56, color: Color(0xFFCCCCCC)),
+          const Icon(Icons.wifi_off_rounded, size: 56, color: Color(0xFFCCCCCC)),
           const SizedBox(height: 10),
           Text(_error!,
               textAlign: TextAlign.center,
@@ -474,37 +602,34 @@ class _MatchesScreenState extends State<MatchesScreen>
       ));
     }
     if (_items.isEmpty) {
+      final emptyMsg = _cityDisplayLabel == 'All Cities'
+          ? 'No ${_labels[_tab.index].toLowerCase()} matches anywhere.'
+          : 'No ${_labels[_tab.index].toLowerCase()} matches in $_cityDisplayLabel.';
       return _centred(Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.sports_score_rounded,
-              size: 60, color: Color(0xFFDDBBDD)),
+          const Icon(Icons.sports_score_rounded, size: 60, color: Color(0xFFDDBBDD)),
           const SizedBox(height: 12),
           Text(
             'No ${_labels[_tab.index].toLowerCase()} matches',
             style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-                color: Color(0xFF1A1A1A)),
+                fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF1A1A1A)),
           ),
           const SizedBox(height: 6),
           Text(
-            _city.isEmpty
-                ? 'It will show up here when a captain challenges a team.'
-                : 'No matches in $_city. Try "All cities".',
+            emptyMsg,
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 13, color: Color(0xFF9E9E9E)),
           ),
           const SizedBox(height: 18),
           ElevatedButton.icon(
             onPressed: _openArena,
-            icon: const Icon(Icons.sports_kabaddi_rounded, size: 18),
-            label: const Text('Open Battle Arena'),
+            icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+            label: const Text('Start a Battle'),
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFE93D95),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
           ),
         ],
@@ -515,8 +640,7 @@ class _MatchesScreenState extends State<MatchesScreen>
       color: const Color(0xFFE93D95),
       onRefresh: () => _load(),
       child: ListView.builder(
-        padding: EdgeInsets.fromLTRB(
-            16, 14, 16, widget.bottomPadding + 10),
+        padding: EdgeInsets.fromLTRB(16, 14, 16, widget.bottomPadding + 10),
         itemCount: _items.length + (_hasMore ? 1 : 0),
         itemBuilder: (ctx, i) {
           if (i == _items.length) {
@@ -530,8 +654,7 @@ class _MatchesScreenState extends State<MatchesScreen>
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: Color(0xFFE93D95)))
+                              strokeWidth: 2, color: Color(0xFFE93D95)))
                       : const Text('Load more',
                           style: TextStyle(color: Color(0xFFE93D95))),
                 ),

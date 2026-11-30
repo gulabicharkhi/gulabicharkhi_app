@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
+import '../widgets/auth_widgets.dart';
 import '../services/auth_service.dart';
 import 'otp_screen.dart';
 
+/// Register -> OTP is sent to the email -> OtpScreen
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -12,22 +14,18 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final _formKey = GlobalKey<FormState>();
-  final _emailCtrl = TextEditingController();
-  final _passCtrl = TextEditingController();
-  final _confirmPassCtrl = TextEditingController();
   final _nameCtrl = TextEditingController();
   final _cityCtrl = TextEditingController();
-  bool _obscurePass = true;
-  bool _obscureConfirm = true;
+  final _emailCtrl = TextEditingController();
+  final _passCtrl = TextEditingController();
   bool _isLoading = false;
 
   @override
   void dispose() {
-    _emailCtrl.dispose();
-    _passCtrl.dispose();
-    _confirmPassCtrl.dispose();
     _nameCtrl.dispose();
     _cityCtrl.dispose();
+    _emailCtrl.dispose();
+    _passCtrl.dispose();
     super.dispose();
   }
 
@@ -48,285 +46,124 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _isLoading = false);
 
     if (result['success'] == true) {
-      // Navigate to the OTP screen
-      Navigator.push(
+      Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) => OtpScreen(
-            email: email,
+            email: (result['email'] ?? email).toString(),
             emailSent: result['emailSent'] != false,
-            emailError: result['emailError'],
-            devOtp: result['devOtp'],
+            emailError: result['emailError']?.toString(),
+            devOtp: result['devOtp']?.toString(),
           ),
         ),
       );
     } else {
-      _showError(result['message'] ?? 'Registration failed');
+      AppUi.snack(context, (result['message'] ?? 'Registration failed').toString(),
+          error: true);
     }
   }
 
-  void _showError(String msg) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(msg),
-        backgroundColor: AppColors.error,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-        margin: const EdgeInsets.all(16),
-      ),
-    );
-  }
+  String? _required(String? v, String msg) =>
+      (v == null || v.trim().isEmpty) ? msg : null;
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bgPink,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // ---- Back Button ----
-            Padding(
-              padding: const EdgeInsets.only(left: 16, top: 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.06),
-                          blurRadius: 8,
+    return AuthBackground(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const AuthLogo(height: 52),
+                  const SizedBox(height: 24),
+                  const AuthTitle(
+                    first: 'Create',
+                    accent: 'account',
+                    subtitle: 'Join the Kite Battle Arena',
+                  ),
+                  const SizedBox(height: 24),
+                  AuthCard(
+                    child: Column(
+                      children: [
+                        AuthField(
+                          label: 'Full name',
+                          controller: _nameCtrl,
+                          hint: 'Your name',
+                          icon: Icons.person_outline_rounded,
+                          textCapitalization: TextCapitalization.words,
+                          validator: (v) => _required(v, 'Name required'),
+                        ),
+                        const SizedBox(height: 16),
+                        AuthField(
+                          label: 'City',
+                          controller: _cityCtrl,
+                          hint: 'e.g. Jaipur',
+                          icon: Icons.location_on_outlined,
+                          textCapitalization: TextCapitalization.words,
+                          validator: (v) => _required(v, 'City required'),
+                        ),
+                        const SizedBox(height: 16),
+                        AuthField(
+                          label: 'Email',
+                          controller: _emailCtrl,
+                          hint: 'you@example.com',
+                          icon: Icons.mail_outline_rounded,
+                          keyboardType: TextInputType.emailAddress,
+                          autofillHints: const [AutofillHints.email],
+                          validator: AuthValidators.email,
+                        ),
+                        const SizedBox(height: 16),
+                        AuthField(
+                          label: 'Password',
+                          controller: _passCtrl,
+                          hint: 'Min 6 characters',
+                          icon: Icons.lock_outline_rounded,
+                          isPassword: true,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _register(),
+                          validator: AuthValidators.password,
+                        ),
+                        const SizedBox(height: 20),
+                        GradientButton(
+                          text: 'Create account',
+                          icon: Icons.person_add_alt_1_rounded,
+                          isLoading: _isLoading,
+                          onPressed: _register,
                         ),
                       ],
                     ),
-                    child: const Icon(
-                      Icons.arrow_back_ios_new,
-                      size: 16,
-                      color: AppColors.textDark,
-                    ),
                   ),
-                ),
-              ),
-            ),
-
-            // ---- Scrollable Form ----
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
+                  const SizedBox(height: 22),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const SizedBox(height: 20),
-
-                      // Logo - same as screenshots
-                      Container(
-                        width: 60,
-                        height: 60,
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: AppColors.primaryPink,
-                            width: 2,
-                          ),
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                        child: const Center(
-                          child: Icon(Icons.air, color: AppColors.primaryPink, size: 30),
-                        ),
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      // Title - "Create Account" with pink highlight
-                      RichText(
-                        text: const TextSpan(
-                          style: TextStyle(
-                            fontSize: 30,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.textDark,
-                          ),
-                          children: [
-                            TextSpan(text: 'Create '),
-                            TextSpan(
-                              text: 'Account',
-                              style: TextStyle(color: AppColors.primaryPink),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Join the Kite Battle Arena',
-                        style: TextStyle(color: AppColors.textGrey, fontSize: 14),
-                      ),
-
-                      const SizedBox(height: 28),
-
-                      // Email
-                      _buildField(
-                        label: 'Email',
-                        controller: _emailCtrl,
-                        hint: 'you@example.com',
-                        keyboardType: TextInputType.emailAddress,
-                        validator: (v) {
-                          if (v == null || v.isEmpty) return 'Email required';
-                          if (!RegExp(r'^[\w.-]+@[\w.-]+\.\w+$').hasMatch(v)) {
-                            return 'Enter valid email';
-                          }
-                          return null;
-                        },
-                      ),
-
-                      const SizedBox(height: 14),
-
-                      // Password
-                      _buildField(
-                        label: 'Password',
-                        controller: _passCtrl,
-                        hint: '••••••••',
-                        obscure: _obscurePass,
-                        onToggleObscure: () =>
-                            setState(() => _obscurePass = !_obscurePass),
-                        validator: (v) {
-                          if (v == null || v.isEmpty) return 'Password required';
-                          if (v.length < 6) return 'Min 6 characters';
-                          return null;
-                        },
-                      ),
-
-                      const SizedBox(height: 14),
-
-                      // Confirm Password
-                      _buildField(
-                        label: 'Confirm password',
-                        controller: _confirmPassCtrl,
-                        hint: '••••••••',
-                        obscure: _obscureConfirm,
-                        onToggleObscure: () =>
-                            setState(() => _obscureConfirm = !_obscureConfirm),
-                        validator: (v) {
-                          if (v == null || v.isEmpty) return 'Confirm your password';
-                          if (v != _passCtrl.text) return 'Passwords do not match';
-                          return null;
-                        },
-                      ),
-
-                      const SizedBox(height: 14),
-
-                      // Name
-                      _buildField(
-                        label: 'Name',
-                        controller: _nameCtrl,
-                        hint: 'Your name',
-                        validator: (v) =>
-                            v == null || v.isEmpty ? 'Name required' : null,
-                      ),
-
-                      const SizedBox(height: 14),
-
-                      // City
-                      _buildField(
-                        label: 'City',
-                        controller: _cityCtrl,
-                        hint: 'Jaipur',
-                        validator: (v) =>
-                            v == null || v.isEmpty ? 'City required' : null,
-                      ),
-
-                      const SizedBox(height: 28),
-
-                      // Create Account Button
-                      GradientButton(
-                        text: 'Create account',
-                        icon: Icons.person_add_outlined,
-                        isLoading: _isLoading,
-                        onPressed: _register,
-                      ),
-
-                      const SizedBox(height: 20),
-
-                      // Sign in link
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          const Text(
-                            'Already registered? ',
-                            style: TextStyle(color: AppColors.textGrey, fontSize: 14),
-                          ),
-                          GestureDetector(
-                            onTap: () => Navigator.pop(context),
-                            child: const Text(
-                              'Login',
+                      const Text('Already have an account? ',
+                          style: TextStyle(color: AppColors.textMuted, fontSize: 14)),
+                      GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => Navigator.maybePop(context),
+                        child: const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 6),
+                          child: Text('Sign in',
                               style: TextStyle(
-                                color: AppColors.primaryPink,
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
+                                  color: AppColors.primaryPink,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700)),
+                        ),
                       ),
-
-                      const SizedBox(height: 30),
                     ],
                   ),
-                ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ),
-    );
-  }
-
-  Widget _buildField({
-    required String label,
-    required TextEditingController controller,
-    required String hint,
-    TextInputType keyboardType = TextInputType.text,
-    bool obscure = false,
-    VoidCallback? onToggleObscure,
-    String? Function(String?)? validator,
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textDark,
-          ),
-        ),
-        const SizedBox(height: 6),
-        TextFormField(
-          controller: controller,
-          keyboardType: keyboardType,
-          obscureText: obscure,
-          decoration: InputDecoration(
-            hintText: hint,
-            suffixIcon: onToggleObscure != null
-                ? GestureDetector(
-                    onTap: onToggleObscure,
-                    child: Icon(
-                      obscure
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                      color: AppColors.textGrey,
-                      size: 20,
-                    ),
-                  )
-                : null,
-          ),
-          validator: validator,
-        ),
-      ],
     );
   }
 }

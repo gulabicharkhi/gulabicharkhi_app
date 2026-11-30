@@ -150,22 +150,35 @@ class _WeatherSheetState extends State<WeatherSheet> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${w.temp.round()}°C',
-                  style: const TextStyle(
-                    fontSize: 32,
-                    height: 1.1,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.textDark,
-                  ),
-                ),
-                Text(
-                  w.condition,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textDark,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      '${w.temp.round()}°C',
+                      style: const TextStyle(
+                        fontSize: 32,
+                        height: 1.1,
+                        fontWeight: FontWeight.w800,
+                        color: AppColors.textDark,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          w.condition,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primaryPink,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 Row(
                   children: [
@@ -268,12 +281,7 @@ class _WeatherSheetState extends State<WeatherSheet> {
         const SizedBox(height: 8),
         for (final d in w.daily.skip(1)) _dayRow(d),
       ],
-      const SizedBox(height: 6),
-      const Text(
-        'Data: Open-Meteo',
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: 10.5, color: AppColors.textGrey),
-      ),
+      const SizedBox(height: 8),
     ];
   }
 

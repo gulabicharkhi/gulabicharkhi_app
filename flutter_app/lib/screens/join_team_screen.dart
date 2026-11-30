@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import '../utils/app_theme.dart';
 import '../services/team_service.dart';
 import '../widgets/team_widgets.dart';
@@ -11,8 +12,9 @@ import 'team_detail_screen.dart';
 // As per the screenshot:
 //   Browse : search bar, teams list (Ready badge, Join button, location, count)
 //   Code   : 6-char invite code input → Find team → Join
-//   Scan   : QR scanner using mobile_scanner package
-//            (add to pubspec: mobile_scanner: ^5.2.3)
+//   Scan   : live QR scanner (mobile_scanner ^5.2.3 in pubspec.yaml) -> shows the team -> Join
+// Code + Scan join the team IMMEDIATELY (the invite code / QR is shared by the captain).
+// Browse > Join sends a request to the captain (server flag PUBLIC_JOIN_NEEDS_APPROVAL).
 // ─────────────────────────────────────────────────────────────────────────────
 class JoinTeamScreen extends StatefulWidget {
   const JoinTeamScreen({super.key});
@@ -41,8 +43,11 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
 
   // ── Code ────────────────────────────────────────────────────────────────
   final _codeCtl = TextEditingController();
+  final _codeFocus = FocusNode();
   bool _finding  = false;
   Map<String, dynamic>? _foundTeam;
+  String? _foundCode; // the code the found team was looked up with (used for the Join button)
+  String? _lastQueried; // the last code sent to the server (so the same code is not searched again and again)
   String? _codeError;
 
   // ── Scan ────────────────────────────────────────────────────────────────
@@ -63,9 +68,34 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
             _scanActive = false;
           }
         });
+        if (_tabCtrl.index == 1) {
+          // open the keyboard as soon as the Code tab is shown
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (mounted && _foundTeam == null) _codeFocus.requestFocus();
+          });
+        } else {
+          FocusScope.of(context).unfocus();
+        }
       }
     });
-    _codeCtl.addListener(() => setState(() {}));
+    _codeCtl.addListener(() {
+      setState(() {
+        // typing a new code clears the old result
+        if (_foundTeam != null && _codeCtl.text.trim().toUpperCase() != _foundCode) {
+          _foundTeam = null;
+          _foundCode = null;
+        }
+        _codeError = null;
+      });
+      // 6 characters typed / pasted -> look the team up automatically
+      final t = _codeCtl.text.trim();
+      if (t.length != 6) {
+        _lastQueried = null;
+      } else if (!_finding && _cleanCode(t) != _lastQueried) {
+        _findByCode();
+      }
+    });
+    _codeFocus.addListener(() { if (mounted) setState(() {}); });
     _scrollCtl.addListener(_onScroll);
     _loadTeams(reset: true);
   }
@@ -76,6 +106,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
     _debounce?.cancel();
     _searchCtl.dispose();
     _codeCtl.dispose();
+    _codeFocus.dispose();
     _scrollCtl.dispose();
     super.dispose();
   }
@@ -156,46 +187,74 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
   }
 
   // ── Code tab ─────────────────────────────────────────────────────────────
-  Future<void> _findByCode() async {
-    final code = _codeCtl.text.trim();
-    if (code.isEmpty) return;
+  /// "ab12/cd" / full link / lowercase -> clean 6 character code, or null
+  String? _cleanCode(String raw) {
+    var c = raw.trim();
+    final q = c.indexOf('?');
+    if (q >= 0) c = c.substring(0, q);
+    final parts = c.split('/').where((e) => e.isNotEmpty).toList();
+    c = parts.isEmpty ? '' : parts.last;
+    c = c.toUpperCase();
+    return RegExp(r'^[A-Z0-9]{6}$').hasMatch(c) ? c : null;
+  }
+
+  Future<void> _findByCode([String? override]) async {
+    final code = _cleanCode(override ?? _codeCtl.text);
+    if (code == null) {
+      setState(() { _foundTeam = null; _foundCode = null; _codeError = 'The invite code has 6 letters / numbers.'; });
+      return;
+    }
+    if (_finding) return;
     FocusScope.of(context).unfocus();
-    setState(() { _finding = true; _foundTeam = null; _codeError = null; });
+    _lastQueried = code;
+    setState(() { _finding = true; _foundTeam = null; _foundCode = null; _codeError = null; });
     final res = await TeamService.findByCode(code);
     if (!mounted) return;
     setState(() {
       _finding = false;
-      if (res['success'] == true) {
+      if (res['success'] == true && res['team'] is Map) {
         _foundTeam = TeamService.asMap(res['team']);
+        _foundCode = code;
       } else {
         _codeError = (res['message'] ?? 'Team not found').toString();
       }
     });
   }
 
+  Future<void> _pasteCode() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    final code = _cleanCode(data?.text ?? '');
+    if (code == null) {
+      _snack('No invite code found on the clipboard', error: true);
+      return;
+    }
+    _codeCtl.text = code; // the listener finds the team
+    if (_codeCtl.text == code && _cleanCode(code) != _lastQueried) _findByCode(code);
+  }
+
   // ── Scan result handler ───────────────────────────────────────────────────
   Future<void> _onScannedCode(String raw) async {
     if (_scanHandled) return;
+    // The QR contains either just the code or the full link (gulabicharkhi://join/CODE or https://.../join/CODE)
+    final code = _cleanCode(raw);
+    if (code == null) {
+      _snack('This QR is not a Gulabi Charkhi team code', error: true);
+      return; // keep scanning
+    }
     setState(() { _scanHandled = true; _scanActive = false; });
+    HapticFeedback.mediumImpact();
+    _lastQueried = code;       // the lookup below is started explicitly (not by the text listener)
+    _codeCtl.text = code;      // fills the 6 boxes
+    _tabCtrl.animateTo(1);
+    _lastQueried = null;
+    await _findByCode(code);
+  }
 
-    // The QR contains either just the code or the full URL (last segment = code)
-    final code = raw.trim().split('/').last.toUpperCase();
-
-    setState(() { _finding = true; _foundTeam = null; _codeError = null; });
-    final res = await TeamService.findByCode(code);
-    if (!mounted) return;
-    setState(() {
-      _finding = false;
-      if (res['success'] == true) {
-        _foundTeam = TeamService.asMap(res['team']);
-        // Switch to the Code tab so the user can see Join
-        _tabCtrl.animateTo(1);
-        _codeCtl.text = code;
-      } else {
-        _codeError = (res['message'] ?? 'Team not found').toString();
-        _tabCtrl.animateTo(1);
-      }
-    });
+  // Join with the invite code (always immediate)
+  Future<void> _joinFound() async {
+    final code = _foundCode;
+    if (code == null) return;
+    await _join(inviteCode: code);
   }
 
   // ── Open team detail ──────────────────────────────────────────────────────
@@ -530,13 +589,15 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
 
   // ══════════════════════════════════════════════════════════════════════════
   // CODE TAB
+  // The 6 boxes are only the "display"; a real (invisible) TextField sits on top of them,
+  // so the keyboard opens, typing / paste works, and the 6th character searches automatically.
   // ══════════════════════════════════════════════════════════════════════════
   Widget _codeTab() {
-    final ready = _codeCtl.text.trim().length >= 4;
+    final ready = _cleanCode(_codeCtl.text) != null;
     return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
       children: [
-        // Code entry card
         Container(
           decoration: BoxDecoration(
             color: Colors.white,
@@ -544,7 +605,6 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
           ),
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
           child: Column(children: [
-            // Icon
             Container(
               width: 56, height: 56,
               decoration: const BoxDecoration(
@@ -559,20 +619,25 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
                     color: Color(0xFF1A1A1A))),
             const SizedBox(height: 6),
             const Text(
-              'Type the 6-character code shared by the captain below — you will find the team right away.',
+              'Type the 6-character code shared by the captain — the team shows up and you can join in one tap.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12.5, color: Color(0xFF999999), height: 1.4),
             ),
             const SizedBox(height: 20),
-            // 6 boxes
             _codeBoxes(),
-            const SizedBox(height: 18),
-            // Find button
+            const SizedBox(height: 14),
+            TextButton.icon(
+              onPressed: _pasteCode,
+              icon: const Icon(Icons.content_paste_rounded, size: 16, color: _purple),
+              label: const Text('Paste code',
+                  style: TextStyle(color: _purple, fontWeight: FontWeight.w700, fontSize: 13)),
+            ),
+            const SizedBox(height: 4),
             AnimatedOpacity(
               opacity: ready ? 1.0 : 0.4,
               duration: const Duration(milliseconds: 200),
               child: GestureDetector(
-                onTap: ready && !_finding ? _findByCode : null,
+                onTap: ready && !_finding ? () => _findByCode() : null,
                 child: Container(
                   height: 50,
                   decoration: BoxDecoration(
@@ -590,76 +655,189 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
                 ),
               ),
             ),
-            // Error
             if (_codeError != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                 const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 16),
                 const SizedBox(width: 6),
-                Text(_codeError!,
-                    style: const TextStyle(color: Colors.redAccent, fontSize: 13)),
+                Flexible(
+                  child: Text(_codeError!,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.redAccent, fontSize: 13)),
+                ),
               ]),
             ],
           ]),
         ),
 
-        // Found team card
         if (_foundTeam != null) ...[
           const SizedBox(height: 20),
           _sectionLabel('Team found! 🎉'),
           const SizedBox(height: 8),
-          _browseRow(_foundTeam!.map((k, v) {
-            if (k == 'id') return MapEntry(k, v);
-            return MapEntry(k, v);
-          })
-            ..putIfAbsent('id', () => _foundTeam!['id'])),
+          _foundCard(_foundTeam!),
         ],
       ],
     );
   }
 
-  /// 6 individual character boxes (like OTP input)
-  Widget _codeBoxes() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(6, (i) {
-        final char = i < _codeCtl.text.length ? _codeCtl.text[i] : '';
-        final active = i == _codeCtl.text.length;
-        return GestureDetector(
-          onTap: () => _focusCodeField(),
-          child: Container(
-            width: 42, height: 50,
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(
-              color: char.isNotEmpty
-                  ? const Color(0xFFFDE8F1)
-                  : const Color(0xFFF5F0FA),
-              borderRadius: BorderRadius.circular(10),
-              border: Border.all(
-                color: active
-                    ? _pink
-                    : char.isNotEmpty
-                        ? _pink.withValues(alpha: 0.4)
-                        : const Color(0xFFE0D5EE),
-                width: active ? 2 : 1.2,
-              ),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              char,
-              style: const TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.w900, color: Color(0xFF1A1A1A)),
-            ),
+  /// Result of the code / QR lookup: team info + a big "Join team" button (joins immediately)
+  Widget _foundCard(Map<String, dynamic> t) {
+    final name   = (t['name']   ?? '').toString();
+    final tag    = (t['tag']    ?? '').toString();
+    final region = (t['region'] ?? t['city'] ?? '').toString();
+    final about  = (t['about']  ?? '').toString();
+    final count  = t['memberCount'] ?? 0;
+    final max    = t['maxMembers']  ?? 10;
+    final full   = t['status'] == 'full';
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: _pink.withValues(alpha: 0.35), width: 1.4),
+      ),
+      child: Column(children: [
+        Row(children: [
+          TeamAvatar(name: name, tag: tag, logo: t['logo']?.toString(), size: 56),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Color(0xFF1A1A1A))),
+              if (about.isNotEmpty)
+                Text(about,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, color: Color(0xFF999999))),
+              const SizedBox(height: 4),
+              Row(children: [
+                if (region.isNotEmpty) ...[
+                  const Icon(Icons.location_on_outlined, size: 13, color: Color(0xFF999999)),
+                  const SizedBox(width: 2),
+                  Flexible(
+                    child: Text(region,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 12, color: Color(0xFF999999))),
+                  ),
+                  const Text('  ·  ', style: TextStyle(color: Color(0xFF999999))),
+                ],
+                const Icon(Icons.group_outlined, size: 13, color: Color(0xFF999999)),
+                const SizedBox(width: 2),
+                Text('$count/$max', style: const TextStyle(fontSize: 12, color: Color(0xFF999999))),
+              ]),
+            ]),
           ),
-        );
-      }),
+        ]),
+        const SizedBox(height: 14),
+        GestureDetector(
+          onTap: (_busy || full) ? null : _joinFound,
+          child: Container(
+            height: 50,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              gradient: full ? null : const LinearGradient(colors: [_pink, _purple]),
+              color: full ? const Color(0xFFEEEEEE) : null,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: _busy
+                ? const SizedBox(
+                    width: 22, height: 22,
+                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
+                : Text(full ? 'Team is full' : 'Join $name',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                        color: full ? const Color(0xFFAAAAAA) : Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 15)),
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextButton(
+          onPressed: () => _openTeam(t),
+          child: const Text('View team details',
+              style: TextStyle(color: _purple, fontWeight: FontWeight.w700, fontSize: 13)),
+        ),
+      ]),
     );
   }
 
-  // Hidden text field for code input
-  final _codeFocusNode = FocusNode();
-  void _focusCodeField() {
-    _codeFocusNode.requestFocus();
+  /// 6 character boxes + the real (invisible) text field on top
+  Widget _codeBoxes() {
+    return LayoutBuilder(builder: (context, c) {
+      final boxW = ((c.maxWidth - 6 * 6) / 6).clamp(34.0, 46.0).toDouble();
+      final text = _codeCtl.text;
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(6, (i) {
+              final char = i < text.length ? text[i] : '';
+              final active = _codeFocus.hasFocus && i == text.length.clamp(0, 5);
+              return Container(
+                width: boxW, height: 52,
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                decoration: BoxDecoration(
+                  color: char.isNotEmpty ? const Color(0xFFFDE8F1) : const Color(0xFFF5F0FA),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(
+                    color: active
+                        ? _pink
+                        : char.isNotEmpty
+                            ? _pink.withValues(alpha: 0.4)
+                            : const Color(0xFFE0D5EE),
+                    width: active ? 2 : 1.2,
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  char,
+                  style: const TextStyle(
+                      fontSize: 21, fontWeight: FontWeight.w900, color: Color(0xFF1A1A1A)),
+                ),
+              );
+            }),
+          ),
+          // the real input - invisible, covers all the boxes
+          Positioned.fill(
+            child: Opacity(
+              opacity: 0.015,
+              child: TextField(
+                controller: _codeCtl,
+                focusNode: _codeFocus,
+                autofocus: false,
+                maxLength: 6,
+                showCursor: false,
+                enableInteractiveSelection: false,
+                autocorrect: false,
+                enableSuggestions: false,
+                textCapitalization: TextCapitalization.characters,
+                keyboardType: TextInputType.visiblePassword, // letters + numbers, no suggestions bar
+                textInputAction: TextInputAction.search,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[A-Za-z0-9]')),
+                  UpperCaseTextFormatter(),
+                ],
+                onSubmitted: (_) => _findByCode(),
+                onTap: () => setState(() {}),
+                decoration: const InputDecoration(
+                  counterText: '',
+                  border: InputBorder.none,
+                  filled: false,
+                  contentPadding: EdgeInsets.zero,
+                ),
+                style: const TextStyle(color: Colors.transparent),
+              ),
+            ),
+          ),
+        ],
+      );
+    });
   }
 
   // ══════════════════════════════════════════════════════════════════════════
@@ -670,6 +848,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
       active: _scanActive,
       onScanned: _onScannedCode,
       finding: _finding,
+      onUseCode: () => _tabCtrl.animateTo(1),
     );
   }
 
@@ -683,90 +862,112 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
   }
 }
 
+/// Upper-cases everything typed into the code field
+class UpperCaseTextFormatter extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) =>
+      newValue.copyWith(text: newValue.text.toUpperCase());
+}
+
 // ════════════════════════════════════════════════════════════════════════════
-// SCAN TAB VIEW  —  Uses mobile_scanner package
-// Add to pubspec.yaml:
-//   mobile_scanner: ^5.2.3
-// CAMERA permission in AndroidManifest, NSCameraUsageDescription in iOS Info.plist
+// SCAN TAB VIEW  —  live camera QR scanner (mobile_scanner ^5.2.3)
+//   pubspec.yaml      : mobile_scanner: ^5.2.3
+//   iOS Info.plist    : NSCameraUsageDescription
+//   Android           : minSdkVersion 21+ (the CAMERA permission is added by the plugin)
+// The camera runs ONLY while this tab is open.
 // ════════════════════════════════════════════════════════════════════════════
-class _ScanTabView extends StatefulWidget {
+class _ScanTabView extends StatelessWidget {
   final bool active;
   final Future<void> Function(String code) onScanned;
   final bool finding;
+  final VoidCallback onUseCode;
 
   const _ScanTabView({
     required this.active,
     required this.onScanned,
     required this.finding,
+    required this.onUseCode,
   });
 
   @override
-  State<_ScanTabView> createState() => _ScanTabViewState();
+  Widget build(BuildContext context) {
+    if (finding) {
+      return const Center(child: CircularProgressIndicator(color: Color(0xFFE93D95)));
+    }
+    if (!active) return Container(color: const Color(0xFF1A1A1A));
+    return _ScannerBox(onScanned: onScanned, onUseCode: onUseCode);
+  }
 }
 
-class _ScanTabViewState extends State<_ScanTabView> {
+class _ScannerBox extends StatefulWidget {
+  final Future<void> Function(String code) onScanned;
+  final VoidCallback onUseCode;
+  const _ScannerBox({required this.onScanned, required this.onUseCode});
+
+  @override
+  State<_ScannerBox> createState() => _ScannerBoxState();
+}
+
+class _ScannerBoxState extends State<_ScannerBox> {
   static const _pink   = Color(0xFFE93D95);
   static const _purple = Color(0xFFA64CF5);
 
-  // We dynamically load mobile_scanner — if not available show fallback.
-  // Actual scanner widget is wrapped in try-catch at build time.
-  final bool _permissionDenied = false;
-  final bool _scanned = false;
+  final _controller = MobileScannerController(
+    detectionSpeed: DetectionSpeed.noDuplicates,
+    formats: const [BarcodeFormat.qrCode],
+  );
+  bool _torch = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onDetect(BarcodeCapture capture) {
+    for (final b in capture.barcodes) {
+      final raw = b.rawValue;
+      if (raw != null && raw.isNotEmpty) {
+        widget.onScanned(raw);
+        return;
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (widget.finding) {
-      return const Center(child: CircularProgressIndicator(color: Color(0xFFE93D95)));
-    }
-
-    if (_permissionDenied) {
-      return _fallback('Camera permission not granted',
-          'Go to Settings, allow the camera, then come back.');
-    }
-
-    // Try to show scanner — if mobile_scanner not in pubspec, show install guide
-    return _scannerWidget();
-  }
-
-  Widget _scannerWidget() {
-    // ── use the mobile_scanner package ──────────────────────────────────
-    // If the package is installed, uncomment the code below:
-    //
-    // return MobileScanner(
-    //   controller: MobileScannerController(
-    //     detectionSpeed: DetectionSpeed.normal,
-    //     returnImage: false,
-    //   ),
-    //   onDetect: (capture) {
-    //     if (_scanned || !widget.active) return;
-    //     final barcode = capture.barcodes.firstOrNull;
-    //     final raw = barcode?.rawValue;
-    //     if (raw == null || raw.isEmpty) return;
-    //     setState(() => _scanned = true);
-    //     widget.onScanned(raw);
-    //   },
-    //   errorBuilder: (ctx, err, _) => _fallback('Camera did not open', err.errorDetails?.message ?? ''),
-    //   overlayBuilder: (ctx, constraints) => _overlay(constraints),
-    // );
-    //
-    // ── Show this placeholder until the package is added ─────────────
     return Stack(
+      fit: StackFit.expand,
       children: [
-        // Dark camera preview placeholder
-        Container(color: const Color(0xFF1A1A1A)),
-
-        // Corner frame overlay
+        MobileScanner(
+          controller: _controller,
+          onDetect: _onDetect,
+        ),
         Center(
           child: SizedBox(
-            width: 220,
-            height: 220,
+            width: 230,
+            height: 230,
             child: CustomPaint(painter: _QRFramePainter()),
           ),
         ),
-
-        // Instructions
         Positioned(
-          bottom: 60,
+          top: 16,
+          right: 16,
+          child: GestureDetector(
+            onTap: () async {
+              await _controller.toggleTorch();
+              if (mounted) setState(() => _torch = !_torch);
+            },
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.45), shape: BoxShape.circle),
+              child: Icon(_torch ? Icons.flash_on_rounded : Icons.flash_off_rounded, color: Colors.white),
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: 48,
           left: 0,
           right: 0,
           child: Column(children: [
@@ -774,22 +975,18 @@ class _ScanTabViewState extends State<_ScanTabView> {
               margin: const EdgeInsets.symmetric(horizontal: 32),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.12),
+                color: Colors.black.withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: const Text(
-                'Keep the QR code inside the frame — it will scan automatically',
+                'Point the camera at the team QR code — it scans automatically',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: Colors.white, fontSize: 13.5, height: 1.4),
               ),
             ),
-            const SizedBox(height: 16),
-            // Manual hint
+            const SizedBox(height: 14),
             GestureDetector(
-              onTap: () {
-                // Send to the Code tab
-                DefaultTabController.maybeOf(context);
-              },
+              onTap: widget.onUseCode,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 decoration: BoxDecoration(
@@ -797,60 +994,14 @@ class _ScanTabViewState extends State<_ScanTabView> {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: const Text(
-                  '# Use the Code tab',
+                  '# Enter code instead',
                   style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
                 ),
               ),
             ),
           ]),
         ),
-
-        // Package install note (in dev)
-        Positioned(
-          top: 16,
-          left: 0,
-          right: 0,
-          child: Center(
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 24),
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Colors.amber.withValues(alpha: 0.9),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: const Text(
-                'Add to pubspec.yaml:\nmobile_scanner: ^5.2.3',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600,
-                    color: Color(0xFF5A4000)),
-              ),
-            ),
-          ),
-        ),
       ],
-    );
-  }
-
-  Widget _fallback(String title, String msg) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.no_photography_outlined, size: 64, color: Color(0xFFCCCCCC)),
-          const SizedBox(height: 16),
-          Text(title,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700,
-                  color: Color(0xFF555555))),
-          const SizedBox(height: 8),
-          Text(msg,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13, color: Color(0xFF999999))),
-          const SizedBox(height: 20),
-          const Text('Or use the "Code" tab',
-              style: TextStyle(fontSize: 13, color: _pink, fontWeight: FontWeight.w600)),
-        ]),
-      ),
     );
   }
 }

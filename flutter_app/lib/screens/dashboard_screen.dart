@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
 import '../services/auth_service.dart';
@@ -8,15 +9,22 @@ import 'teams_hub_screen.dart';
 import 'team_detail_screen.dart';
 import '../services/search_service.dart';
 import '../services/weather_service.dart';
+import '../services/shop_service.dart';
+import '../services/sample_data.dart';
 import '../widgets/search_results.dart';
 import '../widgets/weather_sheet.dart';
 import '../services/battle_service.dart';
 import '../widgets/match_card.dart';
 import '../widgets/leaderboard_sheet.dart';
+import '../widgets/shop_widgets.dart';
 import 'match_detail_screen.dart';
 import 'matches_screen.dart';
 import 'notifications_screen.dart';
 import 'profile_screen.dart';
+import 'shop_screen.dart';
+import 'associations_screen.dart';
+import 'blog_screens.dart';
+import 'product_detail_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -28,7 +36,10 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   static const _pageBg = Color(0xFFFDEBF4);
   static const _navHeight = 74.0;
+  static const _pink = Color(0xFFE93D95);
+  static const _purple = Color(0xFFA64CF5);
 
+  // Tabs: 0 Home | 1 Matches (centre) | 2 Team | 3 Shop | 4 Associations
   int _selectedIndex = 0;
   Map<String, dynamic>? _user;
 
@@ -36,7 +47,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final _searchCtrl = TextEditingController();
   final _searchFocus = FocusNode();
   Timer? _debounce;
-  int _searchSeq = 0; // to ignore old (late-arriving) responses
+  int _searchSeq = 0;
   String _query = '';
   bool _searchLoading = false;
   String? _searchError;
@@ -44,7 +55,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   bool get _searchActive => _selectedIndex == 0 && _query.trim().isNotEmpty;
 
-  // ---- Matches near you ----
+  // ---- Matches near you (slider) ----
   List<Map<String, dynamic>> _matches = [];
   int _liveCount = 0;
   int _upcomingCount = 0;
@@ -52,10 +63,65 @@ class _DashboardScreenState extends State<DashboardScreen> {
   String? _matchesError;
   String _matchesCity = '';
   bool _matchesLoaded = false;
+  final _pageCtrl = PageController(viewportFraction: 0.92);
+  int _page = 0;
+  Timer? _slideTimer;
+
+  // ---- Shop + Blog (home sections) ----
+  List<Map<String, dynamic>> _products = [];
+  List<Map<String, dynamic>> _posts = [];
+  bool _shopLoading = true;
+  bool _blogLoading = true;
+  String? _shopError;
+  String? _blogError;
 
   // ---- Notifications (bell badge) ----
   int _unread = 0;
 
+  // ---- Weather ----
+  WeatherInfo? _weather;
+  String _weatherCity = '';
+  Timer? _weatherTimer;
+
+  String get _weatherLabel {
+    if (_weather == null) return 'Weather';
+    return '${_weather!.temp.round()}° ${_weather!.condition}';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUser();
+    NotificationService.registerToken();
+    _loadUnread();
+    _loadShop();
+    _loadBlog();
+    _weatherTimer = Timer.periodic(
+      const Duration(minutes: 15),
+      (_) => _loadWeather(force: true),
+    );
+    _slideTimer = Timer.periodic(const Duration(seconds: 5), (_) {
+      if (!mounted || _matches.length < 2 || !_pageCtrl.hasClients) return;
+      final next = (_page + 1) % _matches.length;
+      _pageCtrl.animateToPage(next,
+          duration: const Duration(milliseconds: 450), curve: Curves.easeInOutCubic);
+    });
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    _weatherTimer?.cancel();
+    _slideTimer?.cancel();
+    _pageCtrl.dispose();
+    _searchCtrl.dispose();
+    _searchFocus.dispose();
+    super.dispose();
+  }
+
+  // ------------------------------------------------------------------
+  // DATA
+  // ------------------------------------------------------------------
   Future<void> _loadUnread() async {
     final res = await BattleService.unreadNotifications();
     if (!mounted || res['success'] != true) return;
@@ -72,38 +138,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     _loadMatches(force: true);
   }
 
-  // ---- Weather ----
-  WeatherInfo? _weather;
-  String _weatherCity = '';
-  Timer? _weatherTimer;
-
-  String get _weatherLabel => _weather == null
-      ? 'Weather'
-      : '${_weather!.temp.round()}° ${_weather!.condition}';
-
-  @override
-  void initState() {
-    super.initState();
-    _loadUser();
-    // Sync the FCM token to the server as soon as the app opens (also for already logged-in users)
-    NotificationService.registerToken();
-    _loadUnread();
-    // Weather refreshes every 15 minutes
-    _weatherTimer = Timer.periodic(
-      const Duration(minutes: 15),
-      (_) => _loadWeather(force: true),
-    );
-  }
-
-  @override
-  void dispose() {
-    _debounce?.cancel();
-    _weatherTimer?.cancel();
-    _searchCtrl.dispose();
-    _searchFocus.dispose();
-    super.dispose();
-  }
-
   Future<void> _loadUser() async {
     final local = await AuthService.getCurrentUser();
     if (mounted) {
@@ -111,7 +145,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _loadWeather();
       _loadMatches();
     }
-    // Latest from the server (team etc.) - if it fails, local data is used
     final fresh = await AuthService.refreshMe();
     if (fresh != null && mounted) {
       setState(() => _user = fresh);
@@ -120,9 +153,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
   }
 
-  // ------------------------------------------------------------------
-  // Matches near you (live + upcoming, in the user's city)
-  // ------------------------------------------------------------------
   Future<void> _loadMatches({bool force = false}) async {
     final city = (_user?['city'] ?? '').toString().trim();
     if (!force && _matchesLoaded && city == _matchesCity) return;
@@ -155,7 +185,55 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _matchesError = null;
       _matchesLoading = false;
       _matchesLoaded = true;
+      if (_page >= _matches.length) _page = 0;
     });
+  }
+
+  Future<void> _loadShop() async {
+    final res = await ShopService.products(featured: true, limit: 8);
+    if (!mounted) return;
+    setState(() {
+      _shopLoading = false;
+      if (res['success'] == true) {
+        _products = ShopService.asList(res['products']);
+        _shopError = null;
+      } else {
+        _shopError = (res['message'] ?? 'Could not load shop').toString();
+      }
+      // Nothing from the backend -> show demo products so the slider is never empty
+      if (_products.isEmpty) {
+        _products = SampleData.products();
+        _shopError = null;
+      }
+    });
+  }
+
+  Future<void> _loadBlog() async {
+    final res = await ShopService.posts(limit: 5);
+    if (!mounted) return;
+    setState(() {
+      _blogLoading = false;
+      if (res['success'] == true) {
+        _posts = ShopService.asList(res['posts']);
+        _blogError = null;
+      } else {
+        _blogError = (res['message'] ?? 'Could not load blog').toString();
+      }
+      if (_posts.isEmpty) {
+        _posts = SampleData.posts().take(3).toList();
+        _blogError = null;
+      }
+    });
+  }
+
+  Future<void> _refreshAll() async {
+    await Future.wait([
+      _loadUser(),
+      _loadMatches(force: true),
+      _loadShop(),
+      _loadBlog(),
+      _loadUnread(),
+    ]);
   }
 
   Future<void> _openMatch(Map<String, dynamic> m) async {
@@ -163,12 +241,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       context,
       MaterialPageRoute(builder: (_) => MatchDetailScreen(matchId: m['id'].toString())),
     );
-    if (mounted) _loadMatches(force: true); // the score may have changed
+    if (mounted) _loadMatches(force: true);
   }
 
-  // ------------------------------------------------------------------
-  // Weather
-  // ------------------------------------------------------------------
   Future<void> _loadWeather({bool force = false}) async {
     final city = (_user?['city'] ?? '').toString().trim();
     if (city.isEmpty) {
@@ -182,18 +257,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
       final w = await WeatherService.forCity(city, force: force);
       if (!mounted || city != _weatherCity) return;
       setState(() => _weather = w);
-    } catch (_) {
-      // the chip will remain "Weather"; on opening the sheet, an error + retry will be shown
-    }
+    } catch (_) {}
   }
 
   void _openWeather() {
     showWeatherSheet(context, city: (_user?['city'] ?? '').toString());
   }
 
-  // ------------------------------------------------------------------
-  // Search
-  // ------------------------------------------------------------------
+  // ---- Search ----
   void _onQueryChanged(String v) {
     _debounce?.cancel();
     final q = v.trim();
@@ -201,7 +272,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       _query = v;
       _searchError = null;
       if (q.length < SearchService.minLength) {
-        _searchSeq++; // ignore the result of the request in progress
+        _searchSeq++;
         _searchData = null;
         _searchLoading = false;
       } else {
@@ -247,12 +318,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       context,
       MaterialPageRoute(builder: (_) => TeamDetailScreen(teamId: id)),
     );
-    if (mounted) _loadUser(); // refresh if someone joined/left
+    if (mounted) _loadUser();
   }
 
-  // ------------------------------------------------------------------
-  // Profile screen navigation
-  // ------------------------------------------------------------------
   Future<void> _openProfileSheet() async {
     await Navigator.push(
       context,
@@ -269,8 +337,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       ),
     );
-    // Refresh user data after returning from profile screen
     if (mounted) _loadUser();
+  }
+
+  void _goTab(int i) {
+    if (i != 0 && _query.isNotEmpty) _clearSearch();
+    setState(() => _selectedIndex = i);
   }
 
   // ------------------------------------------------------------------
@@ -280,228 +352,159 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).padding.bottom;
     final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
+    final pad = _navHeight + bottomInset + 40;
     return PopScope(
       canPop: !_searchActive,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _clearSearch(); // on back press, close search first
+        if (!didPop) _clearSearch();
       },
       child: Scaffold(
-      backgroundColor: _pageBg,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: _selectedIndex == 0
-                ? _buildHomeTab(bottomInset)
-                : _selectedIndex == 2
-                    ? MatchesScreen(
-                        key: ValueKey('matches-${(_user?['city'] ?? '')}'),
-                        city: (_user?['city'] ?? '').toString(),
-                        bottomPadding: _navHeight + bottomInset + 40,
-                      )
-                : _selectedIndex == 3
-                    ? TeamsHubScreen(
-                        bottomPadding: _navHeight + bottomInset + 40,
-                        onChanged: _loadUser,
-                      )
-                    : _buildPlaceholderTab(),
-          ),
-          if (!keyboardOpen)
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: _buildBottomNav(bottomInset),
+        backgroundColor: _pageBg,
+        body: Stack(
+          children: [
+            Positioned.fill(
+              child: switch (_selectedIndex) {
+                0 => _buildHomeTab(bottomInset),
+                1 => MatchesScreen(
+                    key: ValueKey('matches-${(_user?['city'] ?? '')}'),
+                    city: (_user?['city'] ?? '').toString(),
+                    bottomPadding: pad,
+                  ),
+                2 => TeamsHubScreen(bottomPadding: pad, onChanged: _loadUser),
+                3 => ShopScreen(bottomPadding: pad),
+                _ => AssociationsScreen(bottomPadding: pad),
+              },
             ),
-        ],
+            if (!keyboardOpen)
+              Positioned(left: 0, right: 0, bottom: 0, child: _buildBottomNav(bottomInset)),
+          ],
+        ),
       ),
-    ),
     );
   }
 
   // ------------------------------------------------------------------
-  // HOME
+  // HOME TAB
   // ------------------------------------------------------------------
   Widget _buildHomeTab(double bottomInset) {
-    final name = (_user?['name'] ?? 'Player').toString();
-    final city = (_user?['city'] ?? '').toString();
-
-    return SingleChildScrollView(
-      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.only(bottom: _navHeight + bottomInset + 40),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(),
-          if (_searchActive)
-            SearchResults(
-              query: _query,
-              loading: _searchLoading,
-              error: _searchError,
-              data: _searchData,
-              onTeamTap: _openTeam,
-            )
-          else ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 0),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _buildPlayerCard(name, city),
-                const SizedBox(height: 16),
-                _buildChips(),
-                const SizedBox(height: 22),
-                _buildMatchesHeading(),
-                const SizedBox(height: 12),
-              ],
-            ),
-          ),
-          _buildMatchesList(),
+    return RefreshIndicator(
+      color: AppColors.primaryPink,
+      edgeOffset: MediaQuery.of(context).padding.top + 20,
+      onRefresh: _refreshAll,
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.only(bottom: _navHeight + bottomInset + 40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(),
+            if (_searchActive)
+              SearchResults(
+                query: _query,
+                loading: _searchLoading,
+                error: _searchError,
+                data: _searchData,
+                onTeamTap: _openTeam,
+              )
+            else ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 16, 14, 0),
+                child: _buildPlayerCard(),
+              ),
+              const SizedBox(height: 24),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                child: _buildMatchesHeading(),
+              ),
+              const SizedBox(height: 10),
+              _buildMatchesSlider(),
+              const SizedBox(height: 26),
+              _buildShopSection(),
+              const SizedBox(height: 26),
+              _buildBlogSection(),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
 
+  // ------------------------------------------------------------------
+  // HEADER: brand row + weather + bell, and an always-visible search bar
+  // ------------------------------------------------------------------
   Widget _buildHeader() {
+    final top = MediaQuery.of(context).padding.top;
     return Container(
-      padding: EdgeInsets.fromLTRB(
-          14, MediaQuery.of(context).padding.top + 12, 14, 22),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(34)),
       ),
-      child: Column(
+      clipBehavior: Clip.antiAlias,
+      child: Stack(
         children: [
-          Row(
-            children: [
-              Container(
-                width: 46,
-                height: 46,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.85),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const GulabiLogo(size: 26),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          // decorative circles
+          Positioned(top: -50, right: -30, child: _bubble(170, 0.10)),
+          Positioned(top: 40, left: -60, child: _bubble(130, 0.07)),
+          Positioned(bottom: -40, right: 90, child: _bubble(90, 0.08)),
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, top + 12, 16, 20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   children: [
-                    Text(
-                      'Gulabi Charkhi',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
+                    Container(
+                      width: 44,
+                      height: 44,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
                         color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w800,
+                        borderRadius: BorderRadius.circular(14),
+                        boxShadow: [
+                          BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4)),
+                        ],
+                      ),
+                      child: const GulabiLogo(size: 26),
+                    ),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Gulabi Charkhi',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 19,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.3),
+                          ),
+                          Text(
+                            'Kite Battle Arena',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: Colors.white70, fontSize: 11.5),
+                          ),
+                        ],
                       ),
                     ),
-                    Text(
-                      'Pink Spool • Kite Battle Arena',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Colors.white70, fontSize: 11.5),
-                    ),
+                    _weatherPill(),
+                    const SizedBox(width: 8),
+                    _bell(),
                   ],
                 ),
-              ),
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: IconButton(
-                  onPressed: _openNotifications,
-                  icon: Stack(clipBehavior: Clip.none, children: [
-                    const Icon(Icons.notifications_none_rounded,
-                        color: Colors.white, size: 22),
-                    if (_unread > 0)
-                      Positioned(
-                        right: -4,
-                        top: -4,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEF4444),
-                            borderRadius: BorderRadius.circular(9),
-                          ),
-                          child: Text(_unread > 9 ? '9+' : '$_unread',
-                              style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 9,
-                                  fontWeight: FontWeight.w900)),
-                        ),
-                      ),
-                  ]),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          // Search
-          Container(
-            height: 50,
-            padding: const EdgeInsets.only(left: 14, right: 7),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(25),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                const Icon(Icons.search_rounded, color: AppColors.textGrey, size: 22),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: TextField(
-                    controller: _searchCtrl,
-                    focusNode: _searchFocus,
-                    onChanged: _onQueryChanged,
-                    textInputAction: TextInputAction.search,
-                    style: const TextStyle(fontSize: 14, color: AppColors.textDark),
-                    decoration: const InputDecoration(
-                      hintText: 'Search matches, venues, players...',
-                      hintStyle: TextStyle(fontSize: 13.5, color: AppColors.textGrey),
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                      filled: false,
-                      isDense: true,
-                      contentPadding: EdgeInsets.zero,
-                    ),
-                  ),
-                ),
-                if (_query.isNotEmpty)
-                  GestureDetector(
-                    onTap: _clearSearch,
-                    child: const Padding(
-                      padding: EdgeInsets.only(right: 8),
-                      child: Icon(Icons.close_rounded, color: AppColors.textGrey, size: 20),
-                    ),
-                  ),
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryPink,
-                    borderRadius: BorderRadius.circular(19),
-                  ),
-                  child: const Icon(Icons.tune_rounded, color: Colors.white, size: 19),
-                ),
+                const SizedBox(height: 18),
+                _searchBar(),
               ],
             ),
           ),
@@ -510,93 +513,242 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _avatar(double size) {
+  Widget _bubble(double size, double alpha) => IgnorePointer(
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+              shape: BoxShape.circle, color: Colors.white.withValues(alpha: alpha)),
+        ),
+      );
+
+  Widget _weatherPill() {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: _openWeather,
+      child: Container(
+        height: 40,
+        padding: const EdgeInsets.symmetric(horizontal: 11),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.22),
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(_weather?.icon ?? Icons.cloud_outlined, color: Colors.white, size: 18),
+            const SizedBox(width: 5),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 74),
+              child: Text(
+                _weatherLabel,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w700),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _bell() {
+    return GestureDetector(
+      onTap: _openNotifications,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.22),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 22),
+          ),
+          if (_unread > 0)
+            Positioned(
+              right: -4,
+              top: -4,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEF4444),
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: Colors.white, width: 1.5),
+                ),
+                child: Text(_unread > 9 ? '9+' : '$_unread',
+                    style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _searchBar() {
+    return Container(
+      height: 50,
+      padding: const EdgeInsets.only(left: 16, right: 8),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(25),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 16, offset: const Offset(0, 6)),
+        ],
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.search_rounded, color: _pink, size: 22),
+          const SizedBox(width: 10),
+          Expanded(
+            child: TextField(
+              controller: _searchCtrl,
+              focusNode: _searchFocus,
+              onChanged: _onQueryChanged,
+              textInputAction: TextInputAction.search,
+              cursorColor: _pink,
+              style: const TextStyle(fontSize: 14.5, color: AppColors.textDark),
+              decoration: const InputDecoration(
+                hintText: 'Search matches, teams, venues...',
+                hintStyle: TextStyle(fontSize: 13.5, color: AppColors.textGrey),
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                filled: false,
+                isDense: true,
+                contentPadding: EdgeInsets.zero,
+              ),
+            ),
+          ),
+          if (_query.isNotEmpty)
+            GestureDetector(
+              onTap: _clearSearch,
+              child: Container(
+                width: 32,
+                height: 32,
+                decoration: const BoxDecoration(color: Color(0xFFFCE4F1), shape: BoxShape.circle),
+                child: const Icon(Icons.close_rounded, color: _pink, size: 18),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  // ------------------------------------------------------------------
+  // PLAYER CARD (all values come from the backend user object)
+  // ------------------------------------------------------------------
+  ImageProvider? _photo(String? p) {
+    if (p == null || p.isEmpty) return null;
+    try {
+      if (p.startsWith('http')) return NetworkImage(p);
+      final b64 = p.contains(',') ? p.split(',').last : p;
+      return MemoryImage(base64Decode(b64));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  String _initials(String name) {
+    final parts = name.trim().split(RegExp(r'\s+')).where((e) => e.isNotEmpty).toList();
+    if (parts.isEmpty) return '?';
+    if (parts.length == 1) return parts.first[0].toUpperCase();
+    return (parts.first[0] + parts.last[0]).toUpperCase();
+  }
+
+  String _greeting() {
+    final h = DateTime.now().hour;
+    if (h < 12) return 'Good morning';
+    if (h < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  Widget _avatar(double size, String name, ImageProvider? photo) {
     return Container(
       width: size,
       height: size,
-      padding: const EdgeInsets.all(2.5),
+      padding: const EdgeInsets.all(3),
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
         gradient: LinearGradient(
-          colors: [AppColors.gradientStart, AppColors.gradientEnd],
+          colors: [_pink, _purple],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
       ),
       child: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: Color(0xFF5FA8E8),
+          color: const Color(0xFFFCE4F1),
+          border: Border.all(color: Colors.white, width: 2),
+          image: photo == null ? null : DecorationImage(image: photo, fit: BoxFit.cover),
         ),
-        child: Icon(Icons.person_rounded, color: Colors.white, size: size * 0.55),
+        alignment: Alignment.center,
+        child: photo == null
+            ? Text(_initials(name),
+                style: TextStyle(
+                    fontSize: size * 0.32, fontWeight: FontWeight.w900, color: AppColors.primaryPink))
+            : null,
       ),
     );
   }
 
-  Widget _buildPlayerCard(String name, String city) {
+  Widget _buildPlayerCard() {
+    final u = _user;
+    final name = (u?['name'] ?? u?['playerName'] ?? 'Player').toString();
+    final city = (u?['city'] ?? '').toString().trim();
+    final fedId = (u?['federationId'] ?? '').toString();
+    final team = u?['team'] is Map ? Map<String, dynamic>.from(u!['team']) : null;
+    final stats = u?['stats'] is Map ? Map<String, dynamic>.from(u!['stats']) : <String, dynamic>{};
+    final matches = (stats['matches'] as num?)?.toInt() ?? 0;
+    final wins = (stats['wins'] as num?)?.toInt() ?? 0;
+    final cuts = (stats['cuts'] as num?)?.toInt() ?? 0;
+    final rank = (stats['rank'] as num?)?.toInt();
+    final winRate = matches > 0 ? (wins / matches).clamp(0.0, 1.0) : 0.0;
+
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(26),
         boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
+          BoxShadow(color: _purple.withValues(alpha: 0.12), blurRadius: 22, offset: const Offset(0, 8)),
         ],
       ),
       child: Column(
         children: [
           Row(
             children: [
-              _avatar(62),
+              GestureDetector(
+                onTap: _openProfileSheet,
+                child: _avatar(66, name, _photo(u?['profilePhoto']?.toString())),
+              ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Hey there 👋',
-                      style: TextStyle(color: AppColors.textGrey, fontSize: 12),
-                    ),
+                    Text('${_greeting()} 👋',
+                        style: const TextStyle(color: AppColors.textGrey, fontSize: 12)),
                     Text(
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 20,
-                        color: AppColors.textDark,
-                      ),
+                          fontWeight: FontWeight.w800, fontSize: 21, color: AppColors.textDark, letterSpacing: -0.4),
                     ),
-                    Row(
+                    const SizedBox(height: 5),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 5,
                       children: [
-                        const Text(
-                          '@Player',
-                          style: TextStyle(
-                            color: Color(0xFF9B3FD9),
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        if (city.isNotEmpty) ...[
-                          const Text('  •  ',
-                              style: TextStyle(color: AppColors.textGrey, fontSize: 12)),
-                          const Icon(Icons.location_on_outlined,
-                              size: 13, color: AppColors.textGrey),
-                          const SizedBox(width: 2),
-                          Flexible(
-                            child: Text(
-                              city,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                  color: AppColors.textGrey, fontSize: 12.5),
-                            ),
-                          ),
-                        ],
+                        if (fedId.isNotEmpty)
+                          _chip(Icons.verified_rounded, fedId, const Color(0xFF16A34A), const Color(0xFFDCFCE7)),
+                        if (city.isNotEmpty)
+                          _chip(Icons.location_on_rounded, city, AppColors.primaryPurple, const Color(0xFFF3E8FF)),
                       ],
                     ),
                   ],
@@ -607,48 +759,136 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Container(
                   width: 38,
                   height: 38,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFFFCE4F1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.edit_outlined,
-                      color: AppColors.primaryPink, size: 18),
+                  decoration: const BoxDecoration(color: Color(0xFFFCE4F1), shape: BoxShape.circle),
+                  child: const Icon(Icons.edit_outlined, color: AppColors.primaryPink, size: 18),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 12),
-          const Divider(height: 1, color: Color(0xFFF1E7EE)),
-          const SizedBox(height: 10),
+          // Team strip
+          GestureDetector(
+            onTap: () => _goTab(2),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              decoration: BoxDecoration(
+                color: team != null ? const Color(0xFFF8F3F8) : const Color(0xFFFCE4F1),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  Icon(team != null ? Icons.shield_rounded : Icons.group_add_rounded,
+                      size: 18, color: AppColors.primaryPink),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      team != null
+                          ? '${team['name']}${(team['tag'] ?? '').toString().isNotEmpty ? '  •  ${team['tag']}' : ''}'
+                          : 'You are not in a team yet — create or join one',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: team != null ? AppColors.textDark : AppColors.primaryPink,
+                      ),
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.textGrey),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
           Row(
             children: [
-              _stat('0', 'Matches'),
+              _stat('$matches', 'Matches'),
               _statDivider(),
-              _stat('0', 'Wins'),
+              _stat('$wins', 'Wins'),
               _statDivider(),
-              _stat('—', 'Rank', valueColor: AppColors.primaryPink),
-              const Icon(Icons.chevron_right_rounded,
-                  color: AppColors.primaryPink, size: 22),
+              _stat('$cuts', 'Cuts'),
+              _statDivider(),
+              Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => showLeaderboardSheet(context),
+                  child: Column(
+                    children: [
+                      Text(
+                        rank == null ? '—' : '#$rank',
+                        style: const TextStyle(
+                            fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.primaryPink),
+                      ),
+                      const SizedBox(height: 2),
+                      const Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text('Rank', style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
+                          Icon(Icons.chevron_right_rounded, size: 14, color: AppColors.primaryPink),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
-          const SizedBox(height: 4),
+          if (matches > 0) ...[
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                const Text('Win rate',
+                    style: TextStyle(fontSize: 11.5, color: AppColors.textGrey, fontWeight: FontWeight.w600)),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: winRate,
+                      minHeight: 7,
+                      backgroundColor: const Color(0xFFF3E8F3),
+                      valueColor: const AlwaysStoppedAnimation<Color>(_pink),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text('${(winRate * 100).round()}%',
+                    style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+              ],
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _stat(String value, String label, {Color valueColor = AppColors.textDark}) {
+  Widget _chip(IconData icon, String text, Color fg, Color bg) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: fg),
+          const SizedBox(width: 3),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 110),
+            child: Text(text,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: fg)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _stat(String value, String label) {
     return Expanded(
       child: Column(
         children: [
-          Text(
-            value,
-            style: TextStyle(
-              fontSize: 19,
-              fontWeight: FontWeight.w800,
-              color: valueColor,
-            ),
-          ),
+          Text(value,
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.textDark)),
           const SizedBox(height: 2),
           Text(label, style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
         ],
@@ -656,79 +896,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _statDivider() =>
-      Container(width: 1, height: 30, color: const Color(0xFFF1E7EE));
+  Widget _statDivider() => Container(width: 1, height: 30, color: const Color(0xFFF1E7EE));
 
   // ------------------------------------------------------------------
-  // Chips
-  // ------------------------------------------------------------------
-  Widget _buildChips() {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        children: [
-          _chip(_weatherLabel, _weather?.icon ?? Icons.cloud_outlined,
-              selected: true, onTap: _openWeather),
-          const SizedBox(width: 8),
-          _chip('Filters', Icons.tune_rounded, dot: AppColors.primaryPink),
-          const SizedBox(width: 8),
-          _chip('Sort', Icons.bar_chart_rounded, dot: const Color(0xFF3B82F6)),
-          const SizedBox(width: 8),
-          _chip('Nearby', Icons.location_on_rounded, dot: const Color(0xFF10B981)),
-        ],
-      ),
-    );
-  }
-
-  Widget _chip(String label, IconData icon,
-      {bool selected = false, Color? dot, VoidCallback? onTap}) {
-    final chip = Container(
-      height: 40,
-      padding: const EdgeInsets.only(left: 6, right: 14),
-      decoration: BoxDecoration(
-        color: selected ? AppColors.primaryPink : Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: (selected ? AppColors.primaryPink : Colors.black)
-                .withValues(alpha: selected ? 0.3 : 0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 28,
-            height: 28,
-            decoration: BoxDecoration(
-              color: selected ? Colors.white.withValues(alpha: 0.25) : dot,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: Colors.white, size: 15),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            label,
-            style: TextStyle(
-              color: selected ? Colors.white : AppColors.textDark,
-              fontSize: 13.5,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: chip,
-    );
-  }
-
-  // ------------------------------------------------------------------
-  // Matches near you
+  // MATCHES NEAR YOU  — one card per screen, swipe / auto slider
   // ------------------------------------------------------------------
   Widget _buildMatchesHeading() {
     final city = (_user?['city'] ?? '').toString().trim();
@@ -747,41 +918,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Matches near you',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: AppColors.textDark,
-                ),
-              ),
+              const Text('Matches near you',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.textDark)),
               const SizedBox(height: 2),
               Text(sub, style: const TextStyle(color: AppColors.textGrey, fontSize: 12.5)),
             ],
           ),
         ),
         GestureDetector(
-          onTap: () => setState(() => _selectedIndex = 2),
+          onTap: () => _goTab(1),
           child: const Padding(
             padding: EdgeInsets.only(top: 4),
-            child: Text(
-              'View All →',
-              style: TextStyle(
-                color: AppColors.primaryPink,
-                fontSize: 13.5,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
+            child: Text('View All →',
+                style: TextStyle(color: AppColors.primaryPink, fontSize: 13.5, fontWeight: FontWeight.w700)),
           ),
         ),
       ],
     );
   }
 
-  Widget _buildMatchesList() {
+  Widget _buildMatchesSlider() {
     if (_matchesLoading && _matches.isEmpty) {
       return const SizedBox(
-        height: 120,
+        height: 140,
         child: Center(child: CircularProgressIndicator(color: AppColors.primaryPink)),
       );
     }
@@ -794,20 +953,43 @@ class _DashboardScreenState extends State<DashboardScreen> {
         'There are no live or upcoming matches right now. It will show up here when a team captain challenges a team.',
       );
     }
-    return SizedBox(
-      height: 226,
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 14),
-        scrollDirection: Axis.horizontal,
-        itemCount: _matches.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 12),
-        itemBuilder: (_, i) => MatchCard(
-          match: _matches[i],
-          width: 284,
-          onTap: () => _openMatch(_matches[i]),
-          onLeaderboard: () => showLeaderboardSheet(context),
+    return Column(
+      children: [
+        SizedBox(
+          height: 252,
+          child: PageView.builder(
+            controller: _pageCtrl,
+            itemCount: _matches.length,
+            onPageChanged: (i) => setState(() => _page = i),
+            itemBuilder: (_, i) => Padding(
+              padding: const EdgeInsets.fromLTRB(5, 4, 5, 14),
+              child: MatchCard(
+                match: _matches[i],
+                onTap: () => _openMatch(_matches[i]),
+                onLeaderboard: () => showLeaderboardSheet(context),
+              ),
+            ),
+          ),
         ),
-      ),
+        if (_matches.length > 1)
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(_matches.length, (i) {
+              final on = i == _page;
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 250),
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: on ? 22 : 7,
+                height: 7,
+                decoration: BoxDecoration(
+                  gradient: on ? const LinearGradient(colors: [_pink, _purple]) : null,
+                  color: on ? null : const Color(0xFFE5CFE0),
+                  borderRadius: BorderRadius.circular(4),
+                ),
+              );
+            }),
+          ),
+      ],
     );
   }
 
@@ -817,19 +999,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
-        ),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)),
         child: Column(
           children: [
             Icon(icon, size: 36, color: AppColors.primaryPink.withValues(alpha: 0.5)),
             const SizedBox(height: 8),
-            Text(
-              text,
-              textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.textGrey, fontSize: 13, height: 1.35),
-            ),
+            Text(text,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppColors.textGrey, fontSize: 13, height: 1.35)),
             if (retry)
               TextButton(
                 onPressed: () => _loadMatches(force: true),
@@ -841,34 +1018,142 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
-  Widget _buildPlaceholderTab() {
-    const labels = ['', 'Register for Matches', 'Matches', 'Teams', 'Association'];
-    const icons = [
-      Icons.home_rounded,
-      Icons.group_add_outlined,
-      Icons.gps_fixed_rounded,
-      Icons.workspace_premium_outlined,
-      Icons.business_center_outlined,
-    ];
-    return SafeArea(
-      child: Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icons[_selectedIndex],
-                size: 60, color: AppColors.primaryPink.withValues(alpha: 0.4)),
-            const SizedBox(height: 16),
-            Text(
-              labels[_selectedIndex],
-              style: const TextStyle(
-                fontSize: 20,
-                fontWeight: FontWeight.w800,
-                color: AppColors.textDark,
+  // ------------------------------------------------------------------
+  // SHOP SECTION (dynamic: GET /api/shop/products?featured=1)
+  // ------------------------------------------------------------------
+  Widget _sectionHead(String title, String sub, VoidCallback onAll) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                Text(sub, style: const TextStyle(color: AppColors.textGrey, fontSize: 12.5)),
+              ],
+            ),
+          ),
+          GestureDetector(
+            onTap: onAll,
+            child: const Padding(
+              padding: EdgeInsets.only(bottom: 2),
+              child: Text('View All →',
+                  style: TextStyle(color: AppColors.primaryPink, fontSize: 13.5, fontWeight: FontWeight.w700)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildShopSection() {
+    int maxOff = 0;
+    for (final p in _products) {
+      final d = discountPct(p);
+      if (d > maxOff) maxOff = d;
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionHead('Kite Shop', 'Gear up for the season', () => _goTab(3)),
+        const SizedBox(height: 12),
+        if (maxOff > 0)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+            child: GestureDetector(
+              onTap: () => _goTab(3),
+              child: Container(
+                height: 84,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF7C3AED), Color(0xFFE93D95)],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))],
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text('SEASON SALE',
+                              style: TextStyle(
+                                  color: Colors.white70, fontSize: 10.5, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
+                          const SizedBox(height: 2),
+                          Text('Up to $maxOff% off on kite gear',
+                              style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                      child: const Text('Shop now',
+                          style: TextStyle(color: _pink, fontWeight: FontWeight.w800, fontSize: 12.5)),
+                    ),
+                  ],
+                ),
               ),
             ),
-            const SizedBox(height: 8),
-            const Text('Coming soon...', style: TextStyle(color: AppColors.textGrey)),
-            const SizedBox(height: _navHeight),
+          ),
+        if (_shopLoading)
+          SizedBox(
+            height: kProductCardHeight,
+            child: ListView.separated(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              itemCount: 3,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (_, __) => Container(
+                width: 164,
+                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(22)),
+              ),
+            ),
+          )
+        else if (_shopError != null && _products.isEmpty)
+          _sectionError(_shopError!, _loadShop)
+        else if (_products.isEmpty)
+          _sectionError('No products yet', null)
+        else
+          SizedBox(
+            height: kProductCardHeight + 14,
+            child: ListView.separated(
+              padding: const EdgeInsets.fromLTRB(14, 2, 14, 12),
+              scrollDirection: Axis.horizontal,
+              itemCount: _products.length,
+              separatorBuilder: (_, __) => const SizedBox(width: 12),
+              itemBuilder: (_, i) => ProductCard(
+                product: _products[i],
+                width: 164,
+                onTap: () => openProductPage(context, _products[i]),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _sectionError(String msg, VoidCallback? retry) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+        child: Column(
+          children: [
+            Text(msg, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textGrey, fontSize: 13)),
+            if (retry != null)
+              TextButton(onPressed: retry, child: const Text('Retry', style: TextStyle(color: AppColors.primaryPink))),
           ],
         ),
       ),
@@ -876,16 +1161,44 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   // ------------------------------------------------------------------
-  // Bottom nav (Matches button raised in the middle)
+  // BLOG SECTION (dynamic: GET /api/shop/posts)
+  // ------------------------------------------------------------------
+  Widget _buildBlogSection() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionHead('Kite Blog', 'Tips, tricks & kite culture', () {
+          Navigator.push(context, MaterialPageRoute(builder: (_) => const BlogListScreen()));
+        }),
+        const SizedBox(height: 12),
+        if (_blogLoading)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Container(
+              height: 300,
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(26)),
+            ),
+          )
+        else if (_blogError != null && _posts.isEmpty)
+          _sectionError(_blogError!, _loadBlog)
+        else if (_posts.isEmpty)
+          _sectionError('No posts yet', null)
+        else
+          BlogCarousel(posts: _posts, onOpen: (p) => openBlogPost(context, p)),
+      ],
+    );
+  }
+
+  // ------------------------------------------------------------------
+  // BOTTOM NAV:  HOME | TEAM | (MATCHES raised) | SHOP | ASSOCIATIONS
   // ------------------------------------------------------------------
   Widget _buildBottomNav(double bottomInset) {
-    const lift = 28.0; // how far the center button sticks out
+    const lift = 28.0;
     return SizedBox(
       height: _navHeight + bottomInset + lift,
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // White bar
           Positioned(
             left: 0,
             right: 0,
@@ -898,27 +1211,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primaryPink.withValues(alpha: 0.12),
-                    blurRadius: 18,
-                    offset: const Offset(0, -4),
-                  ),
+                      color: AppColors.primaryPink.withValues(alpha: 0.12),
+                      blurRadius: 18,
+                      offset: const Offset(0, -4)),
                 ],
               ),
               child: Row(
                 children: [
                   _navItem(0, 'Home', Icons.home_outlined, Icons.home_rounded),
-                  _navItem(1, 'Register', Icons.group_add_outlined, Icons.group_add_rounded),
-                  const Expanded(child: SizedBox()), // space for the center button
-                  _navItem(3, 'Teams', Icons.workspace_premium_outlined,
-                      Icons.workspace_premium_rounded),
-                  _navItem(4, 'Association', Icons.business_center_outlined,
-                      Icons.business_center_rounded),
+                  _navItem(2, 'Team', Icons.groups_outlined, Icons.groups_rounded),
+                  const Expanded(child: SizedBox()), // space for the centre Matches button
+                  _navItem(3, 'Shop', Icons.storefront_outlined, Icons.storefront_rounded),
+                  _navItem(4, 'Associations', Icons.account_balance_outlined, Icons.account_balance_rounded),
                 ],
               ),
             ),
           ),
-
-          // Center Matches button
           Positioned(
             top: 0,
             left: 0,
@@ -928,7 +1236,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               alignment: Alignment.topCenter,
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTap: () => setState(() => _selectedIndex = 2),
+                onTap: () => _goTab(1),
                 child: SizedBox(
                   width: 84,
                   child: Column(
@@ -947,23 +1255,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           border: Border.all(color: Colors.white, width: 4),
                           boxShadow: [
                             BoxShadow(
-                              color: AppColors.primaryPink.withValues(alpha: 0.4),
-                              blurRadius: 14,
-                              offset: const Offset(0, 5),
-                            ),
+                                color: AppColors.primaryPink.withValues(alpha: 0.4),
+                                blurRadius: 14,
+                                offset: const Offset(0, 5)),
                           ],
                         ),
-                        child: const Icon(Icons.gps_fixed_rounded,
-                            color: Colors.white, size: 28),
+                        child: const Icon(Icons.gps_fixed_rounded, color: Colors.white, size: 28),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         'Matches',
                         style: TextStyle(
                           fontSize: 11,
-                          fontWeight:
-                              _selectedIndex == 2 ? FontWeight.w800 : FontWeight.w600,
-                          color: _selectedIndex == 2
+                          fontWeight: _selectedIndex == 1 ? FontWeight.w800 : FontWeight.w600,
+                          color: _selectedIndex == 1
                               ? AppColors.primaryPink
                               : AppColors.primaryPink.withValues(alpha: 0.85),
                         ),
@@ -984,22 +1289,27 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Expanded(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => setState(() => _selectedIndex = index),
+        onTap: () => _goTab(index),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              selected ? activeIcon : icon,
-              size: 24,
-              color: selected ? AppColors.primaryPink : const Color(0xFF9A93A0),
-            ),
+            Icon(selected ? activeIcon : icon,
+                size: 24, color: selected ? AppColors.primaryPink : const Color(0xFF9A93A0)),
             const SizedBox(height: 3),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-                color: selected ? AppColors.primaryPink : const Color(0xFF9A93A0),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    color: selected ? AppColors.primaryPink : const Color(0xFF6F6877),
+                  ),
+                ),
               ),
             ),
           ],

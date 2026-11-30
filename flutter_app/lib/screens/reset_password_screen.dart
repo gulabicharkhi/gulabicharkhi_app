@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
+import '../widgets/auth_widgets.dart';
 import '../services/auth_service.dart';
 import 'login_screen.dart';
 
@@ -22,8 +23,6 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _passCtrl = TextEditingController();
   final _confirmCtrl = TextEditingController();
-  bool _obscurePass = true;
-  bool _obscureConfirm = true;
   bool _isLoading = false;
 
   @override
@@ -66,125 +65,81 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bgPink,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24),
+    return AuthBackground(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(22, 24, 22, 28),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
             child: Form(
               key: _formKey,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    width: 80,
-                    height: 80,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF7B2FBE), AppColors.gradientStart],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primaryPurple.withValues(alpha: 0.35),
-                          blurRadius: 16,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: Icon(Icons.lock_outline_rounded,
-                          color: Colors.white, size: 40),
-                    ),
+                  const AuthBadge(icon: Icons.lock_outline_rounded),
+                  const SizedBox(height: 26),
+                  const AuthTitle(
+                    first: 'Reset',
+                    accent: 'password',
+                    subtitle: 'Set a new password for your account',
                   ),
                   const SizedBox(height: 28),
-                  RichText(
-                    text: const TextSpan(
-                      style: TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.textDark,
-                      ),
+                  AuthCard(
+                    child: Column(
                       children: [
-                        TextSpan(text: 'Reset '),
-                        TextSpan(
-                          text: 'password',
-                          style: TextStyle(color: AppColors.primaryPink),
+                        AuthField(
+                          label: 'New password',
+                          controller: _passCtrl,
+                          hint: 'At least 6 characters',
+                          icon: Icons.lock_outline_rounded,
+                          isPassword: true,
+                          validator: AuthValidators.password,
+                        ),
+                        const SizedBox(height: 16),
+                        AuthField(
+                          label: 'Confirm new password',
+                          controller: _confirmCtrl,
+                          hint: 'Re-enter new password',
+                          icon: Icons.lock_reset_rounded,
+                          isPassword: true,
+                          textInputAction: TextInputAction.done,
+                          onSubmitted: (_) => _reset(),
+                          validator: (v) {
+                            if (v == null || v.isEmpty) {
+                              return 'Confirm your password';
+                            }
+                            if (v != _passCtrl.text) {
+                              return 'Passwords do not match';
+                            }
+                            return null;
+                          },
+                        ),
+                        const SizedBox(height: 22),
+                        GradientButton(
+                          text: 'Reset password',
+                          icon: Icons.check_circle_outline_rounded,
+                          isLoading: _isLoading,
+                          onPressed: _reset,
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  const Text(
-                    'Set a new password for your account',
-                    style: TextStyle(color: AppColors.textGrey, fontSize: 14),
-                  ),
-                  const SizedBox(height: 32),
-                  _label('New password'),
-                  const SizedBox(height: 6),
-                  TextFormField(
-                    controller: _passCtrl,
-                    obscureText: _obscurePass,
-                    decoration: InputDecoration(
-                      hintText: '••••••••',
-                      prefixIcon: const Icon(Icons.lock_outline,
-                          color: AppColors.textGrey),
-                      suffixIcon: GestureDetector(
-                        onTap: () => setState(() => _obscurePass = !_obscurePass),
-                        child: Icon(
-                          _obscurePass
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                          color: AppColors.textGrey,
-                          size: 20,
-                        ),
-                      ),
+                  const SizedBox(height: 18),
+                  TextButton.icon(
+                    onPressed: () => Navigator.pushAndRemoveUntil(
+                      context,
+                      MaterialPageRoute(builder: (_) => const LoginScreen()),
+                      (route) => false,
                     ),
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return 'Password required';
-                      if (v.length < 6) return 'Min 6 characters';
-                      return null;
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  _label('Confirm new password'),
-                  const SizedBox(height: 6),
-                  TextFormField(
-                    controller: _confirmCtrl,
-                    obscureText: _obscureConfirm,
-                    decoration: InputDecoration(
-                      hintText: '••••••••',
-                      prefixIcon: const Icon(Icons.lock_outline,
-                          color: AppColors.textGrey),
-                      suffixIcon: GestureDetector(
-                        onTap: () =>
-                            setState(() => _obscureConfirm = !_obscureConfirm),
-                        child: Icon(
-                          _obscureConfirm
-                              ? Icons.visibility_off_outlined
-                              : Icons.visibility_outlined,
-                          color: AppColors.textGrey,
-                          size: 20,
-                        ),
-                      ),
+                    style: TextButton.styleFrom(
+                        foregroundColor: AppColors.primaryPurple),
+                    icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                    label: const Text(
+                      'Back to login',
+                      style:
+                          TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
                     ),
-                    validator: (v) {
-                      if (v == null || v.isEmpty) return 'Confirm your password';
-                      if (v != _passCtrl.text) return 'Passwords do not match';
-                      return null;
-                    },
                   ),
-                  const SizedBox(height: 28),
-                  GradientButton(
-                    text: 'Reset password',
-                    icon: Icons.check_circle_outline_rounded,
-                    isLoading: _isLoading,
-                    onPressed: _reset,
-                  ),
-                  const SizedBox(height: 24),
                 ],
               ),
             ),
@@ -193,16 +148,4 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       ),
     );
   }
-
-  Widget _label(String text) => Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          text,
-          style: const TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textDark,
-          ),
-        ),
-      );
 }

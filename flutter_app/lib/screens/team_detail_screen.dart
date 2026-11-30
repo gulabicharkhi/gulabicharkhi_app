@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import '../utils/app_theme.dart';
 import '../services/team_service.dart';
+import '../services/auth_service.dart';
 import '../widgets/team_widgets.dart';
 import '../widgets/team_matches_tab.dart';
 import 'create_team_screen.dart';
@@ -260,24 +262,66 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
     final name = (t['name'] ?? '').toString();
     final tag = (t['tag'] ?? '').toString();
     final about = (t['about'] ?? '').toString();
+    final sb = TeamService.asMap(t['scoreboard']) ?? {};
+    int n(dynamic v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
+
+    // Captain name (from the members list)
+    String captainName = '';
+    for (final m in TeamService.asList(t['members'])) {
+      if (m['isCaptain'] == true) captainName = (m['name'] ?? '').toString();
+    }
+
+    Widget stat(String value, String label, Color color) => Expanded(
+          child: Column(
+            children: [
+              Text(value,
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: color)),
+              const SizedBox(height: 2),
+              Text(label,
+                  style: const TextStyle(
+                      fontSize: 10,
+                      letterSpacing: 0.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.textGrey)),
+            ],
+          ),
+        );
+
+    Widget vDivider() => Container(width: 1, height: 28, color: const Color(0xFFF1E7EE));
+
     return WhiteCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               TeamAvatar(name: name, tag: tag, logo: t['logo']?.toString(), size: 64),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.textDark)),
-                    const SizedBox(height: 6),
+                    if (captainName.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Row(children: [
+                        const Icon(Icons.shield_rounded, size: 13, color: AppColors.primaryPink),
+                        const SizedBox(width: 4),
+                        Flexible(
+                          child: Text('Captain · $captainName',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
+                        ),
+                      ]),
+                    ],
+                    const SizedBox(height: 8),
                     Wrap(
                       spacing: 6,
                       runSpacing: 4,
@@ -300,6 +344,25 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
             Text(about,
                 style: const TextStyle(fontSize: 13, height: 1.35, color: Color(0xFF55505A))),
           ],
+          const SizedBox(height: 14),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFFF5FA),
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                stat('${t['memberCount'] ?? 0}/${t['maxMembers'] ?? 0}', 'PLAYERS', AppColors.textDark),
+                vDivider(),
+                stat('${n(sb['played'])}', 'PLAYED', const Color(0xFF8E3FD6)),
+                vDivider(),
+                stat('${n(sb['wins'])}', 'WINS', const Color(0xFF16A34A)),
+                vDivider(),
+                stat('${n(sb['cutsScored'])}', 'CUTS', AppColors.primaryPink),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -346,71 +409,122 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
     );
   }
 
-  Widget _avatarCircle(String name, {double size = 38}) => Container(
-        width: size,
-        height: size,
-        alignment: Alignment.center,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(colors: [Color(0xFFA64CF5), Color(0xFF7B2FBE)]),
+  Widget _avatarCircle(String name, {double size = 38, String? photo}) {
+    Widget? img;
+    if (photo != null && photo.isNotEmpty) {
+      try {
+        img = photo.startsWith('http')
+            ? Image.network(photo, fit: BoxFit.cover, width: size, height: size,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink())
+            : Image.memory(base64Decode(photo.contains(',') ? photo.split(',').last : photo),
+                fit: BoxFit.cover, width: size, height: size, gaplessPlayback: true);
+      } catch (_) {
+        img = null;
+      }
+    }
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(colors: [Color(0xFFA64CF5), Color(0xFF7B2FBE)]),
+      ),
+      child: ClipOval(
+        child: SizedBox(
+          width: size,
+          height: size,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              Text(
+                name.isEmpty ? '?' : name[0].toUpperCase(),
+                style: TextStyle(
+                    color: Colors.white, fontWeight: FontWeight.w800, fontSize: size * 0.42),
+              ),
+              if (img != null) Positioned.fill(child: img),
+            ],
+          ),
         ),
-        child: Text(
-          name.isEmpty ? '?' : name[0].toUpperCase(),
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: size * 0.42),
-        ),
-      );
+      ),
+    );
+  }
 
   Widget _memberRow(Map<String, dynamic> m) {
     final isCap = m['isCaptain'] == true;
     final name = (m['name'] ?? '').toString();
     final city = (m['city'] ?? '').toString();
+    final photo = m['profilePhoto']?.toString();
+    final mp = m['matchesPlayed'] ?? 0;
+    final cuts = m['cuts'] ?? 0;
+    final subtitle = [if (city.isNotEmpty) city, '$mp MP · $cuts cuts'].join('  •  ');
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          _avatarCircle(name),
+          _avatarCircle(name, size: 42, photo: photo),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(name,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.w700, fontSize: 14.5, color: AppColors.textDark)),
-                if (city.isNotEmpty)
-                  Text(city, style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
+                Row(children: [
+                  Flexible(
+                    child: Text(name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 14.5, color: AppColors.textDark)),
+                  ),
+                  if (isCap) ...[
+                    const SizedBox(width: 6),
+                    const MiniPill('Captain', fg: AppColors.primaryPink, bg: Color(0xFFFCE4F1)),
+                  ],
+                ]),
+                const SizedBox(height: 2),
+                Text(subtitle,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
               ],
             ),
           ),
-          if (isCap) const MiniPill('Captain', fg: AppColors.primaryPink, bg: Color(0xFFFCE4F1)),
-          if (_isCaptain && !isCap)
-            PopupMenuButton<String>(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-              icon: const Icon(Icons.more_vert_rounded, color: AppColors.textGrey, size: 20),
-              onSelected: (v) async {
-                final uid = m['id'].toString();
-                if (v == 'captain') {
-                  final ok = await confirmDialog(context,
-                      title: 'Make $name captain?',
-                      message: 'You will become a regular member.',
-                      confirmText: 'Transfer');
-                  if (ok) _run(() => TeamService.transferCaptain(_id, uid));
-                } else {
-                  final ok = await confirmDialog(context,
-                      title: 'Remove $name?',
-                      message: '$name will be removed from the team.',
-                      confirmText: 'Remove');
-                  if (ok) _run(() => TeamService.removeMember(_id, uid));
-                }
-              },
-              itemBuilder: (_) => const [
-                PopupMenuItem(value: 'captain', child: Text('Make captain')),
-                PopupMenuItem(
-                  value: 'remove',
-                  child: Text('Remove from team', style: TextStyle(color: AppColors.error)),
-                ),
-              ],
-            ),
+          // Fixed-size slot so every row lines up, with or without the menu
+          SizedBox(
+            width: 36,
+            child: (_isCaptain && !isCap)
+                ? PopupMenuButton<String>(
+                    padding: EdgeInsets.zero,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                    icon: const Icon(Icons.more_vert_rounded, color: AppColors.textGrey, size: 20),
+                    onSelected: (v) async {
+                      final uid = m['id'].toString();
+                      if (v == 'captain') {
+                        final ok = await confirmDialog(context,
+                            title: 'Make $name captain?',
+                            message: 'You will become a regular member.',
+                            confirmText: 'Transfer');
+                        if (ok) _run(() => TeamService.transferCaptain(_id, uid));
+                      } else {
+                        final ok = await confirmDialog(context,
+                            title: 'Remove $name?',
+                            message: '$name will be removed from the team.',
+                            confirmText: 'Remove');
+                        if (ok) _run(() => TeamService.removeMember(_id, uid));
+                      }
+                    },
+                    itemBuilder: (_) => const [
+                      PopupMenuItem(value: 'captain', child: Text('Make captain')),
+                      PopupMenuItem(
+                        value: 'remove',
+                        child: Text('Remove from team', style: TextStyle(color: AppColors.error)),
+                      ),
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
         ],
       ),
     );
@@ -425,7 +539,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
       padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
       child: Row(
         children: [
-          _avatarCircle(name),
+          _avatarCircle(name, photo: r['profilePhoto']?.toString()),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -570,6 +684,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
             children: [
               const Row(
                 children: [
+                  SizedBox(width: 40), // same width as avatar + gap below, so PLAYER lines up with names
                   Expanded(
                       child: Text('PLAYER',
                           style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.textGrey))),
@@ -591,7 +706,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                   padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Row(
                     children: [
-                      _avatarCircle((p['name'] ?? '').toString(), size: 30),
+                      _avatarCircle((p['name'] ?? '').toString(), size: 30, photo: p['profilePhoto']?.toString()),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text((p['name'] ?? '').toString(),
@@ -619,98 +734,165 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
   }
 
   // ---------------- Invite ----------------
+  // Works for EVERY member (captain and players). Everything comes from the server:
+  // code, public https link (opens the app) and the QR that holds that same link.
+  String _inviteLinkOf(Map<String, dynamic> t) {
+    final fromServer = (t['inviteLink'] ?? '').toString();
+    if (fromServer.isNotEmpty) return fromServer;
+    // Fallback (older backend): build it from the API address that the app already uses
+    final code = (t['inviteCode'] ?? '').toString();
+    if (code.isEmpty) return '';
+    final api = AuthService.baseUrl;
+    final root = api.endsWith('/api') ? api.substring(0, api.length - 4) : api;
+    return '$root/join/$code';
+  }
+
   Widget _invite(Map<String, dynamic> t) {
     final code = (t['inviteCode'] ?? '').toString();
-    final link = (t['inviteLink'] ?? '').toString();
-    final qr = (t['qrData'] ?? link).toString();
+    final link = _inviteLinkOf(t);
+    final qr = (t['qrData'] ?? '').toString().isNotEmpty ? t['qrData'].toString() : link;
+    final teamName = (t['name'] ?? '').toString();
+    final message = (t['inviteMessage'] ?? '').toString().isNotEmpty
+        ? t['inviteMessage'].toString()
+        : 'Join my team "$teamName" on Gulabi Charkhi 🪁\n\n'
+            '${link.isEmpty ? '' : 'Tap to join: $link\n'}'
+            'Or open the app > Join Team > enter code: $code';
 
-    Widget copyRow(String label, String value, {double? letterSpacing}) => Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SectionLabel(label),
-            Container(
-              padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFCEFF6),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      value,
-                      maxLines: 1,
+    Widget copyRow(String label, String value, {bool big = false}) => Container(
+          margin: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFCEFF6),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(label.toUpperCase(),
+                        style: const TextStyle(
+                            fontSize: 10,
+                            letterSpacing: 0.8,
+                            fontWeight: FontWeight.w800,
+                            color: Color(0xFF8B7F8E))),
+                    const SizedBox(height: 3),
+                    Text(
+                      value.isEmpty ? '—' : value,
+                      maxLines: big ? 1 : 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: letterSpacing == null ? 12.5 : 20,
-                        letterSpacing: letterSpacing,
+                        fontSize: big ? 22 : 12.5,
+                        letterSpacing: big ? 5 : null,
                         fontWeight: FontWeight.w800,
-                        color: letterSpacing == null ? AppColors.textDark : AppColors.primaryPink,
+                        color: big ? AppColors.primaryPink : AppColors.textDark,
                       ),
                     ),
-                  ),
-                  TextButton.icon(
-                    onPressed: value.isEmpty ? null : () => _copy(value, label),
-                    icon: const Icon(Icons.copy_rounded, size: 15),
-                    label: const Text('Copy'),
-                    style: TextButton.styleFrom(foregroundColor: AppColors.primaryPurple),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+              IconButton(
+                onPressed: value.isEmpty ? null : () => _copy(value, label),
+                icon: const Icon(Icons.copy_rounded, size: 19, color: AppColors.primaryPurple),
+                tooltip: 'Copy',
+              ),
+            ],
+          ),
         );
 
     return WhiteCard(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           const Center(
-            child: Text('SCAN TO JOIN',
+            child: Text('INVITE PLAYERS',
                 style: TextStyle(
-                    fontSize: 11.5, letterSpacing: 0.8, fontWeight: FontWeight.w800, color: Color(0xFF6B6570))),
+                    fontSize: 11.5, letterSpacing: 0.9, fontWeight: FontWeight.w800, color: Color(0xFF6B6570))),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 4),
+          const Center(
+            child: Text('Anyone in the team can share this. Scan the QR or open the link to join.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 12, color: AppColors.textGrey, height: 1.3)),
+          ),
+          const SizedBox(height: 14),
           Center(
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(18),
                 border: Border.all(color: const Color(0xFFF1E7EE)),
+                boxShadow: [
+                  BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.05),
+                      blurRadius: 14,
+                      offset: const Offset(0, 4)),
+                ],
               ),
               child: qr.isEmpty
-                  ? const SizedBox(width: 190, height: 190)
-                  : QrImageView(data: qr, size: 190, backgroundColor: Colors.white),
+                  ? const SizedBox(
+                      width: 200,
+                      height: 200,
+                      child: Center(child: CircularProgressIndicator(color: AppColors.primaryPink)))
+                  : QrImageView(
+                      data: qr,
+                      size: 200,
+                      backgroundColor: Colors.white,
+                      errorCorrectionLevel: QrErrorCorrectLevel.M,
+                    ),
             ),
           ),
           const SizedBox(height: 10),
           Center(
-            child: Text((t['name'] ?? '').toString(),
+            child: Text(teamName,
+                textAlign: TextAlign.center,
                 style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
           ),
-          Center(
-            child: Text((t['region'] ?? '').toString(),
-                style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
-          ),
-          copyRow('Invite code', code, letterSpacing: 4),
+          if ((t['region'] ?? '').toString().isNotEmpty)
+            Center(
+              child: Text((t['region'] ?? '').toString(),
+                  style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
+            ),
+          copyRow('Invite code', code, big: true),
           copyRow('Invite link', link),
-          const SizedBox(height: 10),
-          OutlinedButton.icon(
-            onPressed: code.isEmpty
-                ? null
-                : () => _copy(
-                      'Join my team on the Gulabi Charkhi app: "${(t['name'] ?? '').toString()}" '
-                      '\n\nOpen the app > Join Team > enter this code: $code'
-                      '${link.isEmpty ? '' : '\n\nLink: $link'}',
-                      'Invite message'),
-            icon: const Icon(Icons.share_rounded, size: 18),
-            label: const Text('Copy invite message'),
-            style: OutlinedButton.styleFrom(foregroundColor: AppColors.primaryPurple),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: link.isEmpty ? null : () => _copy(link, 'Invite link'),
+                  icon: const Icon(Icons.link_rounded, size: 18),
+                  label: const Text('Copy link'),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppColors.primaryPurple,
+                    minimumSize: const Size.fromHeight(46),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ElevatedButton.icon(
+                  onPressed: code.isEmpty ? null : () => _copy(message, 'Invite message'),
+                  icon: const Icon(Icons.share_rounded, size: 18),
+                  label: const Text('Copy message'),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primaryPink,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    minimumSize: const Size.fromHeight(46),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                ),
+              ),
+            ],
           ),
           if (_isCaptain) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: 6),
             TextButton.icon(
               onPressed: _busy ? null : _regenerate,
               icon: const Icon(Icons.refresh_rounded, size: 18),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
+import '../widgets/auth_widgets.dart';
 import '../services/auth_service.dart';
 import 'otp_screen.dart';
 
@@ -54,160 +55,81 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
         ),
       );
     } else {
-      AppUi.snack(context, result['message'] ?? 'Could not send OTP', error: true);
+      AppUi.snack(context, result['message'] ?? 'Could not send OTP',
+          error: true);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bgPink,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // ---- Back Button ----
-            Padding(
-              padding: const EdgeInsets.only(left: 16, top: 8),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.06),
-                          blurRadius: 8,
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.arrow_back_ios_new,
-                      size: 16,
-                      color: AppColors.textDark,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            Expanded(
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
+    return AuthBackground(
+      child: Column(
+        children: [
+          const AuthBackButton(),
+          Expanded(
+            child: Center(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(22, 8, 22, 28),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
                   child: Form(
                     key: _formKey,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(
-                          width: 80,
-                          height: 80,
-                          decoration: BoxDecoration(
-                            gradient: const LinearGradient(
-                              colors: [Color(0xFF7B2FBE), AppColors.gradientStart],
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.primaryPurple.withValues(alpha: 0.35),
-                                blurRadius: 16,
-                                offset: const Offset(0, 4),
-                              ),
-                            ],
-                          ),
-                          child: const Center(
-                            child: Icon(Icons.lock_reset_rounded,
-                                color: Colors.white, size: 42),
-                          ),
+                        const AuthBadge(icon: Icons.lock_reset_rounded),
+                        const SizedBox(height: 26),
+                        const AuthTitle(
+                          first: 'Forgot',
+                          accent: 'password?',
+                          subtitle:
+                              'Enter your registered email.\nWe will send you a 6-digit OTP.',
                         ),
                         const SizedBox(height: 28),
-                        RichText(
-                          text: const TextSpan(
-                            style: TextStyle(
-                              fontSize: 28,
-                              fontWeight: FontWeight.w800,
-                              color: AppColors.textDark,
-                            ),
+                        AuthCard(
+                          child: Column(
                             children: [
-                              TextSpan(text: 'Forgot '),
-                              TextSpan(
-                                text: 'password?',
-                                style: TextStyle(color: AppColors.primaryPink),
+                              AuthField(
+                                label: 'Email',
+                                controller: _emailCtrl,
+                                hint: 'you@example.com',
+                                icon: Icons.mail_outline_rounded,
+                                keyboardType: TextInputType.emailAddress,
+                                textInputAction: TextInputAction.done,
+                                autofillHints: const [AutofillHints.email],
+                                onSubmitted: (_) => _sendOtp(),
+                                validator: AuthValidators.email,
+                              ),
+                              const SizedBox(height: 22),
+                              GradientButton(
+                                text: 'Send OTP',
+                                icon: Icons.send_rounded,
+                                isLoading: _isLoading,
+                                onPressed: _sendOtp,
                               ),
                             ],
                           ),
                         ),
-                        const SizedBox(height: 10),
-                        const Text(
-                          'Enter your registered email.\nWe will send you a 6-digit OTP.',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: AppColors.textGrey, fontSize: 14),
-                        ),
-                        const SizedBox(height: 32),
-                        const Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            'Email',
+                        const SizedBox(height: 18),
+                        TextButton.icon(
+                          onPressed: () => Navigator.pop(context),
+                          style: TextButton.styleFrom(
+                              foregroundColor: AppColors.primaryPurple),
+                          icon: const Icon(Icons.arrow_back_rounded, size: 18),
+                          label: const Text(
+                            'Back to login',
                             style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textDark,
-                            ),
+                                fontSize: 14, fontWeight: FontWeight.w600),
                           ),
                         ),
-                        const SizedBox(height: 6),
-                        TextFormField(
-                          controller: _emailCtrl,
-                          keyboardType: TextInputType.emailAddress,
-                          decoration: const InputDecoration(
-                            hintText: 'you@example.com',
-                            prefixIcon: Icon(Icons.email_outlined,
-                                color: AppColors.textGrey),
-                          ),
-                          validator: (v) {
-                            if (v == null || v.trim().isEmpty) return 'Email required';
-                            if (!RegExp(r'^[\w.-]+@[\w.-]+\.\w+$')
-                                .hasMatch(v.trim())) {
-                              return 'Enter valid email';
-                            }
-                            return null;
-                          },
-                        ),
-                        const SizedBox(height: 28),
-                        GradientButton(
-                          text: 'Send OTP',
-                          icon: Icons.send_rounded,
-                          isLoading: _isLoading,
-                          onPressed: _sendOtp,
-                        ),
-                        const SizedBox(height: 20),
-                        GestureDetector(
-                          onTap: () => Navigator.pop(context),
-                          child: const Text(
-                            'Back to Login',
-                            style: TextStyle(
-                              color: AppColors.primaryPurple,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 24),
                       ],
                     ),
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

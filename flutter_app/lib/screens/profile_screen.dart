@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:async';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../utils/app_theme.dart';
@@ -27,6 +28,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Map<String, dynamic>? _user;
   List<Map<String, dynamic>> _sessions = [];
+  // Player performance (live from approved bouts)
+  Map<String, dynamic> _stats = {};
+  List<Map<String, dynamic>> _recentBouts = [];
   bool _loading = true;
   bool _saving = false;
   bool _uploadingPhoto = false;
@@ -83,6 +87,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
           .map((s) => Map<String, dynamic>.from(s as Map))
           .toList();
     }
+    // Player stats + recent bouts
+    final perf = await AuthService.getPerformance();
+    if (mounted && perf['success'] == true) {
+      _stats = perf['stats'] is Map ? Map<String, dynamic>.from(perf['stats'] as Map) : {};
+      _recentBouts = (perf['recentBouts'] as List? ?? [])
+          .whereType<Map>()
+          .map((e) => Map<String, dynamic>.from(e))
+          .toList();
+    }
     if (!mounted) return;
     setState(() { _loading = false; });
   }
@@ -137,28 +150,97 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Future<void> _pickPhoto() async {
-    final picker = ImagePicker();
-    final img = await picker.pickImage(source: ImageSource.gallery, imageQuality: 60, maxWidth: 400);
-    if (img == null || !mounted) return;
+  // Photo options: gallery / camera / remove
+  Future<void> _showPhotoOptions() async {
+    if (_uploadingPhoto) return;
+    final hasPhoto = (_user?['profilePhoto'] ?? '').toString().isNotEmpty;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => SafeArea(
+        child: Container(
+          margin: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            Container(
+              width: 40, height: 4,
+              margin: const EdgeInsets.only(bottom: 10),
+              decoration: BoxDecoration(
+                  color: const Color(0xFFDDDDDD),
+                  borderRadius: BorderRadius.circular(2)),
+            ),
+            const Padding(
+              padding: EdgeInsets.only(bottom: 6),
+              child: Text('Profile photo',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library_rounded, color: _pink),
+              title: const Text('Choose from gallery'),
+              onTap: () => Navigator.pop(ctx, 'gallery'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera_rounded, color: _purple),
+              title: const Text('Take a photo'),
+              onTap: () => Navigator.pop(ctx, 'camera'),
+            ),
+            if (hasPhoto)
+              ListTile(
+                leading: const Icon(Icons.delete_outline_rounded, color: Colors.red),
+                title: const Text('Remove photo', style: TextStyle(color: Colors.red)),
+                onTap: () => Navigator.pop(ctx, 'remove'),
+              ),
+          ]),
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == 'remove') {
+      await _uploadPhoto('');
+    } else {
+      await _pickPhoto(choice == 'camera' ? ImageSource.camera : ImageSource.gallery);
+    }
+  }
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    try {
+      final img = await ImagePicker().pickImage(
+        source: source,
+        imageQuality: 65,
+        maxWidth: 480,
+        maxHeight: 480,
+      );
+      if (img == null || !mounted) return;
+      final bytes = await img.readAsBytes();
+      final lower = img.path.toLowerCase();
+      final mime = (img.mimeType != null && img.mimeType!.startsWith('image/'))
+          ? img.mimeType!
+          : (lower.endsWith('.png') ? 'image/png' : 'image/jpeg');
+      await _uploadPhoto('data:$mime;base64,${base64Encode(bytes)}');
+    } catch (_) {
+      if (mounted) AppUi.snack(context, 'Could not open the photo picker', error: true);
+    }
+  }
+
+  // photo == '' removes the photo
+  Future<void> _uploadPhoto(String photo) async {
     setState(() => _uploadingPhoto = true);
     try {
-      final bytes = await img.readAsBytes();
-      final b64 = base64Encode(bytes);
-      final ext = img.path.split('.').last.toLowerCase();
-      final mime = ext == 'png' ? 'image/png' : 'image/jpeg';
-      final dataUri = 'data:$mime;base64,$b64';
-      final res = await AuthService.updatePhoto(dataUri);
+      final res = await AuthService.updatePhoto(photo);
       if (!mounted) return;
       if (res['success'] == true) {
         setState(() {
           _user = {...?_user, 'profilePhoto': res['profilePhoto']};
         });
-        AppUi.snack(context, 'Photo updated!');
+        AppUi.snack(context, photo.isEmpty ? 'Photo removed' : 'Photo updated!');
       } else {
         AppUi.snack(context, res['message']?.toString() ?? 'Could not upload photo', error: true);
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) AppUi.snack(context, 'Could not upload photo', error: true);
     } finally {
       if (mounted) setState(() => _uploadingPhoto = false);
@@ -280,15 +362,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _header(name: name),
         Expanded(
           child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 32),
+            padding: EdgeInsets.fromLTRB(
+                16, 0, 16, MediaQuery.of(context).padding.bottom + 40),
             children: [
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               if (_isFirstTime) _welcomeBanner(),
+              _statsCard(),
+              const SizedBox(height: 16),
               _formCard(),
               const SizedBox(height: 16),
               _sessionsCard(),
-              const SizedBox(height: 8),
+              const SizedBox(height: 16),
               _logoutButton(),
+              const SizedBox(height: 14),
+              const Center(
+                child: Text('Gulabi Charkhi · Kite Battle Arena',
+                    style: TextStyle(fontSize: 11.5, color: Color(0xFFB59AB0), fontWeight: FontWeight.w600)),
+              ),
             ],
           ),
         ),
@@ -299,94 +389,117 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _header({String name = ''}) {
     final photo = _user?['profilePhoto']?.toString();
     final topPad = MediaQuery.of(context).padding.top;
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        // Gradient background
-        Container(
-          width: double.infinity,
-          height: topPad + 120,
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
+    const bannerH = 120.0; // gradient height (below the status bar)
+    const avatar = 96.0;
+    // The whole avatar lives INSIDE this SizedBox, so it never spills over the
+    // cards below (it used to overlap "My Performance") and taps always work.
+    return SizedBox(
+      height: topPad + bannerH + avatar / 2 + 6,
+      child: Stack(
+        children: [
+          Container(
+            width: double.infinity,
+            height: topPad + bannerH,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
+                begin: Alignment.centerLeft,
+                end: Alignment.centerRight,
+              ),
             ),
-            borderRadius: BorderRadius.vertical(bottom: Radius.circular(0)),
-          ),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(16, topPad + 10, 16, 0),
-            child: Row(
-              children: [
-                GestureDetector(
-                  onTap: () => Navigator.maybePop(context),
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.22),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-        // Profile photo (centered, overlapping)
-        Positioned(
-          bottom: -50,
-          left: 0,
-          right: 0,
-          child: Center(
-            child: GestureDetector(
-              onTap: _pickPhoto,
-              child: Stack(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(16, topPad + 10, 16, 0),
+              child: Row(
                 children: [
-                  Container(
-                    width: 90,
-                    height: 90,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 3),
-                      color: const Color(0xFFE93D95),
-                    ),
-                    child: ClipOval(
-                      child: _uploadingPhoto
-                          ? const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                          : photo != null && photo.isNotEmpty
-                              ? (photo.startsWith('http')
-                                  ? Image.network(photo, fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => _defaultAvatar(name))
-                                  : photo.startsWith('data:image')
-                                      ? Image.memory(base64Decode(photo.split(',').last), fit: BoxFit.cover)
-                                      : _defaultAvatar(name))
-                              : _defaultAvatar(name),
-                    ),
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
+                  GestureDetector(
+                    onTap: () => Navigator.maybePop(context),
                     child: Container(
-                      width: 26,
-                      height: 26,
-                      decoration: const BoxDecoration(
-                        color: _pink,
+                      width: 36,
+                      height: 36,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 14),
+                      child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
                     ),
                   ),
+                  const SizedBox(width: 12),
+                  const Text('My Profile',
+                      style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
                 ],
               ),
             ),
           ),
-        ),
-        // Height for the overlap
-        SizedBox(height: topPad + 120 + 50),
-      ],
+          Positioned(
+            top: topPad + bannerH - avatar / 2,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: GestureDetector(
+                onTap: _showPhotoOptions,
+                child: SizedBox(
+                  width: avatar,
+                  height: avatar,
+                  child: Stack(
+                    children: [
+                      Container(
+                        width: avatar,
+                        height: avatar,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 4),
+                          color: _pink,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 12,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: ClipOval(child: _avatarContent(photo, name)),
+                      ),
+                      Positioned(
+                        bottom: 2,
+                        right: 2,
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: _pink,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                          ),
+                          child: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 14),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
+  }
+
+  Widget _avatarContent(String? photo, String name) {
+    if (_uploadingPhoto) {
+      return const Center(child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2));
+    }
+    if (photo == null || photo.isEmpty) return _defaultAvatar(name);
+    if (photo.startsWith('http')) {
+      return Image.network(photo, fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => _defaultAvatar(name));
+    }
+    try {
+      final Uint8List bytes = base64Decode(photo.contains(',') ? photo.split(',').last : photo);
+      return Image.memory(bytes, fit: BoxFit.cover, gaplessPlayback: true,
+          errorBuilder: (_, __, ___) => _defaultAvatar(name));
+    } catch (_) {
+      return _defaultAvatar(name);
+    }
   }
 
   Widget _defaultAvatar(String name) {
@@ -430,6 +543,94 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  // ── Player stats: team matches + live cut score ───────────────────────────
+  int _n(dynamic v) => v is num ? v.toInt() : int.tryParse('${v ?? ''}') ?? 0;
+
+  Widget _statsCard() {
+    final s = _stats.isNotEmpty
+        ? _stats
+        : (_user?['stats'] is Map ? Map<String, dynamic>.from(_user!['stats'] as Map) : <String, dynamic>{});
+    final cuts = _n(s['cuts']);
+    final lost = _n(s['cutsLost']);
+    final bouts = _n(s['bouts']);
+    final rate = _n(s['boutWinRate']);
+
+    Widget tile(String value, String label, Color color) => Expanded(
+          child: Column(children: [
+            Text(value,
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: color)),
+            const SizedBox(height: 2),
+            Text(label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 10.5, color: Color(0xFF9E9E9E), fontWeight: FontWeight.w700)),
+          ]),
+        );
+
+    return Container(
+      decoration: BoxDecoration(color: _cardBg, borderRadius: BorderRadius.circular(20)),
+      padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        const Text('My Performance 🪁',
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: Color(0xFF1A1A1A))),
+        const SizedBox(height: 14),
+        Row(children: [
+          tile('$cuts', 'KITES CUT', const Color(0xFF15803D)),
+          tile('$lost', 'KITES LOST', const Color(0xFFB91C1C)),
+          tile('$bouts', 'BOUTS', _purple),
+          tile('$rate%', 'BOUT WIN %', _pink),
+        ]),
+        const Divider(height: 24, color: Color(0xFFF5EEF5)),
+        Row(children: [
+          tile('${_n(s['matches'])}', 'TEAM MATCHES', const Color(0xFF1A1A1A)),
+          tile('${_n(s['wins'])}', 'TEAM WINS', const Color(0xFF1A1A1A)),
+          tile(s['rank'] == null ? '—' : '#${s['rank']}', 'RANK', const Color(0xFF1A1A1A)),
+        ]),
+        if (_recentBouts.isNotEmpty) ...[
+          const Divider(height: 24, color: Color(0xFFF5EEF5)),
+          const Text('Recent bouts',
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF1A1A1A))),
+          const SizedBox(height: 8),
+          for (final b in _recentBouts.take(8))
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 5),
+              child: Row(children: [
+                Container(
+                  width: 28,
+                  height: 28,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: b['result'] == 'W' ? const Color(0xFFDCFCE7) : const Color(0xFFFEE2E2),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Text('${b['result'] ?? ''}',
+                      style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w900,
+                          color: b['result'] == 'W' ? const Color(0xFF15803D) : const Color(0xFFB91C1C))),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(
+                        b['result'] == 'W'
+                            ? 'Cut ${(b['against'] ?? '').toString().isEmpty ? "a kite" : "${b['against']}'s kite"}'
+                            : 'Kite cut by ${(b['against'] ?? '').toString().isEmpty ? "opponent" : b['against']}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: Color(0xFF1A1A1A))),
+                    Text('${b['match'] ?? ''}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11.5, color: Color(0xFF9E9E9E))),
+                  ]),
+                ),
+              ]),
+            ),
+        ],
+      ]),
     );
   }
 
@@ -607,23 +808,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _logoutButton() {
-    return GestureDetector(
-      onTap: _logout,
-      child: Container(
-        decoration: BoxDecoration(
-          color: _cardBg,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-        child: const Row(
-          children: [
-            Icon(Icons.logout_rounded, color: Colors.red, size: 20),
-            SizedBox(width: 10),
-            Text(
-              'Logout',
-              style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600, fontSize: 14.5),
-            ),
-          ],
+    return Material(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: _logout,
+        child: Container(
+          height: 54,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: const Color(0xFFFCA5A5), width: 1.2),
+          ),
+          alignment: Alignment.center,
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.logout_rounded, color: Color(0xFFDC2626), size: 20),
+              SizedBox(width: 10),
+              Text(
+                'Logout',
+                style: TextStyle(
+                    color: Color(0xFFDC2626), fontWeight: FontWeight.w800, fontSize: 15),
+              ),
+            ],
+          ),
         ),
       ),
     );
