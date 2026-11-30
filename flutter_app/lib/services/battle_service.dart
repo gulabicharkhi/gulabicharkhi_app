@@ -73,8 +73,10 @@ class BattleService {
     String venue = '',
     String area = '',
     DateTime? scheduledAt,
+    int targetScore = 0, // 0 = open match, 5 / 7 / 9 = first to N cuts
   }) =>
       _post('/battles/challenge', {
+        if (targetScore > 0) 'targetScore': targetScore,
         'opponentTeamId': opponentTeamId,
         if (venue.trim().isNotEmpty) 'venue': venue.trim(),
         if (area.trim().isNotEmpty) 'area': area.trim(),

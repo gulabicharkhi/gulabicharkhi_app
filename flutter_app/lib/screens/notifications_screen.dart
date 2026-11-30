@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../services/battle_service.dart';
 import 'battle_arena_screen.dart';
 import 'match_detail_screen.dart';
+import 'messages_screen.dart';
+import 'tournament_hub_screen.dart';
 
 /// In-app notification list (bell icon on the dashboard).
 /// A challenge notification opens the match, where the opponent captain gets Accept / Decline.
@@ -58,6 +60,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         MaterialPageRoute(builder: (_) => MatchDetailScreen(matchId: refId)),
       );
       if (mounted) _load(silent: true);
+    } else if (refType == 'Tournament' && refId.isNotEmpty) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => TournamentDetailScreen(id: refId, isAdmin: false)),
+      );
+      if (mounted) _load(silent: true);
+    } else if ((n['type'] ?? '').toString() == 'direct_message') {
+      await Navigator.push(context, MaterialPageRoute(builder: (_) => const MessagesScreen()));
+      if (mounted) _load(silent: true);
     }
   }
 
@@ -72,6 +83,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       case 'cut_claimed':
       case 'cut_approved':
       case 'cut_rejected':     return Icons.content_cut_rounded;
+      case 'target_reached':   return Icons.emoji_events_rounded;
+      case 'direct_message':   return Icons.chat_bubble_rounded;
+      case 'tournament_new':
+      case 'tournament_notice':
+      case 'tournament_results': return Icons.emoji_events_rounded;
       default:                 return Icons.notifications_rounded;
     }
   }

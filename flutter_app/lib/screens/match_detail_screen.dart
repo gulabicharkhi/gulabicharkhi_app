@@ -982,6 +982,37 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           _scoreCard(m, status, ch, op),
           const SizedBox(height: 10),
 
+          // ── MATCH FORMAT (first to 5 / 7 / 9 cuts) ──────────────────────
+          if (((m['targetScore'] as num?)?.toInt() ?? 0) > 0) ...[
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: m['targetReached'] == true
+                    ? const Color(0xFF16A34A).withValues(alpha: 0.12)
+                    : _pink.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(children: [
+                Icon(m['targetReached'] == true ? Icons.emoji_events_rounded : Icons.flag_rounded,
+                    size: 19,
+                    color: m['targetReached'] == true ? const Color(0xFF16A34A) : _pink),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    m['targetReached'] == true && status == 'live'
+                        ? 'Target of ${m['targetScore']} cuts reached - captain can end the match now'
+                        : 'First to ${m['targetScore']} cuts wins',
+                    style: TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 13,
+                        color: m['targetReached'] == true ? const Color(0xFF16A34A) : _pink),
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(height: 10),
+          ],
+
           // ── WINNER BANNER ───────────────────────────────────────────────
           if (status == 'final') ...[_winnerBanner(m, ch, op), const SizedBox(height: 10)],
 

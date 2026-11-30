@@ -25,6 +25,8 @@ import 'shop_screen.dart';
 import 'associations_screen.dart';
 import 'blog_screens.dart';
 import 'product_detail_screen.dart';
+import 'more_menu_screen.dart';
+import 'info_pages.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -92,6 +94,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
   void initState() {
     super.initState();
     _loadUser();
+    // First launch: show the step-by-step getting-started guide once
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) OnboardingScreen.maybeShow(context);
+    });
     NotificationService.registerToken();
     _loadUnread();
     _loadShop();
@@ -504,7 +510,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ],
                 ),
                 const SizedBox(height: 18),
-                _searchBar(),
+                Row(children: [
+                  Expanded(child: _searchBar()),
+                  const SizedBox(width: 10),
+                  _menuButton(),
+                ]),
               ],
             ),
           ),
@@ -549,6 +559,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
           ],
         ),
+      ),
+    );
+  }
+
+  /// 3-line menu icon -> list of all extra pages (messages, tournaments, rules...)
+  Widget _menuButton() {
+    return GestureDetector(
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const MoreMenuScreen())),
+      child: Container(
+        width: 50,
+        height: 50,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.25),
+          borderRadius: BorderRadius.circular(25),
+        ),
+        child: const Icon(Icons.menu_rounded, color: Colors.white, size: 26),
       ),
     );
   }

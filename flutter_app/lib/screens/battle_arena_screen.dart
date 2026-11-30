@@ -110,6 +110,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
           venue:       (result['venue'] ?? '').toString(),
           area:        (result['area']  ?? '').toString(),
           scheduledAt: scheduledAt,
+          targetScore: (result['targetScore'] as int?) ?? 0,
         ));
   }
 
@@ -682,6 +683,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
   final TextEditingController _areaCtl  = TextEditingController();
   DateTime?  _date;
   TimeOfDay? _time;
+  int _target = 0; // 0 = open, 5 / 7 / 9 = first to N cuts
 
   @override
   void dispose() {
@@ -861,6 +863,28 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
                 _time != null, _pickTime),
           ),
         ]),
+        const SizedBox(height: 18),
+
+        // Match format: open / first to 5 / 7 / 9 cuts
+        const Align(
+          alignment: Alignment.centerLeft,
+          child: Text('MATCH FORMAT',
+              style: TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w900,
+                  color: Color(0xFF9E9E9E),
+                  letterSpacing: 1)),
+        ),
+        const SizedBox(height: 8),
+        Wrap(spacing: 8, runSpacing: 6, children: [
+          for (final n in const [0, 5, 7, 9])
+            ChoiceChip(
+              label: Text(n == 0 ? 'Open' : 'First to $n'),
+              selected: _target == n,
+              selectedColor: _pink.withValues(alpha: 0.18),
+              onSelected: (_) => setState(() => _target = n),
+            ),
+        ]),
         const SizedBox(height: 24),
 
         // Send button
@@ -870,6 +894,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
             'area':  _areaCtl.text.trim(),
             'date':  _date,
             'time':  _time,
+            'targetScore': _target,
           }),
           child: Container(
             width: double.infinity, height: 54,
