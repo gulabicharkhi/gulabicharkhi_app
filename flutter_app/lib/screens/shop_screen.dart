@@ -140,65 +140,68 @@ class _ShopScreenState extends State<ShopScreen>
       body: Stack(
         children: [
           Column(
-        children: [
-          GradientHeader(
-            title: 'Kite Shop',
-            subtitle: 'Gear up for the season',
-            showBack: false,
-            actions: [
-              GestureDetector(
-                onTap: () => Navigator.push(context,
-                    MaterialPageRoute(builder: (_) => const MyOrdersScreen())),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(12),
+            children: [
+              GradientHeader(
+                title: 'Kite Shop',
+                subtitle: 'Gear up for the season',
+                showBack: false,
+                actions: [
+                  GestureDetector(
+                    onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => const MyOrdersScreen())),
+                    child: Container(
+                      width: 40,
+                      height: 40,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.inventory_2_outlined,
+                          color: Colors.white, size: 21),
+                    ),
                   ),
-                  child: const Icon(Icons.inventory_2_outlined,
-                      color: Colors.white, size: 21),
+                  const SizedBox(width: 10),
+                  const CartIconButton(),
+                ],
+              ),
+              // Sub-tab bar
+              Container(
+                color: Colors.white,
+                child: TabBar(
+                  controller: _tabCtrl,
+                  labelColor: AppColors.primaryPink,
+                  unselectedLabelColor: AppColors.textMuted,
+                  indicatorColor: AppColors.primaryPink,
+                  indicatorWeight: 2.5,
+                  labelStyle: const TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w700),
+                  tabs: const [
+                    Tab(text: 'Products'),
+                    Tab(text: 'Shops'),
+                  ],
                 ),
               ),
-              const SizedBox(width: 10),
-              const CartIconButton(),
+              Expanded(
+                child: TabBarView(
+                  controller: _tabCtrl,
+                  children: [
+                    _ProductsTab(bottomPadding: widget.bottomPadding),
+                    _ShopsTab(bottomPadding: widget.bottomPadding),
+                  ],
+                ),
+              ),
             ],
           ),
-          // Sub-tab bar
-          Container(
-            color: Colors.white,
-            child: TabBar(
-              controller: _tabCtrl,
-              labelColor: AppColors.primaryPink,
-              unselectedLabelColor: AppColors.textMuted,
-              indicatorColor: AppColors.primaryPink,
-              indicatorWeight: 2.5,
-              labelStyle: const TextStyle(
-                  fontSize: 14, fontWeight: FontWeight.w700),
-              tabs: const [
-                Tab(text: 'Products'),
-                Tab(text: 'Shops'),
-              ],
-            ),
-          ),
-          Expanded(
-            child: TabBarView(
-              controller: _tabCtrl,
-              children: [
-                _ProductsTab(bottomPadding: widget.bottomPadding),
-                _ShopsTab(bottomPadding: widget.bottomPadding),
-              ],
-            ),
+          // ── Coming Soon overlay ──────────────────────────────────
+          const _ComingSoonOverlay(
+            title: 'Kite Shop',
+            subtitle:
+                'Our marketplace is under construction.\nAmazing kites, manjha & gear will be available here soon.',
           ),
         ],
-        ), // end Column
-        // ── Coming Soon overlay ──────────────────────────────────
-        const _ComingSoonOverlay(
-          title: 'Kite Shop',
-          subtitle:
-              'Our marketplace is under construction.\nAmazing kites, manjha & gear will be available here soon.',
-        ),
-      ],
+      ),
     );
   }
 }
@@ -497,7 +500,8 @@ class _ShopCard extends StatelessWidget {
     final tagline = shop['tagline']?.toString() ?? '';
     final city = shop['city']?.toString() ?? '';
     final rating = (shop['rating'] as num?)?.toDouble() ?? 0.0;
-    final productCount = shop['productCount'] as int? ?? 0;
+    final productCount =
+        int.tryParse(shop['productCount']?.toString() ?? '') ?? 0;
     final previews = VendorService.asList(shop['previewProducts']);
     final logo = shop['logo']?.toString() ?? '';
 
@@ -529,6 +533,7 @@ class _ShopCard extends StatelessWidget {
                     top: Radius.circular(18)),
               ),
               child: Stack(
+                clipBehavior: Clip.none,
                 children: [
                   if (shop['banner']?.toString().isNotEmpty == true)
                     ClipRRect(
