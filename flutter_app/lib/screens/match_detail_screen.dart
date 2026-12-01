@@ -204,10 +204,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     );
   }
 
-  // ── quick cut from player panel ────────────────────────────────────────────
-  Future<void> _quickClaimCut(
-      String winnerId, String winnerName,
-      String loserId, String loserName) async {
+  // ── quick cut from player panel (opponent NOT needed) ───────────────────────
+  Future<void> _quickClaimCut(String winnerId, String winnerName) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -216,8 +214,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
         content: Text(
           winnerId == _myId
-              ? 'You cut $loserName\'s kite?'
-              : '$winnerName (your team) cut $loserName\'s kite?',
+              ? 'You cut an opponent kite? The other team will approve or reject it.'
+              : '$winnerName cut an opponent kite? The other team will approve or reject it.',
           style: const TextStyle(fontSize: 13.5, color: Color(0xFF555555)),
         ),
         actions: [
@@ -237,7 +235,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     await _act(() => BattleService.claimCut(
       widget.matchId,
       winnerIds: [winnerId],
-      loserIds: [loserId],
+      loserIds: const [],
     ));
   }
 
@@ -437,8 +435,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   Expanded(
                     child: Text(
                       isCaptain
-                          ? 'Tap a player from your team, then tap an opponent to claim a cut.'
-                          : 'Tap your own name, then tap the opponent whose kite you cut.',
+                          ? 'Tap the player of your team who cut a kite. The other team will approve or reject.'
+                          : 'Tap your own name when you cut a kite. The other team will approve or reject.',
                       style: const TextStyle(
                           fontSize: 11, color: Color(0xFFB45309)),
                     ),
@@ -571,18 +569,13 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   }) {
     final isMe = pid == _myId;
     // Captain can claim for anyone on their team; a player only for themselves
-    final canClaimFor = isMyTeam && (isCaptain || isMe) && oppTeamPlayers.isNotEmpty;
+    final canClaimFor = isMyTeam && (isCaptain || isMe);
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: GestureDetector(
         onTap: canClaimFor
-            ? () => _showOpponentPicker(
-                  winnerId: pid,
-                  winnerName: name,
-                  oppPlayers: oppTeamPlayers,
-                  oppTeamName: oppTeamName,
-                )
+            ? () => _quickClaimCut(pid, name)
             : null,
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
@@ -720,8 +713,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     final role = _iAmCaptain ? 'Captain' : 'Player';
     final hint = status == 'live'
         ? (_iAmCaptain
-            ? 'You can claim cuts for any player and end the match.'
-            : 'Cut an opponent kite? Tap “I cut a kite” — they or their captain will confirm.')
+            ? 'Claim a cut for any player of your team. The other team approves or rejects. You can end the match.'
+            : 'Cut an opponent kite? Tap “I cut a kite” — the other team will approve or reject.')
         : status == 'final'
             ? 'Match finished. Your score is saved on your profile.'
             : 'You will play once the captains start the match.';
@@ -832,10 +825,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     );
 
     if (chosen == null || !mounted) return;
-    await _quickClaimCut(
-      winnerId, winnerName,
-      chosen['id']!, chosen['name']!,
-    );
+    await _quickClaimCut(winnerId, winnerName);
   }
 
   // ── header ────────────────────────────────────────────────────────────────
@@ -1708,18 +1698,12 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             // Captain: any player of own team. Player: only himself. Then pick the opponent.
             final canTap = status == 'live' &&
                 teamKey == _mySide &&
-                (_iAmCaptain || pid == _myId) &&
-                oppRoster.isNotEmpty;
+                (_iAmCaptain || pid == _myId);
             return InkWell(
               borderRadius: BorderRadius.circular(10),
               onTap: (!canTap || _busy)
                   ? null
-                  : () => _showOpponentPicker(
-                        winnerId: pid,
-                        winnerName: pnm,
-                        oppPlayers: oppRoster,
-                        oppTeamName: oppName,
-                      ),
+                  : () => _quickClaimCut(pid, pnm),
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
                 child: Row(children: [
@@ -1776,8 +1760,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           padding: const EdgeInsets.only(bottom: 8),
           child: Text(
             _iAmCaptain
-                ? 'Tap any player of your team (✂️), then pick the opponent he cut. Scores update live.'
-                : 'Tap your own name (✂️), then pick the opponent whose kite you cut. Scores update live.',
+                ? 'Tap the player of your team (✂️) who cut a kite. The other team approves or rejects, then the score updates.'
+                : 'Tap your own name (✂️) when you cut a kite. The other team approves or rejects, then the score updates.',
             style: const TextStyle(fontSize: 11.5, color: Color(0xFF9E9E9E)),
           ),
         ),
@@ -1831,8 +1815,10 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(
                   winnersText.isNotEmpty && losersText.isNotEmpty
-                      ? '$winnersText defeated $losersText'
-                      : '$team claimed a cut',
+                      ? '$winnersText cut $losersText\'s kite'
+                      : winnersText.isNotEmpty
+                          ? '$winnersText cut a kite'
+                          : '$team claimed a cut',
                   style: const TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
@@ -2125,7 +2111,7 @@ class _BoutSheetState extends State<_BoutSheet> {
     if (_locked) _winners.add(widget.lockedWinnerId!);
   }
 
-  bool get _canSubmit => _winners.isNotEmpty && _losers.isNotEmpty;
+  bool get _canSubmit => _winners.isNotEmpty;
 
   Widget _group(String title, String sub, List<Map<String, dynamic>> players,
       Set<String> selected, Color accent) {
@@ -2197,8 +2183,8 @@ class _BoutSheetState extends State<_BoutSheet> {
               const SizedBox(height: 4),
               Text(
                   _locked
-                      ? 'You made the cut. Pick whose kite you cut — they (or their captain) will confirm.'
-                      : 'Pick who won and who lost. You can pick more than one player.',
+                      ? 'You cut a kite. Optionally pick whose kite it was; the other team will approve or reject.'
+                      : 'Pick the player of your team who cut a kite. The other team will approve or reject.',
                   style: const TextStyle(fontSize: 12.5, color: Color(0xFF9E9E9E))),
               const SizedBox(height: 16),
               if (_locked)
@@ -2210,19 +2196,19 @@ class _BoutSheetState extends State<_BoutSheet> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                      '${widget.myTeamName} — winner: ${(widget.lockedWinnerName ?? '').isEmpty ? 'You' : '${widget.lockedWinnerName} (you)'}',
+                      '${widget.myTeamName} — cut by: ${(widget.lockedWinnerName ?? '').isEmpty ? 'You' : '${widget.lockedWinnerName} (you)'}',
                       style: const TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w900,
                           color: Color(0xFF15803D))),
                 )
               else
-                _group('${widget.myTeamName} — winners',
+                _group('${widget.myTeamName} — who cut the kite',
                     'Player(s) of our team who made the cut',
                     widget.myPlayers, _winners, const Color(0xFF15803D)),
               const SizedBox(height: 16),
-              _group('${widget.oppTeamName} — losers',
-                  'Player(s) of the opposing team whose kite was cut',
+              _group('${widget.oppTeamName} — whose kite? (optional)',
+                  'Optional: the opposing player whose kite was cut',
                   widget.oppPlayers, _losers, const Color(0xFFB91C1C)),
               const SizedBox(height: 20),
               GestureDetector(
