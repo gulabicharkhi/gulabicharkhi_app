@@ -227,8 +227,28 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
           'To battle, first create or join a team from the Teams tab.'));
     }
     if (d['isCaptain'] != true) {
-      return _centred(_infoCard(Icons.shield_rounded, 'Captain only',
-          'Only the team captain can send / accept challenges.'));
+      // Player (not captain): cannot send challenges, but sees the team's matches
+      // and can open a live match to claim cuts / approve or reject claims.
+      final playerActive = BattleService.asList(d['active']);
+      return RefreshIndicator(
+        color: _pink,
+        onRefresh: () => _load(silent: true),
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 32),
+          children: [
+            _infoCard(Icons.sports_rounded, 'You are a player',
+                'Only the captain can send / accept challenges. When your team is in a match, open it here to claim your cuts and approve or reject the other team\'s claims.'),
+            const SizedBox(height: 8),
+            if (playerActive.isNotEmpty) ...[
+              _sectionLabel('⚔️ Your team\'s matches', playerActive.length,
+                  const Color(0xFF15803D)),
+              ...playerActive.map(_activeCard),
+            ] else
+              _infoCard(Icons.sports_score_rounded, 'No active match',
+                  'Your team has no accepted or live match right now. Pull down to refresh.'),
+          ],
+        ),
+      );
     }
 
     final incoming = BattleService.asList(d['incoming']);
@@ -305,6 +325,8 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
 
   Widget _activeCard(Map<String, dynamic> b) {
     final isLive = b['status'] == 'live';
+    final amCaptain = b['amCaptain'] != false; // players get amCaptain:false from the server
+    final pendingForMe = (b['pendingForMe'] as num?)?.toInt() ?? 0;
     final oppKey = b['myRole'] == 'challenger' ? 'opponentTeam' : 'challengerTeam';
     final ct = _m(b[oppKey]);
     return _card(
@@ -312,13 +334,19 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
       topTag: _tag(isLive ? '🔴 LIVE' : 'ACCEPTED',
           isLive ? const Color(0xFFEF4444) : const Color(0xFF15803D)),
       name: (ct['name'] ?? '').toString(),
-      sub: isLive
-          ? 'Match in progress — tap to see the score'
-          : 'Accepted — both captains need to press "Start Battle"',
+      sub: pendingForMe > 0
+          ? '⏳ $pendingForMe cut claim${pendingForMe == 1 ? '' : 's'} waiting for your approval'
+          : isLive
+              ? 'Match in progress — tap to see the score'
+              : amCaptain
+                  ? 'Accepted — both captains need to press "Start Battle"'
+                  : 'Accepted — waiting for the captains to start',
       venue: _venue(b),
       onTap: () => _openBattle(b),
-      bottom: isLive
-          ? _filledBtn('Open Match →', Icons.arrow_forward_rounded,
+      bottom: (isLive || !amCaptain)
+          ? _filledBtn(
+              pendingForMe > 0 ? 'Approve / Reject →' : 'Open Match →',
+              Icons.arrow_forward_rounded,
               () => _openBattle(b))
           : _filledBtn('Start Battle ▶', Icons.play_arrow_rounded,
               _busy
