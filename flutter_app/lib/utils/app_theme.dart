@@ -30,6 +30,44 @@ class AppColors {
 }
 
 class AppTheme {
+
+  /// Dark theme (used by screens that opt in to dark mode - see AppSettings.isDark)
+  static ThemeData get darkTheme {
+    const bg = Color(0xFF14111A);
+    const card = Color(0xFF221D2B);
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.dark,
+      scaffoldBackgroundColor: bg,
+      cardColor: card,
+      canvasColor: card,
+      dialogBackgroundColor: card,
+      fontFamily: 'Inter',
+      fontFamilyFallback: const ['Roboto', 'sans-serif'],
+      colorScheme: const ColorScheme.dark(
+        primary: AppColors.primaryPink,
+        secondary: Color(0xFFA64CF5),
+        surface: card,
+        error: AppColors.error,
+      ),
+      appBarTheme: const AppBarTheme(backgroundColor: bg, foregroundColor: Colors.white, elevation: 0),
+      bottomSheetTheme: const BottomSheetThemeData(backgroundColor: card),
+      dividerColor: const Color(0xFF3A3345),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0xFF2C2636),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(14),
+          borderSide: const BorderSide(color: AppColors.primaryPink, width: 1.5),
+        ),
+        labelStyle: const TextStyle(color: Color(0xFFB8B1C2), fontSize: 14),
+        hintStyle: const TextStyle(color: Color(0xFF8E8798), fontSize: 14),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      ),
+    );
+  }
   static ThemeData get lightTheme {
     return ThemeData(
       useMaterial3: true,

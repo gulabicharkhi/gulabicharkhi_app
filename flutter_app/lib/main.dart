@@ -8,6 +8,7 @@ import 'screens/match_detail_screen.dart';
 import 'services/team_service.dart';
 import 'services/notification_service.dart';
 import 'utils/app_theme.dart';
+import 'services/app_settings.dart';
 
 // Use the app_links package for deep link handling:
 // Add to pubspec.yaml:
@@ -32,6 +33,9 @@ Future<void> main() async {
       statusBarIconBrightness: Brightness.dark,
     ),
   );
+
+  // Load saved Theme + Language
+  await AppSettings.instance.load();
 
   // Initialize Firebase
   await Firebase.initializeApp(
@@ -145,12 +149,25 @@ class _GulabiCharkhiAppState extends State<GulabiCharkhiApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Gulabi Charkhi',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      navigatorKey: _navKey,
-      home: SplashScreen(onReady: _onAppReady),
+    // Rebuilds when the language / theme changes (AppSettings)
+    return AnimatedBuilder(
+      animation: AppSettings.instance,
+      builder: (context, _) {
+        final settings = AppSettings.instance;
+        return MaterialApp(
+          title: 'Gulabi Charkhi',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          locale: settings.locale,
+          navigatorKey: _navKey,
+          // Urdu / Arabic are right-to-left
+          builder: (context, child) => Directionality(
+            textDirection: settings.isRtl ? TextDirection.rtl : TextDirection.ltr,
+            child: child ?? const SizedBox.shrink(),
+          ),
+          home: SplashScreen(onReady: _onAppReady),
+        );
+      },
     );
   }
 }

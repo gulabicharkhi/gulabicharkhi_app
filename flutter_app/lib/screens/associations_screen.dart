@@ -128,52 +128,136 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: kTeamPageBg,
-      body: DefaultTextStyle.merge(
-        style: const TextStyle(color: AppColors.textDark),
-        child: Column(
+      body: Stack(
         children: [
-          const GradientHeader(
-            title: 'Associations',
-            subtitle: 'Federations, tournaments & rules',
-            showBack: false,
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              color: AppColors.primaryPink,
-              onRefresh: () => _load(silent: true),
-              child: _loading
-                  ? ListView(children: const [
-                      SizedBox(height: 160),
-                      Center(child: CircularProgressIndicator(color: AppColors.primaryPink)),
-                    ])
-                  : _error != null && _assocs.isEmpty
-                      ? ListView(padding: const EdgeInsets.all(30), children: [
-                          const SizedBox(height: 80),
-                          Text(_error!,
-                              textAlign: TextAlign.center,
-                              style: const TextStyle(color: AppColors.textMuted, fontSize: 14)),
-                          TextButton(
-                              onPressed: _load,
-                              child: const Text('Retry', style: TextStyle(color: AppColors.primaryPink))),
+          DefaultTextStyle.merge(
+            style: const TextStyle(color: AppColors.textDark),
+            child: Column(
+            children: [
+              const GradientHeader(
+                title: 'Associations',
+                subtitle: 'Federations, tournaments & rules',
+                showBack: false,
+              ),
+              Expanded(
+                child: RefreshIndicator(
+                  color: AppColors.primaryPink,
+                  onRefresh: () => _load(silent: true),
+                  child: _loading
+                      ? ListView(children: const [
+                          SizedBox(height: 160),
+                          Center(child: CircularProgressIndicator(color: AppColors.primaryPink)),
                         ])
-                      : ListView(
-                          padding: EdgeInsets.fromLTRB(16, 8, 16, widget.bottomPadding),
-                          children: [
-                            _standingCard(),
-                            const SectionLabel('Affiliated associations'),
-                            if (_assocs.isEmpty) _empty('No associations added yet'),
-                            ..._assocs.map(_assocTile),
-                            const SectionLabel('Sanctioned tournaments'),
-                            if (_tournaments.isEmpty) _empty('No tournaments scheduled'),
-                            ..._tournaments.map(_tournamentTile),
-                            const SectionLabel('Official rule book'),
-                            ..._rules.map(_ruleTile),
-                          ],
+                      : _error != null && _assocs.isEmpty
+                          ? ListView(padding: const EdgeInsets.all(30), children: [
+                              const SizedBox(height: 80),
+                              Text(_error!,
+                                  textAlign: TextAlign.center,
+                                  style: const TextStyle(color: AppColors.textMuted, fontSize: 14)),
+                              TextButton(
+                                  onPressed: _load,
+                                  child: const Text('Retry', style: TextStyle(color: AppColors.primaryPink))),
+                            ])
+                          : ListView(
+                              padding: EdgeInsets.fromLTRB(16, 8, 16, widget.bottomPadding),
+                              children: [
+                                _standingCard(),
+                                const SectionLabel('Affiliated associations'),
+                                if (_assocs.isEmpty) _empty('No associations added yet'),
+                                ..._assocs.map(_assocTile),
+                                const SectionLabel('Sanctioned tournaments'),
+                                if (_tournaments.isEmpty) _empty('No tournaments scheduled'),
+                                ..._tournaments.map(_tournamentTile),
+                                const SectionLabel('Official rule book'),
+                                ..._rules.map(_ruleTile),
+                              ],
+                            ),
+                ),
+              ),
+            ],
+          ),
+          ),
+          // ── Coming Soon overlay ──────────────────────────────────
+          Positioned.fill(
+            child: Container(
+              color: Colors.black.withValues(alpha: 0.55),
+              child: Center(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 32),
+                  padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.18),
+                        blurRadius: 30,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 72, height: 72,
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(20),
                         ),
+                        child: const Icon(Icons.rocket_launch_rounded,
+                            color: Colors.white, size: 36),
+                      ),
+                      const SizedBox(height: 20),
+                      const Text('Coming Soon',
+                          style: TextStyle(
+                              fontSize: 26,
+                              fontWeight: FontWeight.w900,
+                              color: Color(0xFF1A1A1A))),
+                      const SizedBox(height: 10),
+                      const Text(
+                        'Associations',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF333333)),
+                      ),
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Official federations, certified tournaments & rule books will be listed here soon.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                            fontSize: 13.5,
+                            color: Color(0xFF888888),
+                            height: 1.4),
+                      ),
+                      const SizedBox(height: 20),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFDE8F1),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          '🪁  Stay tuned!',
+                          style: TextStyle(
+                              color: Color(0xFFE93D95),
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13.5),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         ],
-      ),
       ),
     );
   }

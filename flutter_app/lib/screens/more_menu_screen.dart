@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/hub_service.dart';
 import '../widgets/hub_widgets.dart';
+import '../utils/app_strings.dart';
 import 'messages_screen.dart';
 import 'info_pages.dart';
 import 'tournament_hub_screen.dart';
@@ -68,13 +69,13 @@ class _MoreMenuScreenState extends State<MoreMenuScreen> {
   @override
   Widget build(BuildContext context) {
     return HubScaffold(
-      title: 'Menu',
-      subtitle: 'All pages of Gulabi Charkhi',
+      title: 'Menu'.tr,
+      subtitle: 'All pages of Gulabi Charkhi'.tr,
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 16, 16, 30), children: [
         for (final g in _groups) ...[
           Padding(
             padding: const EdgeInsets.only(left: 4, bottom: 8, top: 6),
-            child: Text(g.title, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Hub.grey, letterSpacing: 1.2)),
+            child: Text(g.title.tr, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Hub.grey, letterSpacing: 1.2)),
           ),
           Container(
             decoration: Hub.card(),
@@ -98,8 +99,8 @@ class _MoreMenuScreenState extends State<MoreMenuScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(g.items[i].title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
-                          Text(g.items[i].sub, style: const TextStyle(color: Hub.grey, fontSize: 12)),
+                          Text(g.items[i].title.tr, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
+                          Text(g.items[i].sub.tr, style: const TextStyle(color: Hub.grey, fontSize: 12)),
                         ]),
                       ),
                       if (g.items[i].badge && _unread > 0)
