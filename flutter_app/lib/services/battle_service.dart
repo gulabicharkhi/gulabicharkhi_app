@@ -115,6 +115,16 @@ class BattleService {
 
   static Future<Map<String, dynamic>> end(String id) => _post('/battles/${_id(id)}/end');
 
+  // ==================== Match Chat ====================
+
+  /// Fetch chat messages for a match. Pass [after] to get only new messages since that message id.
+  static Future<Map<String, dynamic>> chat(String id, {String after = ''}) =>
+      _get('/battles/${_id(id)}/chat', after.isNotEmpty ? {'after': after} : null);
+
+  /// Send a chat message to a match room.
+  static Future<Map<String, dynamic>> sendChat(String id, String text) =>
+      _post('/battles/${_id(id)}/chat', {'text': text});
+
   // ==================== Notifications (in-app list) ====================
   static Future<Map<String, dynamic>> notifications({int limit = 50}) =>
       _get('/notifications', {'limit': '$limit'});
