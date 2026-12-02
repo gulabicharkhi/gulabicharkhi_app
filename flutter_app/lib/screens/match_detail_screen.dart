@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
@@ -40,8 +41,10 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   bool _sharing = false;
   Timer? _timer;
 
-  // Key used by RepaintBoundary for screenshot
-  final GlobalKey _screenshotKey = GlobalKey();
+  // Keys for the full-screen screenshot (header + whole scrollable body)
+  final GlobalKey _headerKey = GlobalKey();
+  final GlobalKey _bodyKey   = GlobalKey();
+  bool _capturing = false; // hides the buttons while the screenshot is taken
 
   // Players side panel state
   bool _panelOpen = false;
@@ -249,20 +252,49 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     ));
   }
 
-  // ── Share screenshot ──────────────────────────────────────────────────────
+  // ── Share screenshot (FULL screen: header + the whole scrollable match page) ──
   Future<void> _shareScreenshot() async {
     if (_sharing) return;
-    setState(() => _sharing = true);
+    setState(() {
+      _sharing = true;
+      _capturing = true; // hide back / share / chart buttons for the picture
+    });
     try {
-      final boundary = _screenshotKey.currentContext?.findRenderObject()
-          as RenderRepaintBoundary?;
-      if (boundary == null) {
+      await WidgetsBinding.instance.endOfFrame;
+      await Future.delayed(const Duration(milliseconds: 80));
+
+      final hb = _headerKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      final bb = _bodyKey.currentContext?.findRenderObject() as RenderRepaintBoundary?;
+      if (hb == null || bb == null) {
         _toast('Could not capture screen', error: true);
         return;
       }
-      final img = await boundary.toImage(pixelRatio: 2.5);
-      final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
-      if (byteData == null) return;
+
+      // keep the picture below ~8000px so it never runs out of memory
+      final totalH = hb.size.height + bb.size.height + 40;
+      final pr = (8000 / totalH).clamp(1.0, 2.5).toDouble();
+      final hImg = await hb.toImage(pixelRatio: pr);
+      final bImg = await bb.toImage(pixelRatio: pr);
+
+      // Paste header + body one below the other on the pink page background
+      final gap = 10 * pr;
+      final bottomPad = 24 * pr;
+      final w = hImg.width.toDouble();
+      final h = hImg.height + gap + bImg.height + bottomPad;
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder);
+      canvas.drawRect(Rect.fromLTWH(0, 0, w, h), Paint()..color = const Color(0xFFFDEBF4));
+      canvas.drawImage(hImg, Offset.zero, Paint());
+      canvas.drawImage(bImg, Offset((w - bImg.width) / 2, hImg.height + gap), Paint());
+      final full = await recorder.endRecording().toImage(w.round(), h.round());
+      final byteData = await full.toByteData(format: ui.ImageByteFormat.png);
+      hImg.dispose();
+      bImg.dispose();
+      full.dispose();
+      if (byteData == null) {
+        _toast('Could not create the picture', error: true);
+        return;
+      }
       final Uint8List pngBytes = byteData.buffer.asUint8List();
 
       final dir = await getTemporaryDirectory();
@@ -270,7 +302,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       final chName = (BattleService.asMap(m?['challengerTeam'])?['name'] ?? 'Team A').toString();
       final opName = (BattleService.asMap(m?['opponentTeam'])?['name'] ?? 'Team B').toString();
       final slug = '${chName}_vs_$opName'.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '_');
-      final file = File('${dir.path}/match_$slug.png');
+      final file = File('${dir.path}/match_${slug}_${DateTime.now().millisecondsSinceEpoch}.png');
       await file.writeAsBytes(pngBytes);
 
       final chCuts = m?['challengerCuts'] ?? 0;
@@ -283,14 +315,17 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               : '🪁 Upcoming: $chName vs $opName — Follow on Gulabi!\n';
 
       await Share.shareXFiles(
-        [XFile(file.path)],
+        [XFile(file.path, mimeType: 'image/png')],
         text: shareText,
         subject: '$chName vs $opName — Gulabi Kite Battle',
       );
+    } on MissingPluginException {
+      _toast('Share plugin is not installed in this build. Stop the app and run it again (full rebuild).',
+          error: true);
     } catch (e) {
       _toast('Share failed: $e', error: true);
     } finally {
-      if (mounted) setState(() => _sharing = false);
+      if (mounted) setState(() { _sharing = false; _capturing = false; });
     }
   }
 
@@ -305,12 +340,11 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     return Scaffold(
       backgroundColor: const Color(0xFFFDEBF4),
       body: RepaintBoundary(
-        key: _screenshotKey,
         child: Stack(
         children: [
           // Main content
           Column(children: [
-            _buildLiveHeroHeader(),
+            RepaintBoundary(key: _headerKey, child: _buildLiveHeroHeader()),
             Expanded(child: _body()),
           ]),
 
@@ -889,8 +923,10 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   // ── CREX-style cinematic live hero header ────────────────────────────────
   Widget _buildLiveHeroHeader() {
     final m      = _m;
-    final ch     = BattleService.asMap(m?['challengerTeam']) ?? {};
-    final op     = BattleService.asMap(m?['opponentTeam'])   ?? {};
+    // MY team is always on the left (Mukul sees "Mukul vs Manu", Manu sees "Manu vs Mukul")
+    final flip   = _mySide == 'opponent';
+    final ch     = BattleService.asMap(m?[flip ? 'opponentTeam' : 'challengerTeam']) ?? {};
+    final op     = BattleService.asMap(m?[flip ? 'challengerTeam' : 'opponentTeam']) ?? {};
     final chName = (ch['name'] ?? '').toString().trim();
     final opName = (op['name'] ?? '').toString().trim();
     final chTag  = (ch['tag']  ?? chName).toString().trim();
@@ -901,8 +937,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     final isLive = status == 'live';
     final isFinal = status == 'final';
     final showScore = isLive || isFinal;
-    final chCuts = showScore ? (m?['challengerCuts'] ?? 0) as int? ?? 0 : null;
-    final opCuts = showScore ? (m?['opponentCuts']   ?? 0) as int? ?? 0 : null;
+    final chCuts = showScore ? (m?[flip ? 'opponentCuts' : 'challengerCuts'] ?? 0) as int? ?? 0 : null;
+    final opCuts = showScore ? (m?[flip ? 'challengerCuts' : 'opponentCuts'] ?? 0) as int? ?? 0 : null;
 
     // Helper: pick gradient by team initial
     List<Color> _teamGrad(String name) {
@@ -945,7 +981,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       );
     }
 
-    final heroHeight = isLive ? 230.0 : 170.0;
+    final heroHeight = isLive ? 270.0 : 214.0;
 
     return SizedBox(
       width: double.infinity,
@@ -1023,7 +1059,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             left: 14,
             right: 14,
             child: Row(children: [
-              _headerBackBtn(),
+              _hideWhenCapturing(_headerBackBtn()),
               const Spacer(),
               // LIVE pulsing badge
               if (isLive)
@@ -1065,7 +1101,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                 ),
               const SizedBox(width: 8),
               // Share screenshot button
-              GestureDetector(
+              _hideWhenCapturing(GestureDetector(
                 onTap: _sharing ? null : _shareScreenshot,
                 child: Container(
                   width: 36, height: 36,
@@ -1080,10 +1116,10 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                       : const Icon(Icons.share_rounded,
                           color: Colors.white, size: 18),
                 ),
-              ),
+              )),
               const SizedBox(width: 8),
               // Leaderboard
-              GestureDetector(
+              _hideWhenCapturing(GestureDetector(
                 onTap: () => showLeaderboardSheet(context),
                 child: Container(
                   width: 36, height: 36,
@@ -1093,7 +1129,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   child: const Icon(Icons.bar_chart_rounded,
                       color: Colors.white, size: 20),
                 ),
-              ),
+              )),
             ]),
           ),
 
@@ -1123,7 +1159,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                     children: [
                       // Challenger name
                       Expanded(
-                        child: Text(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [_headerLogo(ch), const SizedBox(height: 6), Text(
                           chName.isEmpty ? 'Team A' : chName,
                           maxLines: 2,
                           textAlign: TextAlign.left,
@@ -1133,7 +1169,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                               fontWeight: FontWeight.w900,
                               shadows: [Shadow(color: Colors.black54,
                                   blurRadius: 6)]),
-                        ),
+                        )]),
                       ),
                       // Score / VS
                       Container(
@@ -1180,7 +1216,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                       ),
                       // Opponent name
                       Expanded(
-                        child: Text(
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [_headerLogo(op), const SizedBox(height: 6), Text(
                           opName.isEmpty ? 'Team B' : opName,
                           maxLines: 2,
                           textAlign: TextAlign.right,
@@ -1190,7 +1226,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                               fontWeight: FontWeight.w900,
                               shadows: [Shadow(color: Colors.black54,
                                   blurRadius: 6)]),
-                        ),
+                        )]),
                       ),
                     ],
                   ),
@@ -1259,6 +1295,20 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     );
   }
 
+  Widget _hideWhenCapturing(Widget w) =>
+      Opacity(opacity: _capturing ? 0.0 : 1.0, child: w);
+
+  /// Team picture in the hero header (white ring so it is readable on any gradient)
+  Widget _headerLogo(Map<String, dynamic> t) => Container(
+        padding: const EdgeInsets.all(2),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.25),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white70, width: 1.4),
+        ),
+        child: _avatar(t, 46),
+      );
+
   Widget _headerBackBtn() => GestureDetector(
         onTap: () => Navigator.maybePop(context),
         child: Container(
@@ -1309,9 +1359,16 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     return RefreshIndicator(
       color: _pink,
       onRefresh: () => _load(silent: true),
-      child: ListView(
+      child: SingleChildScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
-        children: [
+        child: RepaintBoundary(
+          key: _bodyKey,
+          child: Container(
+            color: const Color(0xFFFDEBF4),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
           // ── SCOREBOARD ──────────────────────────────────────────────────
           _scoreCard(m, status, ch, op),
           const SizedBox(height: 10),
@@ -1404,7 +1461,10 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                 _cutRow(cuts[i], ch, op, m),
               ],
             ])),
-        ],
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -1413,8 +1473,11 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   Widget _scoreCard(Map<String, dynamic> m, String status,
       Map<String, dynamic> ch, Map<String, dynamic> op) {
     final showScore = status == 'live' || status == 'final';
-    final chCuts    = showScore ? (m['challengerCuts'] ?? 0) as int? ?? 0 : null;
-    final opCuts    = showScore ? (m['opponentCuts']   ?? 0) as int? ?? 0 : null;
+    final flip      = _mySide == 'opponent'; // my team is always on the left
+    final leftT     = flip ? op : ch;
+    final rightT    = flip ? ch : op;
+    final chCuts    = showScore ? (m[flip ? 'opponentCuts' : 'challengerCuts'] ?? 0) as int? ?? 0 : null;
+    final opCuts    = showScore ? (m[flip ? 'challengerCuts' : 'opponentCuts'] ?? 0) as int? ?? 0 : null;
 
     return Container(
       decoration: BoxDecoration(
@@ -1457,7 +1520,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 // Challenger side
-                Expanded(child: _teamCol(ch, chCuts, Alignment.centerLeft, isCh: true)),
+                Expanded(child: _teamCol(leftT, chCuts, Alignment.centerLeft, isCh: !flip)),
                 // Centre
                 SizedBox(
                   width: 76,
@@ -1497,7 +1560,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   ),
                 ),
                 // Opponent side
-                Expanded(child: _teamCol(op, opCuts, Alignment.centerRight, isCh: false)),
+                Expanded(child: _teamCol(rightT, opCuts, Alignment.centerRight, isCh: flip)),
               ],
             ),
           ),
@@ -2110,8 +2173,13 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           ),
         ),
       _card(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        teamBlock('challenger', _tname(ch)),
-        teamBlock('opponent', _tname(op)),
+        if (_mySide == 'opponent') ...[
+          teamBlock('opponent', _tname(op)),
+          teamBlock('challenger', _tname(ch)),
+        ] else ...[
+          teamBlock('challenger', _tname(ch)),
+          teamBlock('opponent', _tname(op)),
+        ],
       ])),
       const SizedBox(height: 4),
     ];
@@ -2279,33 +2347,49 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     );
   }
 
+  /// Team picture. Uses the team's uploaded logo (URL or base64);
+  /// if there is none (or it fails to load) a team icon on a gradient is shown.
   Widget _avatar(Map<String, dynamic> t, double size) {
     final name = (t['name'] ?? '').toString();
-    final tag  = (t['tag']  ?? '').toString();
-    final letters = tag.length >= 2
-        ? tag.substring(0, 2).toUpperCase()
-        : name.isNotEmpty
-            ? name[0].toUpperCase()
-            : '?';
-    final idx  = name.isNotEmpty ? name.codeUnitAt(0) % 4 : 0;
+    final logo = (t['logo'] ?? '').toString().trim();
+    final radius = BorderRadius.circular(size * 0.28);
     final cols = [
       [const Color(0xFFE93D95), const Color(0xFFA64CF5)],
       [const Color(0xFF6366F1), const Color(0xFF4338CA)],
       [const Color(0xFF10B981), const Color(0xFF047857)],
       [const Color(0xFFF59E0B), const Color(0xFFD97706)],
-    ][idx];
-    return Container(
-      width: size, height: size,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(colors: cols),
-        borderRadius: BorderRadius.circular(size * 0.28),
-      ),
-      alignment: Alignment.center,
-      child: Text(letters,
-          style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.w900,
-              fontSize: size * 0.36)),
+    ][name.isNotEmpty ? name.codeUnitAt(0) % 4 : 0];
+
+    Widget fallback() => Container(
+          width: size, height: size,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+                colors: cols, begin: Alignment.topLeft, end: Alignment.bottomRight),
+            borderRadius: radius,
+          ),
+          alignment: Alignment.center,
+          child: Icon(Icons.groups_rounded, color: Colors.white, size: size * 0.58),
+        );
+
+    if (logo.isEmpty) return fallback();
+    Widget? img;
+    if (logo.startsWith('data:image')) {
+      try {
+        img = Image.memory(base64Decode(logo.split(',').last),
+            fit: BoxFit.cover,
+            gaplessPlayback: true,
+            errorBuilder: (_, __, ___) => fallback());
+      } catch (_) {}
+    } else if (logo.startsWith('http')) {
+      img = Image.network(logo,
+          fit: BoxFit.cover,
+          errorBuilder: (_, __, ___) => fallback(),
+          loadingBuilder: (c, child, p) => p == null ? child : fallback());
+    }
+    if (img == null) return fallback();
+    return ClipRRect(
+      borderRadius: radius,
+      child: SizedBox(width: size, height: size, child: img),
     );
   }
 
