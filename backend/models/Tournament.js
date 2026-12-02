@@ -36,6 +36,24 @@ const TournamentSchema = new mongoose.Schema({
   // Description / rules
   description: { type: String, trim: true, maxlength: 1000, default: '' },
 
+  // Match format used in the tournament: 0 = open, 5 / 7 / 9 = first to N cuts
+  targetScore: { type: Number, enum: [0, 5, 7, 9], default: 0 },
+
+  // Tournament scoring (entered by an admin): rank, points and cuts of every team
+  results: [{
+    team:   { type: mongoose.Schema.Types.ObjectId, ref: 'Team' },
+    rank:   { type: Number, default: 0 },
+    points: { type: Number, default: 0 },
+    cuts:   { type: Number, default: 0 },
+  }],
+
+  // Announcements shown in Menu > Tournaments > Updates (also sent as notifications)
+  notices: [{
+    title: { type: String, trim: true, maxlength: 120 },
+    body:  { type: String, trim: true, maxlength: 500, default: '' },
+    createdAt: { type: Date, default: Date.now },
+  }],
+
   // Registered teams
   registeredTeams: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Team' }],
 

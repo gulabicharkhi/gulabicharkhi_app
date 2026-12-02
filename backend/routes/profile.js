@@ -1,5 +1,6 @@
 const express = require('express');
 const User = require('../models/User');
+const Battle = require('../models/Battle');
 const { protect, generateToken } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -14,6 +15,24 @@ const wrap = (label, fn) => async (req, res) => {
     console.error(`${label} error:`, error);
     if (!res.headersSent) fail(res, 500, 'Something went wrong. Try again.');
   }
+};
+
+// Player stats shown on the profile (team level + live player level)
+//   matches/wins = team matches | cuts = kites this player cut | cutsLost = times their kite was cut
+const statsOf = (u) => {
+  const s = (u && u.stats) || {};
+  const cuts = s.cuts || 0;
+  const cutsLost = s.cutsLost || 0;
+  const bouts = s.bouts || 0;
+  return {
+    matches:  s.matches || 0,
+    wins:     s.wins || 0,
+    rank:     s.rank ?? null,
+    cuts,
+    cutsLost,
+    bouts,
+    boutWinRate: bouts ? Math.round((cuts / bouts) * 100) : 0,
+  };
 };
 
 // ==================== @GET /api/profile ====================
@@ -39,7 +58,7 @@ router.get('/', protect, wrap('Get profile', async (req, res) => {
       profilePhoto: user.profilePhoto || null,
       federationId: user.federationId || null,
       isVerified:   user.isVerified,
-      stats:        user.stats || { matches: 0, wins: 0, rank: null },
+      stats:        statsOf(user),
       sessionCount: (user.sessions || []).length,
       createdAt:    user.createdAt,
       team: user.team
@@ -92,7 +111,7 @@ router.put('/', protect, wrap('Update profile', async (req, res) => {
       profilePhoto: user.profilePhoto || null,
       federationId: user.federationId || null,
       isVerified:   user.isVerified,
-      stats:        user.stats || { matches: 0, wins: 0, rank: null },
+      stats:        statsOf(user),
       team: user.team
         ? { id: user.team._id, name: user.team.name, tag: user.team.tag, inviteCode: user.team.inviteCode }
         : null,
@@ -112,8 +131,8 @@ router.put('/photo', protect, wrap('Update photo', async (req, res) => {
     if (photo !== '' && !photo.startsWith('http') && !photo.startsWith('data:image')) {
       return fail(res, 400, 'Photo must be a URL or base64 image.');
     }
-    if (photo.startsWith('data:image') && photo.length > 280000) {
-      return fail(res, 400, 'Photo too large. Maximum ~200KB allowed.');
+    if (photo.startsWith('data:image') && photo.length > 600000) {
+      return fail(res, 400, 'Photo too large. Please choose a smaller image.');
     }
   }
 
@@ -162,15 +181,53 @@ router.get('/home', protect, wrap('Home profile', async (req, res) => {
       name:         user.name,
       city:         user.city || '',
       profilePhoto: user.profilePhoto || null,
-      stats: {
-        matches: user.stats?.matches || 0,
-        wins:    user.stats?.wins    || 0,
-        rank:    user.stats?.rank    || null,
-      },
+      stats: statsOf(user),
       team: user.team ? { id: user.team._id, name: user.team.name, tag: user.team.tag } : null,
       federationId: user.federationId || null,
     },
   });
+}));
+
+// ==================== @GET /api/profile/performance ====================
+// Player's recent bouts (approved cuts) - Profile screen > Recent bouts
+// result: 'W' = this player cut the opponent's kite, 'L' = their kite got cut
+router.get('/performance', protect, wrap('Performance', async (req, res) => {
+  const uid = req.user._id;
+  const sid = (v) => String(v && v._id ? v._id : v);
+
+  const battles = await Battle.find({
+    status: { $in: ['live', 'final'] },
+    cutEvents: { $elemMatch: { status: 'approved', $or: [{ winners: uid }, { losers: uid }] } },
+  })
+    .sort({ updatedAt: -1 })
+    .limit(15)
+    .populate('challengerTeam', 'name tag')
+    .populate('opponentTeam', 'name tag')
+    .populate('cutEvents.winners', 'name')
+    .populate('cutEvents.losers', 'name');
+
+  const names = (arr) => (arr || []).map((u) => u.name).filter(Boolean).join(' + ');
+  const recent = [];
+  for (const b of battles) {
+    const title = `${b.challengerTeam?.name || 'Team'} vs ${b.opponentTeam?.name || 'Team'}`;
+    for (const c of b.cutEvents) {
+      if (c.status !== 'approved') continue;
+      const won  = (c.winners || []).some((u) => sid(u) === String(uid));
+      const lost = (c.losers  || []).some((u) => sid(u) === String(uid));
+      if (!won && !lost) continue;
+      recent.push({
+        battleId: b._id,
+        match: title,
+        result: won ? 'W' : 'L',
+        against: won ? names(c.losers) : names(c.winners),
+        at: c.resolvedAt || c.createdAt,
+      });
+    }
+  }
+  recent.sort((a, z) => new Date(z.at) - new Date(a.at));
+
+  const user = await User.findById(uid).select('stats');
+  res.status(200).json({ success: true, stats: statsOf(user), recentBouts: recent.slice(0, 20) });
 }));
 
 module.exports = router;

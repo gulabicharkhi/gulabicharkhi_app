@@ -16,14 +16,31 @@ const MAX_LIMIT = 20;
 // Joining via invite code / QR is always immediate.
 const PUBLIC_JOIN_NEEDS_APPROVAL = true;
 
-// APP_INVITE_BASE_URL = Flutter deep link (e.g. gulabicharkhi://join)
-// WEB_INVITE_BASE_URL = web fallback (e.g. https://api.yourdomain.com/join)
-// If nothing is set = use the backend server's own /join/CODE endpoint
-const INVITE_BASE = (
-  process.env.APP_INVITE_BASE_URL ||
-  process.env.WEB_INVITE_BASE_URL ||
-  `http://localhost:${process.env.PORT || 5000}/join`
-).replace(/\/$/, '');
+// ---- Invite link (fully dynamic) ----
+// The shareable link + QR always point to the public web page  https://<your-server>/join/CODE
+// (clickable in WhatsApp, works from a phone camera QR scan, and that page opens the app).
+// Base URL priority:
+//   1) WEB_INVITE_BASE_URL  (only if it is a public https URL, not localhost / 192.168.x.x)
+//   2) RENDER_EXTERNAL_URL  (Render sets this automatically)
+//   3) the host of the request itself (so it is never "localhost" on a live server)
+// APP_INVITE_BASE_URL (gulabicharkhi://join) is only used for the extra `deepLink` field.
+const isLocalUrl = (u) => /localhost|127\.0\.0\.1|0\.0\.0\.0|192\.168\.|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\./i.test(u);
+
+const inviteBaseFor = (req) => {
+  const web = (process.env.WEB_INVITE_BASE_URL || '').trim().replace(/\/$/, '');
+  if (/^https:\/\//i.test(web) && !isLocalUrl(web)) return web;
+
+  const render = (process.env.RENDER_EXTERNAL_URL || '').trim().replace(/\/$/, '');
+  if (/^https?:\/\//i.test(render)) return `${render}/join`;
+
+  if (req && typeof req.get === 'function' && req.get('host')) {
+    const proto = String(req.headers['x-forwarded-proto'] || req.protocol || 'http').split(',')[0].trim();
+    return `${proto}://${req.get('host')}/join`;
+  }
+  return web ? web : `http://localhost:${process.env.PORT || 5000}/join`;
+};
+
+const DEEP_LINK_BASE = (process.env.APP_INVITE_BASE_URL || 'gulabicharkhi://join').replace(/\/$/, '');
 
 // ==================== Helpers ====================
 const fail = (res, status, message, extra = {}) =>
@@ -49,7 +66,8 @@ const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const tagOf = (t) =>
   t.tag || String(t.name || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 3).toUpperCase();
 
-const inviteLinkOf = (t) => `${INVITE_BASE}/${t.inviteCode}`;
+const inviteLinkOf = (t, req) => `${inviteBaseFor(req)}/${t.inviteCode}`;
+const deepLinkOf = (t) => `${DEEP_LINK_BASE}/${t.inviteCode}`;
 
 // Small object for list / card (the invite code is NEVER included here - a private team's code used to leak)
 const teamCard = (t, viewerId) => ({
@@ -83,7 +101,7 @@ const memberView = (u, t) => {
 };
 
 // Full data for the Team page (Members / Scoreboard / Invite tabs). t.members must be populated.
-const teamDetail = (t, viewerId) => {
+const teamDetail = (t, viewerId, req) => {
   const member = isMemberOf(t, viewerId);
   const captain = isCaptainOf(t, viewerId);
   const s = t.stats || {};
@@ -110,8 +128,13 @@ const teamDetail = (t, viewerId) => {
   // Invite code / link only for members
   if (member) {
     out.inviteCode = t.inviteCode;
-    out.inviteLink = inviteLinkOf(t);
-    out.qrData = inviteLinkOf(t); // the app will generate a QR from this string
+    out.inviteLink = inviteLinkOf(t, req);
+    out.deepLink = deepLinkOf(t);
+    out.qrData = inviteLinkOf(t, req); // the app will generate a QR from this string
+    out.inviteMessage =
+      `Join my team "${t.name}" on Gulabi Charkhi 🪁\n\n` +
+      `Tap to join: ${inviteLinkOf(t, req)}\n` +
+      `Or open the app > Join Team > enter code: ${t.inviteCode}`;
   }
   if (captain) out.pendingRequests = (t.joinRequests || []).length;
   return out;
@@ -269,7 +292,7 @@ router.post('/create', protect, wrap('Create team', async (req, res) => {
     return res.status(201).json({
       success: true,
       message: 'Team created! You are the captain.',
-      team: teamDetail(await loadDetail(team._id), req.user._id),
+      team: teamDetail(await loadDetail(team._id), req.user._id, req),
     });
   } catch (error) {
     await User.updateOne({ _id: req.user._id, team: teamId }, { $set: { team: null } }); // rollback
@@ -287,7 +310,7 @@ router.post('/create', protect, wrap('Create team', async (req, res) => {
 router.get('/mine', protect, wrap('My team', async (req, res) => {
   const me = await User.findById(req.user._id).select('team');
   const team = me.team ? await loadDetail(me.team) : null;
-  const detail = team ? teamDetail(team, req.user._id) : null;
+  const detail = team ? teamDetail(team, req.user._id, req) : null;
   // Pending requests (where the user has sent a request) - to show on the Teams screen
   const pending = await Team.find({ 'joinRequests.user': req.user._id }).select('name tag region logo members maxMembers isPublic city');
   res.status(200).json({
@@ -364,7 +387,7 @@ router.post('/join', protect, wrap('Join team', async (req, res) => {
       success: true,
       joined: true,
       message: `You joined ${r.team.name}!`,
-      team: teamDetail(await loadDetail(r.team._id), req.user._id),
+      team: teamDetail(await loadDetail(r.team._id), req.user._id, req),
     });
   }
 
@@ -380,7 +403,7 @@ router.post('/join', protect, wrap('Join team', async (req, res) => {
       success: true,
       joined: true,
       message: `You joined ${r.team.name}!`,
-      team: teamDetail(await loadDetail(r.team._id), req.user._id),
+      team: teamDetail(await loadDetail(r.team._id), req.user._id, req),
     });
   }
 
@@ -463,7 +486,7 @@ router.get('/:id', protect, wrap('Team detail', async (req, res) => {
   if (!team.isPublic && !isMemberOf(team, req.user._id)) {
     return fail(res, 403, 'This team is private. Use an invite code to join.');
   }
-  res.status(200).json({ success: true, team: teamDetail(team, req.user._id) });
+  res.status(200).json({ success: true, team: teamDetail(team, req.user._id, req) });
 }));
 
 // ==================== @GET /api/teams/:id/matches ====================
@@ -553,7 +576,7 @@ router.put('/:id', protect, wrap('Edit team', async (req, res) => {
   res.status(200).json({
     success: true,
     message: 'Team updated.',
-    team: teamDetail(await loadDetail(team._id), req.user._id),
+    team: teamDetail(await loadDetail(team._id), req.user._id, req),
   });
 }));
 
@@ -570,8 +593,9 @@ router.post('/:id/regenerate-code', protect, wrap('Regenerate code', async (req,
     success: true,
     message: 'New invite code generated.',
     inviteCode: code,
-    inviteLink: inviteLinkOf(team),
-    qrData: inviteLinkOf(team),
+    inviteLink: inviteLinkOf(team, req),
+    deepLink: deepLinkOf(team),
+    qrData: inviteLinkOf(team, req),
   });
 }));
 
@@ -614,7 +638,7 @@ router.post('/:id/requests/:userId/approve', protect, wrap('Approve request', as
   res.status(200).json({
     success: true,
     message: 'Player added to the team.',
-    team: teamDetail(await loadDetail(team._id), req.user._id),
+    team: teamDetail(await loadDetail(team._id), req.user._id, req),
   });
 }));
 
@@ -642,7 +666,7 @@ router.delete('/:id/members/:userId', protect, wrap('Remove member', async (req,
   res.status(200).json({
     success: true,
     message: 'Member removed.',
-    team: teamDetail(await loadDetail(team._id), req.user._id),
+    team: teamDetail(await loadDetail(team._id), req.user._id, req),
   });
 }));
 
@@ -661,7 +685,7 @@ router.post('/:id/transfer-captain', protect, wrap('Transfer captain', async (re
   res.status(200).json({
     success: true,
     message: 'Captaincy transferred.',
-    team: teamDetail(await loadDetail(team._id), req.user._id),
+    team: teamDetail(await loadDetail(team._id), req.user._id, req),
   });
 }));
 

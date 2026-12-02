@@ -114,6 +114,7 @@ router.get('/', protect, async (req, res) => {
         team: u.team ? { id: u.team._id, name: u.team.name, tag: u.team.tag || '' } : null,
         matches: u.stats?.matches || 0,
         wins: u.stats?.wins || 0,
+        cuts: u.stats?.cuts || 0,
       })),
     };
 

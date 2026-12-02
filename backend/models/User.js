@@ -81,6 +81,10 @@ const UserSchema = new mongoose.Schema({
     matches: { type: Number, default: 0 },
     wins:    { type: Number, default: 0 },
     rank:    { type: Number, default: null },
+    // Player level (updated live when a cut/bout is approved)
+    cuts:     { type: Number, default: 0 }, // kites this player cut (bouts won)
+    cutsLost: { type: Number, default: 0 }, // times this player's kite was cut (bouts lost)
+    bouts:    { type: Number, default: 0 }, // total approved bouts this player took part in
   },
 
   // ==================== Sessions ====================

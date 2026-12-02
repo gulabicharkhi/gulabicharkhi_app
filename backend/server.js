@@ -11,6 +11,7 @@ dotenv.config();
 
 const { verifyEmailSetup } = require('./config/emailService');
 const { initFirebase }     = require('./config/firebase'); // <-- NEW
+const Team = require('./models/Team');
 
 const app = express();
 
@@ -38,6 +39,9 @@ app.use('/api/associations',  require('./routes/associations'));
 app.use('/api/notifications', require('./routes/notifications')); // updated version
 app.use('/api/profile',       require('./routes/profile'));
 app.use('/api/search',        require('./routes/search'));
+app.use('/api/shop',          require('./routes/shop'));      // NEW: products + blog posts
+app.use('/api/orders',        require('./routes/orders'));    // NEW: cart checkout + my orders
+app.use('/api/hub',           require('./routes/hub'));       // NEW: menu pages (messages, community, tournaments, scores...)
 
 // Health check
 app.get('/api/health', (req, res) => {
@@ -45,13 +49,25 @@ app.get('/api/health', (req, res) => {
 });
 
 // ==================== WEB INVITE LINK ====================
-app.get('/join/:code', (req, res) => {
+app.get('/join/:code', async (req, res) => {
   const code = String(req.params.code || '').trim().toUpperCase();
   if (!code || !/^[A-Z0-9]{4,8}$/.test(code)) {
     return res.status(400).send('Invalid invite code.');
   }
 
   const appDeepLink = `gulabicharkhi://join/${code}`;
+
+  // Show the real team on the invite page (dynamic)
+  const esc = (x) => String(x || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  let teamName = '';
+  let teamInfo = '';
+  try {
+    const team = await Team.findOne({ inviteCode: code }).select('name region city members maxMembers').lean();
+    if (team) {
+      teamName = team.name;
+      teamInfo = `${(team.members || []).length}/${team.maxMembers || 10} players` + ((team.region || team.city) ? ` · ${team.region || team.city}` : '');
+    }
+  } catch (_) { /* the page still works without the team info */ }
   const appName     = process.env.APP_NAME || 'Gulabi Charkhi';
   const playStoreUrl = process.env.PLAY_STORE_URL || '#';
   const appStoreUrl  = process.env.APP_STORE_URL  || '#';
@@ -94,7 +110,7 @@ app.get('/join/:code', (req, res) => {
   <div class="card">
     <div class="logo">🪁</div>
     <h1>${appName}</h1>
-    <p class="sub">You have been invited to join a team</p>
+    <p class="sub">${teamName ? 'You are invited to join <b>' + esc(teamName) + '</b><br>' + esc(teamInfo) : 'You have been invited to join a team'}</p>
     <div class="code-box">${code}</div>
     <a class="btn btn-primary" id="openApp" href="${appDeepLink}">Open in App</a>
     <p class="divider">— Don't have the app? —</p>
@@ -104,9 +120,8 @@ app.get('/join/:code', (req, res) => {
     </div>
   </div>
   <script>
-    setTimeout(function() {
-      document.getElementById('openApp').href = '${appDeepLink}';
-    }, 100);
+    // Try to open the app automatically; the button stays as a fallback
+    setTimeout(function() { window.location.href = '${appDeepLink}'; }, 400);
   </script>
 </body>
 </html>`);

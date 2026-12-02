@@ -9,8 +9,8 @@ const mongoose = require('mongoose');
 //   challenger team captain -> POST /api/battles/challenge
 //   opponent captain -> POST /api/battles/:id/accept
 //   dono captains -> POST /api/battles/:id/start (goes live once both have accepted)
-//   during the match -> POST /api/battles/:id/claim-cut (kite cut claim)
-//   opponent captain -> POST /api/battles/:id/cuts/:cutId/respond (approve/reject)
+//   during the match -> POST /api/battles/:id/claim-cut (kite cut claim - a captain OR a player for themselves)
+//   opposing captain OR the defeated player -> POST /api/battles/:id/cuts/:cutId/respond (approve/reject)
 //   end -> POST /api/battles/:id/end
 // ============================================================
 
@@ -18,6 +18,10 @@ const CutEventSchema = new mongoose.Schema({
   _id: { type: mongoose.Schema.Types.ObjectId, default: () => new mongoose.Types.ObjectId() },
   claimedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },   // the captain who is making the claim
   claimedByTeam: { type: mongoose.Schema.Types.ObjectId, ref: 'Team', required: true }, // team of that captain
+  // 'captain' = a captain claimed it, 'player' = a player claimed their own cut
+  claimedByRole: { type: String, enum: ['captain', 'player'], default: 'captain' },
+  // Who approved/rejected it (opposing captain or the losing player)
+  resolvedBy: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },
   cutPlayer: { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },     // first winner (for older clients)
   // Bout: who won, who lost. Players of the claiming team won, players of the opposing team lost.
   winners: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
@@ -65,6 +69,8 @@ const BattleSchema = new mongoose.Schema({
   opponentReady:   { type: Boolean, default: false },
 
   // Score (cuts)
+  // Match format: 0 = open (end whenever), 5 / 7 / 9 = continue until a side reaches that many approved cuts
+  targetScore: { type: Number, enum: [0, 5, 7, 9], default: 0 },
   challengerCuts: { type: Number, default: 0 },
   opponentCuts:   { type: Number, default: 0 },
 

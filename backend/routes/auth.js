@@ -26,7 +26,10 @@ const publicUser = (user) => ({
   isVerified: user.isVerified,
   profilePhoto: user.profilePhoto || null,
   federationId: user.federationId || null,
-  stats: user.stats || { matches: 0, wins: 0, rank: null },
+  stats: {
+    matches: user.stats?.matches || 0, wins: user.stats?.wins || 0, rank: user.stats?.rank ?? null,
+    cuts: user.stats?.cuts || 0, cutsLost: user.stats?.cutsLost || 0, bouts: user.stats?.bouts || 0,
+  },
   team:
     user.team && user.team.name
       ? { id: user.team._id, name: user.team.name, tag: user.team.tag || '', inviteCode: user.team.inviteCode }

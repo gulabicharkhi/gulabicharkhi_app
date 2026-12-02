@@ -30,26 +30,116 @@ const MIN_PLAYERS = Math.max(1, parseInt(process.env.MIN_PLAYERS_TO_START || '1'
 
 const person = (u) => ({ id: sid(u), name: u && u.name ? u.name : '' });
 
+// ---------------------------------------------------------------------------
+// User.team is the SINGLE source of truth for "which team does this person play for".
+// Team.members can be stale / duplicated (a person listed in both teams), which used to make
+// both logins resolve to the SAME side -> no Approve/Reject for the other team, same screen for both.
+// loadTeamOf() stores { userId: teamId } in battle.$locals.teamOf; homeSide() reads it.
+// ---------------------------------------------------------------------------
+const loadTeamOf = async (b, extraIds = []) => {
+  const ids = new Set(extraIds.map(sid));
+  [b.challengerTeam, b.opponentTeam].forEach((t) => {
+    if (!t) return;
+    (t.members || []).forEach((m) => ids.add(sid(m)));
+    if (t.captain) ids.add(sid(t.captain));
+  });
+  [b.challengerCaptain, b.opponentCaptain].forEach((c) => { if (c) ids.add(sid(c)); });
+  const teamIds = [sid(b.challengerTeam), sid(b.opponentTeam)].filter((i) => mongoose.isValidObjectId(i));
+  const idList = [...ids].filter((i) => mongoose.isValidObjectId(i));
+  const users = await User.find({ $or: [{ _id: { $in: idList } }, { team: { $in: teamIds } }] })
+    .select('team').lean();
+  const map = {};
+  users.forEach((u) => { map[String(u._id)] = u.team ? String(u.team) : null; });
+  b.$locals = b.$locals || {};
+  b.$locals.teamOf = map;
+  return map;
+};
+
+// 'challenger' | 'opponent' = the person's own team (User.team) is this side of the battle
+// 'other' = he belongs to some different team now | null = unknown (fall back to the old logic)
+const homeSide = (b, id) => {
+  const tm = b.$locals && b.$locals.teamOf;
+  const home = tm && tm[id];
+  if (!home) return null;
+  if (home === sid(b.challengerTeam)) return 'challenger';
+  if (home === sid(b.opponentTeam))   return 'opponent';
+  return 'other';
+};
+
+// A player listed in BOTH teams (bad/seeded data) must play for ONE side only.
+// Explicit captain roles decide; otherwise the challenger side keeps him.
+const sharedOwner = (b, id) => {
+  const hs = homeSide(b, id);
+  if (hs === 'challenger' || hs === 'opponent') return hs; // his own team decides
+  if (hs === 'other') return 'none';                       // belongs to another team -> plays for neither
+  const inT = (t) => !!t && ((t.members || []).some((m) => sid(m) === id) || (t.captain && sid(t.captain) === id));
+  if (!(inT(b.challengerTeam) && inT(b.opponentTeam))) return null; // not shared
+  if (b.challengerCaptain && sid(b.challengerCaptain) === id) return 'challenger';
+  if (b.opponentCaptain && sid(b.opponentCaptain) === id) return 'opponent';
+  if (b.opponentTeam && b.opponentTeam.captain && sid(b.opponentTeam.captain) === id) return 'opponent';
+  return 'challenger';
+};
+
 // Team members (only when populated, with names)
-const rosterOf = (t) =>
-  ((t && t.members) || [])
+const rosterOf = (t) => {
+  const list = ((t && t.members) || [])
     .filter((m) => m && typeof m === 'object' && m.name)
-    .map((m) => ({ id: m._id, name: m.name }));
+    .map((m) => ({ id: m._id, name: m.name, isCaptain: !!(t.captain && sid(t.captain) === sid(m)) }));
+  // The captain always plays too - add him even if he is missing from the members array
+  const cap = t && t.captain;
+  if (cap && typeof cap === 'object' && cap.name && !list.some((p) => sid(p.id) === sid(cap))) {
+    list.unshift({ id: cap._id, name: cap.name, isCaptain: true });
+  }
+  return list;
+};
 
 // W-L of every player from approved bouts (live player board)
 const playerBoardOf = (b) => {
   const board = {};
   const touch = (u, team) => {
     const k = sid(u);
-    if (!board[k]) board[k] = { id: k, name: (u && u.name) || '', team, wins: 0, losses: 0 };
+    if (!board[k]) {
+      board[k] = {
+        id: k, name: (u && u.name) || '', team, wins: 0, losses: 0, pending: 0,
+        // claims this player sent himself (a captain's claim for someone else also counts for the captain)
+        claims: 0, claimsApproved: 0, claimsRejected: 0, claimsPending: 0,
+      };
+    }
     return board[k];
   };
+  // Every player on the rosters shows up on the board, even with 0W-0L
+  [['challenger', b.challengerTeam], ['opponent', b.opponentTeam]].forEach(([side, t]) => {
+    ((t && t.members) || [])
+      .filter((m) => m && typeof m === 'object' && m.name)
+      .filter((m) => { const o = sharedOwner(b, sid(m)); return !o || o === side; })
+      .forEach((m) => {
+        touch(m, side).isCaptain = !!(t.captain && sid(t.captain) === sid(m));
+      });
+    // captain missing from the members array: still show him on the board
+    const cap = t && t.captain;
+    if (cap && typeof cap === 'object' && cap.name) {
+      const o = sharedOwner(b, sid(cap));
+      if (!o || o === side) touch(cap, side).isCaptain = true;
+    }
+  });
   for (const c of b.cutEvents || []) {
-    if (c.status !== 'approved') continue;
+    // claim counters for whoever sent the claim (rejected ones too)
+    if (c.claimedBy) {
+      const cb = board[sid(c.claimedBy)];
+      if (cb) {
+        cb.claims += 1;
+        if (c.status === 'approved') cb.claimsApproved += 1;
+        else if (c.status === 'rejected') cb.claimsRejected += 1;
+        else cb.claimsPending += 1;
+      }
+    }
+    if (c.status === 'rejected') continue;
     const winTeam  = sid(c.claimedByTeam) === sid(b.challengerTeam) ? 'challenger' : 'opponent';
     const loseTeam = winTeam === 'challenger' ? 'opponent' : 'challenger';
-    (c.winners || []).forEach((u) => { touch(u, winTeam).wins += 1; });
-    (c.losers  || []).forEach((u) => { touch(u, loseTeam).losses += 1; });
+    // Pending claims are shown as "waiting" next to the player; only approved ones change W-L
+    const isPending = c.status !== 'approved';
+    (c.winners || []).forEach((u) => { const r = touch(u, winTeam);  if (isPending) r.pending += 1; else r.wins += 1; });
+    (c.losers  || []).forEach((u) => { const r = touch(u, loseTeam); if (isPending) r.pending += 1; else r.losses += 1; });
   }
   return Object.values(board).sort((a, z) => z.wins - a.wins || a.losses - z.losses);
 };
@@ -76,6 +166,8 @@ const battleCard = (b, myTeamId) => {
     },
     challengerCuts: b.challengerCuts,
     opponentCuts:   b.opponentCuts,
+    targetScore:    b.targetScore || 0,
+    targetReached:  !!b.targetScore && (b.challengerCuts >= b.targetScore || b.opponentCuts >= b.targetScore),
     winner: b.winner,
     myRole: myTeam,
     challengedAt: b.challengedAt,
@@ -94,15 +186,33 @@ const battleDetail = (b, userId) => {
   const oppTeam   = b.opponentTeam   || {};
   // Captain role: only captains can perform battle actions (accept/ready/cut/end).
   // opponentCaptain is set after accepting; until then the captain of the opponent team is the opponent.
-  let myCaptainRole = null;
-  if (sid(b.challengerCaptain) === uid) myCaptainRole = 'challenger';
-  else if (sid(b.opponentCaptain) === uid || (oppTeam.captain && sid(oppTeam.captain) === uid)) myCaptainRole = 'opponent';
+  // Side first (User.team decides), then captain role ONLY on my own side.
+  const mySide = sideOf(b, userId);
+  const isCapOf = (side) => {
+    const team  = side === 'challenger' ? challTeam : oppTeam;
+    const field = side === 'challenger' ? b.challengerCaptain : b.opponentCaptain;
+    return !!((field && sid(field) === uid) || (team && team.captain && sid(team.captain) === uid));
+  };
+  const myCaptainRole = mySide && isCapOf(mySide) ? mySide : null;
   const isChallenger = myCaptainRole === 'challenger';
   const myRole = myCaptainRole || 'viewer';
+  // Player role: captain | player | viewer (players of either team take part in the match)
+  const myPlayerRole = myCaptainRole ? 'captain' : mySide ? 'player' : 'viewer';
+
+  // Can I approve/reject this cut? -> opposing captain OR the defeated player
+  const canRespondTo = (c) => {
+    if (b.status !== 'live' || c.status !== 'pending' || !mySide) return false;
+    const claimerSide = sid(c.claimedByTeam) === sid(b.challengerTeam) ? 'challenger' : 'opponent';
+    return mySide !== claimerSide; // any captain / player of the OTHER team can approve or reject
+  };
   return {
     ...battleCard(b, isChallenger ? b.challengerTeam : b.opponentTeam),
     myRole,
     myCaptainRole,
+    mySide,
+    myPlayerRole,
+    myUserId: uid,
+    canClaim: b.status === 'live' && !!mySide,
     canAccept: b.status === 'pending' && myCaptainRole === 'opponent',
     canCancel: ['pending', 'accepted'].includes(b.status) && !!myCaptainRole,
     iAmReady:  myCaptainRole === 'challenger' ? !!b.challengerReady : myCaptainRole === 'opponent' ? !!b.opponentReady : false,
@@ -114,6 +224,8 @@ const battleDetail = (b, userId) => {
       id: c._id,
       claimedBy:     c.claimedBy,
       claimedByTeam: c.claimedByTeam,
+      claimedByRole: c.claimedByRole || 'captain',
+      canRespond:    canRespondTo(c),
       cutPlayer:     c.cutPlayer || null,
       winners:       (c.winners || []).map(person),
       losers:        (c.losers  || []).map(person),
@@ -122,7 +234,10 @@ const battleDetail = (b, userId) => {
       createdAt:     c.createdAt,
       resolvedAt:    c.resolvedAt || null,
     })),
-    rosters: { challenger: rosterOf(challTeam), opponent: rosterOf(oppTeam) },
+    rosters: {
+      challenger: rosterOf(challTeam).filter((p) => { const o = sharedOwner(b, sid(p.id)); return !o || o === 'challenger'; }),
+      opponent:   rosterOf(oppTeam).filter((p) => { const o = sharedOwner(b, sid(p.id)); return !o || o === 'opponent'; }),
+    },
     playerBoard: playerBoardOf(b),
     minPlayers: MIN_PLAYERS,
     startedAt:    b.startedAt,
@@ -130,6 +245,34 @@ const battleDetail = (b, userId) => {
     challengedAt: b.challengedAt,
     acceptedAt:   b.acceptedAt,
   };
+};
+
+// Which side is this user on (captain OR a normal player)? null = viewer.
+// Teams can be populated (captain/members) or plain ids.
+const sideOf = (b, userId) => {
+  const uid = sid(userId);
+  // 0) The user's own team (User.team) is the truth - it can never put him on both sides
+  const hs = homeSide(b, uid);
+  if (hs === 'challenger' || hs === 'opponent') return hs;
+  if (hs === 'other') {
+    if (b.challengerCaptain && sid(b.challengerCaptain) === uid) return 'challenger';
+    if (b.opponentCaptain && sid(b.opponentCaptain) === uid) return 'opponent';
+    return null;
+  }
+  const isMember = (t) => !!t && (t.members || []).some((m) => sid(m) === uid);
+  const isCap = (t) => !!t && !!t.captain && sid(t.captain) === uid;
+  // 1) Captain roles are explicit and win over plain membership
+  if (b.challengerCaptain && sid(b.challengerCaptain) === uid) return 'challenger';
+  if (b.opponentCaptain && sid(b.opponentCaptain) === uid) return 'opponent';
+  if (isCap(b.challengerTeam)) return 'challenger';
+  if (isCap(b.opponentTeam)) return 'opponent';
+  // 2) Normal player: member of exactly one side
+  const inCh = isMember(b.challengerTeam);
+  const inOp = isMember(b.opponentTeam);
+  if (inCh && !inOp) return 'challenger';
+  if (inOp && !inCh) return 'opponent';
+  if (inCh && inOp) return 'challenger';
+  return null;
 };
 
 // Is the user the captain of their team?
@@ -148,6 +291,7 @@ const getBattleRole = (battle, userId) => {
 // body: { opponentTeamId, venue?, area?, lat?, lng? }
 router.post('/challenge', protect, wrap('Challenge', async (req, res) => {
   const { opponentTeamId, venue, area, lat, lng, scheduledAt } = req.body;
+  const targetScore = [5, 7, 9].includes(Number(req.body.targetScore)) ? Number(req.body.targetScore) : 0;
 
   if (!opponentTeamId || !mongoose.isValidObjectId(opponentTeamId)) {
     return fail(res, 400, 'Invalid opponent team id');
@@ -192,6 +336,7 @@ router.post('/challenge', protect, wrap('Challenge', async (req, res) => {
     area:  ((area || '').trim() || myTeam.region || myTeam.city || '').slice(0, 100),
     location: { type: 'Point', coordinates: coords },
     scheduledAt: scheduledAt ? new Date(scheduledAt) : null,
+    targetScore,
   });
 
   // Notification to the opponent captain
@@ -204,6 +349,7 @@ router.post('/challenge', protect, wrap('Challenge', async (req, res) => {
       (battle.scheduledAt
         ? ` Time: ${new Date(battle.scheduledAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Kolkata' })}.`
         : '') +
+      (targetScore ? ` Format: first to ${targetScore} cuts.` : '') +
       ' Accept or decline.',
     'Battle',
     battle._id
@@ -222,12 +368,45 @@ router.post('/challenge', protect, wrap('Challenge', async (req, res) => {
 router.get('/arena', protect, wrap('Arena', async (req, res) => {
   const me = await User.findById(req.user._id).select('team');
   if (!me.team) {
-    return res.status(200).json({ success: true, hasTeam: false, incoming: [], outgoing: [], readyOpponents: [] });
+    return res.status(200).json({ success: true, hasTeam: false, incoming: [], outgoing: [], active: [], readyOpponents: [] });
   }
 
   const myTeam = await Team.findById(me.team).select('captain name tag logo');
-  if (!myTeam || !isCaptainOfTeam(myTeam, req.user._id)) {
-    return res.status(200).json({ success: true, hasTeam: true, isCaptain: false, incoming: [], outgoing: [], readyOpponents: [] });
+  if (!myTeam) {
+    return res.status(200).json({ success: true, hasTeam: false, incoming: [], outgoing: [], active: [], readyOpponents: [] });
+  }
+  const isCaptain = isCaptainOfTeam(myTeam, req.user._id);
+  const uid = sid(req.user._id);
+
+  // Active = accepted (waiting to start) or live battles that include my team.
+  // EVERY member of the team sees these (captain AND players) so players can open the live match.
+  const active = await Battle.find({
+    $or: [{ challengerTeam: myTeam._id }, { opponentTeam: myTeam._id }],
+    status: { $in: ['accepted', 'live'] },
+  }).populate('challengerTeam', 'name tag logo')
+    .populate('opponentTeam',   'name tag logo')
+    .sort({ updatedAt: -1 })
+    .limit(20);
+
+  // How many pending cut claims are waiting for MY approval in each battle
+  // (claim made by the other team, and I am the captain or one of the defeated players)
+  const activeCards = active.map((b) => {
+    const card = battleCard(b, myTeam._id);
+    const pendingForMe = b.status !== 'live' ? 0 : (b.cutEvents || []).filter((c) => {
+      if (c.status !== 'pending') return false;
+      if (sid(c.claimedByTeam) === sid(myTeam._id)) return false;   // our own claim
+      return true; // every member of the other team can respond
+    }).length;
+    return { ...card, pendingForMe, amCaptain: isCaptain };
+  });
+
+  // Non-captain: no challenge actions, but they still see their team's matches
+  if (!isCaptain) {
+    return res.status(200).json({
+      success: true, hasTeam: true, isCaptain: false,
+      myTeam: { id: myTeam._id, name: myTeam.name, tag: myTeam.tag },
+      incoming: [], outgoing: [], active: activeCards, readyOpponents: [],
+    });
   }
 
   // Incoming = pending challenges where my team is opponent
@@ -246,15 +425,6 @@ router.get('/arena', protect, wrap('Arena', async (req, res) => {
     .populate('opponentTeam',   'name tag logo region members maxMembers')
     .sort({ challengedAt: -1 });
 
-  // Active = accepted (waiting to start) or live battles that include my team
-  const active = await Battle.find({
-    $or: [{ challengerTeam: myTeam._id }, { opponentTeam: myTeam._id }],
-    status: { $in: ['accepted', 'live'] },
-  }).populate('challengerTeam', 'name tag logo')
-    .populate('opponentTeam',   'name tag logo')
-    .sort({ updatedAt: -1 })
-    .limit(20);
-
   // Ready opponents = other public teams (excluding mine, excluding already challenged)
   const activeBattleTeamIds = [...incoming, ...outgoing].flatMap((b) => [
     sid(b.challengerTeam), sid(b.opponentTeam),
@@ -262,7 +432,7 @@ router.get('/arena', protect, wrap('Arena', async (req, res) => {
   const readyOpponents = await Team.find({
     _id: { $ne: myTeam._id, $nin: activeBattleTeamIds },
     isPublic: true,
-  }).select('name tag logo region city members maxMembers').limit(50);
+  }).select('name tag logo region city members maxMembers captain').limit(50);
 
   res.status(200).json({
     success: true,
@@ -271,17 +441,22 @@ router.get('/arena', protect, wrap('Arena', async (req, res) => {
     myTeam: { id: myTeam._id, name: myTeam.name, tag: myTeam.tag },
     incoming: incoming.map((b) => battleCard(b, myTeam._id)),
     outgoing: outgoing.map((b) => battleCard(b, myTeam._id)),
-    active:   active.map((b) => battleCard(b, myTeam._id)),
-    readyOpponents: readyOpponents.map((t) => ({
-      id: t._id,
-      name: t.name,
-      tag:  t.tag  || '',
-      logo: t.logo || null,
-      region: t.region || t.city || '',
-      memberCount: t.members.length,
-      maxMembers:  t.maxMembers || 10,
-      status: 'ready',
-    })),
+    active:   activeCards,
+    readyOpponents: readyOpponents.map((t) => {
+      // Roster = members + captain (captain always plays, even if not in members)
+      const memberSet = new Set((t.members || []).map((m) => sid(m)));
+      if (t.captain) memberSet.add(sid(t.captain));
+      return {
+        id: t._id,
+        name: t.name,
+        tag:  t.tag  || '',
+        logo: t.logo || null,
+        region: t.region || t.city || '',
+        memberCount: memberSet.size,
+        maxMembers:  t.maxMembers || 10,
+        status: 'ready',
+      };
+    }),
   });
 }));
 
@@ -341,7 +516,11 @@ router.get('/nearby', protect, wrap('Nearby battles', async (req, res) => {
     const re = new RegExp(escapeRe(city), 'i');
     // The city is in the match area/venue, or the region/city of either team is the same
     const cityTeamIds = (await Team.find({ $or: [{ region: re }, { city: re }] }).select('_id').limit(500).lean()).map((t) => t._id);
-    and.push({ $or: [{ area: re }, { venue: re }, { challengerTeam: { $in: cityTeamIds } }, { opponentTeam: { $in: cityTeamIds } }] });
+    const cityOr = [{ area: re }, { venue: re }, { challengerTeam: { $in: cityTeamIds } }, { opponentTeam: { $in: cityTeamIds } }];
+    // My own team's matches are ALWAYS shown, even if the match is in another city
+    // (e.g. my city is Ajmer but the match is in Jaipur)
+    if (req.user.team) cityOr.push({ challengerTeam: sid(req.user.team) }, { opponentTeam: sid(req.user.team) });
+    and.push({ $or: cityOr });
   }
   if (q) {
     const re = new RegExp(escapeRe(q), 'i');
@@ -403,8 +582,8 @@ router.get('/:id', protect, wrap('Battle detail', async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return fail(res, 400, 'Invalid battle id');
 
   const battle = await Battle.findById(req.params.id)
-    .populate({ path: 'challengerTeam', select: 'name tag logo captain members', populate: { path: 'members', select: 'name' } })
-    .populate({ path: 'opponentTeam',   select: 'name tag logo captain members', populate: { path: 'members', select: 'name' } })
+    .populate({ path: 'challengerTeam', select: 'name tag logo captain members', populate: [{ path: 'members', select: 'name' }, { path: 'captain', select: 'name' }] })
+    .populate({ path: 'opponentTeam',   select: 'name tag logo captain members', populate: [{ path: 'members', select: 'name' }, { path: 'captain', select: 'name' }] })
     .populate('challengerCaptain', 'name')
     .populate('opponentCaptain',   'name')
     .populate('cutEvents.claimedBy', 'name')
@@ -413,6 +592,7 @@ router.get('/:id', protect, wrap('Battle detail', async (req, res) => {
     .populate('cutEvents.losers', 'name');
 
   if (!battle) return fail(res, 404, 'Battle not found.');
+  await loadTeamOf(battle, [req.user._id]);
 
   res.status(200).json({ success: true, battle: battleDetail(battle, req.user._id) });
 }));
@@ -565,12 +745,18 @@ router.post('/:id/ready', protect, wrap('Ready/Start battle', async (req, res) =
   const role = getBattleRole(battle, req.user._id);
   if (!role) return fail(res, 403, 'Only a battle captain can start the battle.');
 
-  const chCount = (battle.challengerTeam.members || []).length;
-  const opCount = (battle.opponentTeam.members   || []).length;
+  // Count players in each team: members + captain (captain always plays, even if absent from members)
+  const rosterCount = (team) => {
+    const memberIds = new Set((team.members || []).map((m) => sid(m)));
+    if (team.captain) memberIds.add(sid(team.captain));
+    return memberIds.size;
+  };
+  const chCount = rosterCount(battle.challengerTeam);
+  const opCount = rosterCount(battle.opponentTeam);
   if (chCount < MIN_PLAYERS || opCount < MIN_PLAYERS) {
     return fail(
       res, 400,
-      `At least ${MIN_PLAYERS} players are required in both teams to start the match ` +
+      `At least ${MIN_PLAYERS} player${MIN_PLAYERS === 1 ? '' : 's'} required in both teams ` +
       `(${battle.challengerTeam.name}: ${chCount}, ${battle.opponentTeam.name}: ${opCount}).`
     );
   }
@@ -583,14 +769,20 @@ router.post('/:id/ready', protect, wrap('Ready/Start battle', async (req, res) =
     battle.status    = 'live';
     battle.startedAt = new Date();
 
-    // Notification to all members of both teams
+    // Notify all members + captains of both teams
     const allMemberIds = [
       ...(battle.challengerTeam.members || []),
       ...(battle.opponentTeam.members   || []),
-    ].map((m) => sid(m));
+      battle.challengerTeam.captain,
+      battle.opponentTeam.captain,
+      battle.challengerCaptain,
+      battle.opponentCaptain,
+    ].filter(Boolean).map((m) => sid(m));
+    // De-duplicate
+    const uniqueIds = [...new Set(allMemberIds)];
 
     await Notification.broadcast(
-      allMemberIds,
+      uniqueIds,
       'battle_started',
       'Battle is LIVE! 🪁',
       `${battle.challengerTeam.name} vs ${battle.opponentTeam.name} has started!`,
@@ -611,68 +803,120 @@ router.post('/:id/ready', protect, wrap('Ready/Start battle', async (req, res) =
 }));
 
 // ==================== @POST /api/battles/:id/claim-cut ====================
-// The captain claims a kite cut for their team (+100 score request)
-// body: { cutPlayerId? } - optional: which player made the cut
+// A kite cut claim during a LIVE match. Who can claim:
+//   - a PLAYER of either team  -> only for themselves (they are the winner)
+//   - a CAPTAIN                -> for any player(s) of their own team
+// body: { winnerPlayerIds?: [], loserPlayerIds: [] }  (legacy: cutPlayerId = winner)
+// The opposing captain OR the defeated player approves/rejects it.
 router.post('/:id/claim-cut', protect, wrap('Claim cut', async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return fail(res, 400, 'Invalid battle id');
 
   const battle = await Battle.findById(req.params.id)
-    .populate('challengerTeam', 'members name')
-    .populate('opponentTeam',   'members name');
+    .populate('challengerTeam', 'members name captain')
+    .populate('opponentTeam',   'members name captain');
   if (!battle) return fail(res, 404, 'Battle not found.');
   if (battle.status !== 'live') return fail(res, 400, 'Battle is not live.');
 
-  const role = getBattleRole(battle, req.user._id);
-  if (!role) return fail(res, 403, 'Only a battle captain can claim a cut.');
+  await loadTeamOf(battle, [req.user._id]);
+  const uid  = sid(req.user._id);
+  const side = sideOf(battle, uid);
+  if (!side) return fail(res, 403, 'Only players of these two teams can claim a cut.');
 
-  const myTeam  = role === 'challenger' ? battle.challengerTeam : battle.opponentTeam;
-  const oppTeam = role === 'challenger' ? battle.opponentTeam   : battle.challengerTeam;
+  const myTeam  = side === 'challenger' ? battle.challengerTeam : battle.opponentTeam;
+  const oppTeam = side === 'challenger' ? battle.opponentTeam   : battle.challengerTeam;
+  const isCaptain = getBattleRole(battle, uid) === side || sid(myTeam.captain) === uid;
 
-  // Bout: winnerPlayerIds = players of our team who won, loserPlayerIds = players of the opposing team who lost.
-  // The old client only sent cutPlayerId, let that work too (treat it as the winner).
+  // Bout: winnerIds = players of our team who won, loserIds = players of the opposing team who lost.
   const asIds = (v) => [...new Set((Array.isArray(v) ? v : []).map(String))];
   let winnerIds = asIds(req.body.winnerPlayerIds);
   const loserIds = asIds(req.body.loserPlayerIds);
   const legacy = req.body.cutPlayerId;
   if (!winnerIds.length && legacy && mongoose.isValidObjectId(legacy)) winnerIds = [String(legacy)];
 
-  if (!winnerIds.length || !loserIds.length) {
-    return fail(res, 400, 'Select at least one winning player (from your team) and one losing player (from the opposing team).');
-  }
-  const myMembers  = new Set((myTeam.members  || []).map(sid));
-  const oppMembers = new Set((oppTeam.members || []).map(sid));
-  if (!winnerIds.every((id) => mongoose.isValidObjectId(id) && myMembers.has(id))) {
-    return fail(res, 400, 'Winning players must be members of your own team.');
-  }
-  if (!loserIds.every((id) => mongoose.isValidObjectId(id) && oppMembers.has(id))) {
-    return fail(res, 400, 'Losing players must be members of the opposing team.');
-  }
+  // A team = its members + its captain (the captain plays too, even if he is not in the members array)
+  // User.team decides: people who belong to this team are added, people who belong elsewhere are dropped
+  const rosterSet = (team, extra, sideName) => {
+    const set = new Set((team.members || []).map(sid));
+    if (team.captain) set.add(sid(team.captain));
+    if (extra) set.add(sid(extra));
+    Object.keys((battle.$locals && battle.$locals.teamOf) || {}).forEach((id) => {
+      const hs = homeSide(battle, id);
+      if (hs === sideName) set.add(id);
+      else if (hs) set.delete(id);
+    });
+    return set;
+  };
+  const mySideName  = side;
+  const oppSideName = side === 'challenger' ? 'opponent' : 'challenger';
+  const myMembers  = rosterSet(myTeam,  side === 'challenger' ? battle.challengerCaptain : battle.opponentCaptain, mySideName);
+  const oppMembers = rosterSet(oppTeam, side === 'challenger' ? battle.opponentCaptain   : battle.challengerCaptain, oppSideName);
+  myMembers.add(uid);
 
-  battle.cutEvents.push({
+  // Flow: nobody is a "winner" or "loser" until the match ends. A claim = "one of OUR players
+  // cut a kite". The other team then approves / rejects it; on approve OUR team score +1.
+  // It is never blocked by team membership; the server just fixes the selection:
+  //   cutting player = a player of the claiming team (a normal player = himself;
+  //                    a captain may pick any of his team, default = himself)
+  //   opponent player = OPTIONAL (who was cut), only kept if he really is in the other team
+  const validId = (id) => mongoose.isValidObjectId(id);
+  if (!isCaptain) {
+    winnerIds = [uid];
+  } else {
+    winnerIds = winnerIds.filter((id) => validId(id) && myMembers.has(id));
+    if (!winnerIds.length) winnerIds = [uid];
+  }
+  const loserList = loserIds.filter((id) => validId(id) && oppMembers.has(id) && !winnerIds.includes(id));
+  loserIds.length = 0;
+  loserList.forEach((id) => loserIds.push(id));
+
+  // Atomic push: several players/captains can claim at the same moment without overwriting
+  // each other (no full-document save), and the same pending claim is never added twice (double-tap guard).
+  const winnerOids = winnerIds.map((i) => new mongoose.Types.ObjectId(i));
+  const loserOids  = loserIds.map((i) => new mongoose.Types.ObjectId(i));
+  const newCut = {
+    _id:           new mongoose.Types.ObjectId(),
     claimedBy:     req.user._id,
     claimedByTeam: myTeam._id,
-    cutPlayer:     winnerIds[0],
-    winners:       winnerIds,
-    losers:        loserIds,
+    claimedByRole: isCaptain ? 'captain' : 'player',
+    cutPlayer:     winnerOids[0],
+    winners:       winnerOids,
+    losers:        loserOids,
     status:        'pending',
-  });
-  await battle.save();
-
-  const newCut = battle.cutEvents[battle.cutEvents.length - 1];
+    createdAt:     new Date(),
+  };
+  const pushed = await Battle.findOneAndUpdate(
+    {
+      _id: battle._id,
+      status: 'live',
+      cutEvents: {
+        $not: {
+          $elemMatch: {
+            status: 'pending',
+            claimedByTeam: myTeam._id,
+            winners: { $all: winnerOids, $size: winnerOids.length },
+            losers:  loserOids.length ? { $all: loserOids, $size: loserOids.length } : { $size: 0 },
+          },
+        },
+      },
+    },
+    { $push: { cutEvents: newCut } },
+    { new: true }
+  );
+  if (!pushed) return fail(res, 409, 'This claim is already waiting for approval (or the battle just ended).');
 
   // To show names in the notification
   const named = await User.find({ _id: { $in: [...winnerIds, ...loserIds] } }).select('name').lean();
   const nameOf = Object.fromEntries(named.map((u) => [String(u._id), u.name]));
   const join = (ids) => ids.map((i) => nameOf[i] || 'Player').join(', ');
 
-  // Notification to the opponent captain
-  const oppCaptainId = role === 'challenger' ? battle.opponentCaptain : battle.challengerCaptain;
-  if (oppCaptainId) {
-    await Notification.send(
-      oppCaptainId,
+  // Notification: the opposing captain + the defeated players (who can also approve/reject)
+  const notifyIds = [...new Set([sid(oppTeam.captain), ...loserIds, ...oppMembers])].filter((i) => i && i !== uid);
+  if (notifyIds.length) {
+    await Notification.broadcast(
+      notifyIds,
       'cut_claimed',
       'Kite Cut Claimed! ✂️',
-      `${myTeam.name}: ${join(winnerIds)} defeated ${join(loserIds)}. Approve or reject.`,
+      `${myTeam.name}: ${join(winnerIds)} claims a kite cut${loserIds.length ? ' on ' + join(loserIds) : ''}. Approve or reject.`,
       'Battle',
       battle._id
     );
@@ -680,10 +924,13 @@ router.post('/:id/claim-cut', protect, wrap('Claim cut', async (req, res) => {
 
   res.status(201).json({
     success: true,
-    message: 'Cut claimed! Waiting for opponent captain to approve.',
+    message: isCaptain
+      ? 'Cut claimed! Waiting for the opposing side to approve.'
+      : 'Your cut was sent! Waiting for the defeated player / opposing captain to approve.',
     cut: {
       id:            newCut._id,
       claimedByTeam: myTeam._id,
+      claimedByRole: isCaptain ? 'captain' : 'player',
       status:        'pending',
       createdAt:     newCut.createdAt,
     },
@@ -691,7 +938,9 @@ router.post('/:id/claim-cut', protect, wrap('Claim cut', async (req, res) => {
 }));
 
 // ==================== @POST /api/battles/:id/cuts/:cutId/respond ====================
-// The opponent captain approves or rejects the cut
+// Approve / reject a cut claim. Allowed: the opposing captain OR a defeated player of that cut.
+// On approve: team score +1 and the profile stats of every player in the bout are updated live
+//   winners: stats.cuts +1, stats.bouts +1   |   losers: stats.cutsLost +1, stats.bouts +1
 // body: { action: 'approve' | 'reject', reason?: string }
 router.post('/:id/cuts/:cutId/respond', protect, wrap('Respond cut', async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id))    return fail(res, 400, 'Invalid battle id');
@@ -702,7 +951,9 @@ router.post('/:id/cuts/:cutId/respond', protect, wrap('Respond cut', async (req,
     return fail(res, 400, 'Action must be "approve" or "reject"');
   }
 
-  const battle = await Battle.findById(req.params.id);
+  const battle = await Battle.findById(req.params.id)
+    .populate('challengerTeam', 'captain members name')
+    .populate('opponentTeam',   'captain members name');
   if (!battle) return fail(res, 404, 'Battle not found.');
   if (battle.status !== 'live') return fail(res, 400, 'Battle is not live.');
 
@@ -710,44 +961,87 @@ router.post('/:id/cuts/:cutId/respond', protect, wrap('Respond cut', async (req,
   if (!cut) return fail(res, 404, 'Cut event not found.');
   if (cut.status !== 'pending') return fail(res, 400, 'This cut has already been resolved.');
 
-  // Only the captain of the opponent side can respond
-  const claimerRole = sid(cut.claimedByTeam) === sid(battle.challengerTeam) ? 'challenger' : 'opponent';
+  await loadTeamOf(battle, [req.user._id]);
+  const uid = sid(req.user._id);
+  const claimerRole   = sid(cut.claimedByTeam) === sid(battle.challengerTeam) ? 'challenger' : 'opponent';
   const responderRole = claimerRole === 'challenger' ? 'opponent' : 'challenger';
-  const myRole = getBattleRole(battle, req.user._id);
-  if (myRole !== responderRole) {
-    return fail(res, 403, 'Only the opposing captain can respond to this cut.');
+  const mySide = sideOf(battle, uid);
+  if (mySide !== responderRole) {
+    return fail(res, 403, 'Only the opposing side can respond to this cut.');
   }
 
-  cut.status      = action === 'approve' ? 'approved' : 'rejected';
-  cut.resolvedAt  = new Date();
-  cut.rejectionReason = action === 'reject' ? (reason || '').trim() : '';
+  const approve = action === 'approve';
+  const rejectionReason = approve ? '' : (reason || '').trim();
 
-  // Score update on approve
-  if (action === 'approve') {
-    if (claimerRole === 'challenger') battle.challengerCuts += 1;
-    else                               battle.opponentCuts   += 1;
-  }
+  // Atomic: resolves only if the cut is still pending -> stats can never be counted twice
+  const update = {
+    $set: {
+      'cutEvents.$.status': approve ? 'approved' : 'rejected',
+      'cutEvents.$.resolvedAt': new Date(),
+      'cutEvents.$.resolvedBy': req.user._id,
+      'cutEvents.$.rejectionReason': rejectionReason,
+    },
+  };
+  if (approve) update.$inc = { [claimerRole === 'challenger' ? 'challengerCuts' : 'opponentCuts']: 1 };
 
-  await battle.save();
-
-  // Notification to the claimant captain
-  const claimantCaptainId = claimerRole === 'challenger' ? battle.challengerCaptain : battle.opponentCaptain;
-  const notifType = action === 'approve' ? 'cut_approved' : 'cut_rejected';
-  await Notification.send(
-    claimantCaptainId,
-    notifType,
-    action === 'approve' ? 'Cut Approved! +100 ✅' : 'Cut Rejected ❌',
-    action === 'approve' ? 'Your kite cut was approved!' : `Cut rejected: ${cut.rejectionReason || 'No reason given'}`,
-    'Battle',
-    battle._id
+  const updated = await Battle.findOneAndUpdate(
+    { _id: battle._id, status: 'live', cutEvents: { $elemMatch: { _id: cut._id, status: 'pending' } } },
+    update,
+    { new: true }
   );
+  if (!updated) return fail(res, 400, 'This cut has already been resolved.');
+
+  const winnerIds = ((cut.winners && cut.winners.length) ? cut.winners : (cut.cutPlayer ? [cut.cutPlayer] : [])).map(sid);
+  const loserIds  = (cut.losers || []).map(sid);
+
+  // Player profile stats - updated live
+  if (approve) {
+    await Promise.all([
+      winnerIds.length
+        ? User.updateMany({ _id: { $in: winnerIds } }, { $inc: { 'stats.cuts': 1, 'stats.bouts': 1 } })
+        : null,
+      loserIds.length
+        ? User.updateMany({ _id: { $in: loserIds } }, { $inc: { 'stats.cutsLost': 1, 'stats.bouts': 1 } })
+        : null,
+    ]);
+  }
+
+  // Notification to the claimant + the winning players
+  const notifyIds = [...new Set([sid(cut.claimedBy), ...winnerIds])].filter((i) => i && i !== uid);
+  if (notifyIds.length) {
+    await Notification.broadcast(
+      notifyIds,
+      approve ? 'cut_approved' : 'cut_rejected',
+      approve ? 'Cut Approved! +100 ✅' : 'Cut Rejected ❌',
+      approve ? 'Your kite cut was approved!' : `Cut rejected: ${rejectionReason || 'No reason given'}`,
+      'Battle',
+      battle._id
+    );
+  }
+
+  // Match format 5 / 7 / 9: tell both captains when a side reaches the target
+  const targetReached = approve && !!updated.targetScore &&
+    (updated.challengerCuts >= updated.targetScore || updated.opponentCuts >= updated.targetScore);
+  if (targetReached) {
+    const caps = [updated.challengerCaptain, updated.opponentCaptain, battle.challengerTeam.captain, battle.opponentTeam.captain]
+      .filter(Boolean).map(sid);
+    await Notification.broadcast(
+      [...new Set(caps)],
+      'target_reached',
+      `Target ${updated.targetScore} reached! 🏆`,
+      `A side has reached ${updated.targetScore} cuts (${updated.challengerCuts}-${updated.opponentCuts}). End the match to confirm the winner.`,
+      'Battle',
+      battle._id
+    );
+  }
 
   res.status(200).json({
     success: true,
-    message: action === 'approve' ? 'Cut approved! Score updated.' : 'Cut rejected.',
-    challengerCuts: battle.challengerCuts,
-    opponentCuts:   battle.opponentCuts,
-    cut: { id: cut._id, status: cut.status, rejectionReason: cut.rejectionReason },
+    targetReached,
+    message: approve ? 'Cut approved! Score and player stats updated.' : 'Cut rejected.',
+    challengerCuts: updated.challengerCuts,
+    opponentCuts:   updated.opponentCuts,
+    cut: { id: cut._id, status: approve ? 'approved' : 'rejected', rejectionReason },
   });
 }));
 
