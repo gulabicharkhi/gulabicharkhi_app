@@ -144,6 +144,17 @@ const playerBoardOf = (b) => {
   return Object.values(board).sort((a, z) => z.wins - a.wins || a.losses - z.losses);
 };
 
+// A team can be deleted (disbanded) while its old battles remain -> populate gives null.
+// Never crash on that: show a placeholder instead.
+const teamBrief = (t) => ({
+  id:   (t && t._id) || t || null,
+  name: (t && t.name) || 'Deleted team',
+  tag:  (t && t.tag)  || '',
+  logo: (t && t.logo) || null,
+});
+// Battles whose team no longer exists are hidden from lists
+const bothTeams = (b) => !!(b && b.challengerTeam && b.opponentTeam);
+
 // Battle summary object (for the list card)
 const battleCard = (b, myTeamId) => {
   const myTeam = sid(b.challengerTeam) === sid(myTeamId) ? 'challenger' : 'opponent';
@@ -152,18 +163,8 @@ const battleCard = (b, myTeamId) => {
     status: b.status,
     venue: b.venue || '',
     area: b.area || '',
-    challengerTeam: {
-      id: b.challengerTeam._id || b.challengerTeam,
-      name: b.challengerTeam.name || '',
-      tag:  b.challengerTeam.tag  || '',
-      logo: b.challengerTeam.logo || null,
-    },
-    opponentTeam: {
-      id: b.opponentTeam._id || b.opponentTeam,
-      name: b.opponentTeam.name || '',
-      tag:  b.opponentTeam.tag  || '',
-      logo: b.opponentTeam.logo || null,
-    },
+    challengerTeam: teamBrief(b.challengerTeam),
+    opponentTeam:   teamBrief(b.opponentTeam),
     challengerCuts: b.challengerCuts,
     opponentCuts:   b.opponentCuts,
     targetScore:    b.targetScore || 0,
@@ -390,7 +391,7 @@ router.get('/arena', protect, wrap('Arena', async (req, res) => {
 
   // How many pending cut claims are waiting for MY approval in each battle
   // (claim made by the other team, and I am the captain or one of the defeated players)
-  const activeCards = active.map((b) => {
+  const activeCards = active.filter(bothTeams).map((b) => {
     const card = battleCard(b, myTeam._id);
     const pendingForMe = b.status !== 'live' ? 0 : (b.cutEvents || []).filter((c) => {
       if (c.status !== 'pending') return false;
@@ -439,8 +440,8 @@ router.get('/arena', protect, wrap('Arena', async (req, res) => {
     hasTeam: true,
     isCaptain: true,
     myTeam: { id: myTeam._id, name: myTeam.name, tag: myTeam.tag },
-    incoming: incoming.map((b) => battleCard(b, myTeam._id)),
-    outgoing: outgoing.map((b) => battleCard(b, myTeam._id)),
+    incoming: incoming.filter(bothTeams).map((b) => battleCard(b, myTeam._id)),
+    outgoing: outgoing.filter(bothTeams).map((b) => battleCard(b, myTeam._id)),
     active:   activeCards,
     readyOpponents: readyOpponents.map((t) => {
       // Roster = members + captain (captain always plays, even if not in members)
@@ -480,7 +481,7 @@ router.get('/my', protect, wrap('My battles', async (req, res) => {
 
   res.status(200).json({
     success: true,
-    battles: battles.map((b) => battleCard(b, me.team)),
+    battles: battles.filter(bothTeams).map((b) => battleCard(b, me.team)),
   });
 }));
 
@@ -556,6 +557,7 @@ router.get('/nearby', protect, wrap('Nearby battles', async (req, res) => {
   const rank = { live: 0, accepted: 1, pending: 2, final: 3 };
 
   const cards = battles
+    .filter(bothTeams)
     .map((b) => {
       const c = b.location?.coordinates || [0, 0];
       const hasLoc = !(c[0] === 0 && c[1] === 0);
