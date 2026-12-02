@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
+import '../screens/score_center_screen.dart';
 
 /// Date / name formatting (no need for the intl package)
 class MatchFmt {
@@ -205,7 +206,19 @@ class MatchCard extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 _action(Icons.schedule_rounded, timeLabel, const Color(0xFFD97706), null),
-                _action(Icons.grid_view_rounded, 'Table', AppColors.primaryPink, onTap),
+                _action(
+                  showScore ? Icons.scoreboard_rounded : Icons.info_outline_rounded,
+                  showScore ? 'Scores' : 'Details',
+                  AppColors.primaryPink,
+                  showScore && (match['id'] ?? '').toString().isNotEmpty
+                      ? () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ScoreMatchScreen(id: (match['id'] ?? '').toString()),
+                            ),
+                          )
+                      : onTap,
+                ),
                 _action(Icons.bar_chart_rounded, 'Leaderboard', AppColors.primaryPink, onLeaderboard),
               ],
             ),

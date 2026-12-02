@@ -399,11 +399,14 @@ router.put('/tournaments/:id/results', protect, adminOnly, wrap('Tournament resu
 // My team's matches (live + finished)
 router.get('/scores/matches', protect, wrap('Score matches', async (req, res) => {
   const filter = { status: { $in: ['live', 'final'] } };
-  if (req.user.team) {
-    const tid = req.user.team._id || req.user.team;
-    filter.$or = [{ challengerTeam: tid }, { opponentTeam: tid }];
-  } else {
-    return res.json({ success: true, hasTeam: false, matches: [] });
+  // ?scope=all -> every live / finished match (Leaderboard > Scores); default = my team's matches
+  if (req.query.scope !== 'all') {
+    if (req.user.team) {
+      const tid = req.user.team._id || req.user.team;
+      filter.$or = [{ challengerTeam: tid }, { opponentTeam: tid }];
+    } else {
+      return res.json({ success: true, hasTeam: false, matches: [] });
+    }
   }
   const list = await Battle.find(filter).populate('challengerTeam', 'name tag').populate('opponentTeam', 'name tag')
     .sort({ updatedAt: -1 }).limit(30).lean();
@@ -421,7 +424,9 @@ router.get('/scores/matches', protect, wrap('Score matches', async (req, res) =>
 // One match: running (continue) score + every player's cuts / lost / best streak
 router.get('/scores/matches/:id', protect, wrap('Score match', async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return fail(res, 400, 'Invalid battle id');
-  const b = await Battle.findById(req.params.id).populate('challengerTeam', 'name tag').populate('opponentTeam', 'name tag')
+  const rosterPop = { select: 'name tag captain members', populate: [{ path: 'members', select: 'name' }, { path: 'captain', select: 'name' }] };
+  const b = await Battle.findById(req.params.id)
+    .populate({ path: 'challengerTeam', ...rosterPop }).populate({ path: 'opponentTeam', ...rosterPop })
     .populate('cutEvents.winners', 'name').populate('cutEvents.losers', 'name').lean();
   if (!b) return fail(res, 404, 'Match not found.');
   const chId = sid(b.challengerTeam);
@@ -431,9 +436,15 @@ router.get('/scores/matches/:id', protect, wrap('Score match', async (req, res) 
   const players = {};
   const touch = (u, side) => {
     const id = sid(u);
-    if (!players[id]) players[id] = { id, name: u.name || 'Player', team: side, cuts: 0, lost: 0, pending: 0, streak: 0, bestStreak: 0 };
+    if (!players[id]) players[id] = { id, name: u.name || 'Player', team: side, isCaptain: false, cuts: 0, lost: 0, pending: 0, streak: 0, bestStreak: 0 };
     return players[id];
   };
+  // Everyone on both rosters shows up, even with 0 cuts (so "who did not cut" is visible too)
+  [['challenger', b.challengerTeam], ['opponent', b.opponentTeam]].forEach(([side, t]) => {
+    if (!t || typeof t !== 'object') return;
+    if (t.captain && t.captain._id) touch(t.captain, side).isCaptain = true;
+    (t.members || []).forEach((u) => { if (u && u._id) touch(u, side); });
+  });
   let ch = 0, op = 0;
   const timeline = [];
   for (const c of events) {
@@ -454,7 +465,7 @@ router.get('/scores/matches/:id', protect, wrap('Score match', async (req, res) 
       challengerCuts: ch, opponentCuts: op,
     });
   }
-  const list = Object.values(players).sort((a, z) => z.cuts - a.cuts || a.lost - z.lost);
+  const list = Object.values(players).sort((a, z) => z.cuts - a.cuts || a.lost - z.lost || a.name.localeCompare(z.name));
   res.json({
     success: true,
     match: {
@@ -466,6 +477,7 @@ router.get('/scores/matches/:id', protect, wrap('Score match', async (req, res) 
     players: list.map((p) => ({
       ...p,
       bouts: p.cuts + p.lost,
+      played: p.cuts + p.lost > 0,
       tiers: { five: p.bestStreak >= 5, seven: p.bestStreak >= 7, nine: p.bestStreak >= 9 },
     })),
     timeline,

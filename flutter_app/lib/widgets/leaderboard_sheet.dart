@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
 import '../services/battle_service.dart';
+import '../services/hub_service.dart';
+import '../screens/score_center_screen.dart';
+import 'hub_widgets.dart';
 import 'team_widgets.dart';
 
 /// Opens from the match card "Leaderboard": top teams (wins, then cuts).
@@ -24,6 +27,11 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
   List<Map<String, dynamic>>? _teams;
   String? _error;
 
+  // second option: "Scores" = every live / finished match -> player-wise score screen
+  int _tab = 0;
+  List<Map<String, dynamic>>? _matches;
+  String? _matchError;
+
   @override
   void initState() {
     super.initState();
@@ -42,6 +50,149 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
       return;
     }
     setState(() => _teams = BattleService.asList(res['teams']));
+  }
+
+  Future<void> _loadMatches() async {
+    setState(() {
+      _matches = null;
+      _matchError = null;
+    });
+    final res = await HubService.scoreMatches(all: true);
+    if (!mounted) return;
+    if (res['success'] != true) {
+      setState(() => _matchError = (res['message'] ?? 'Could not load the scores').toString());
+      return;
+    }
+    setState(() => _matches = HubService.asList(res['matches']));
+  }
+
+  Widget _tabBtn(String label, IconData icon, int i) {
+    final on = _tab == i;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () {
+          setState(() => _tab = i);
+          if (i == 1 && _matches == null) _loadMatches();
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: on ? Colors.white : Colors.transparent,
+            borderRadius: BorderRadius.circular(11),
+            boxShadow: on
+                ? [BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 6, offset: const Offset(0, 2))]
+                : null,
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 16, color: on ? AppColors.primaryPink : AppColors.textGrey),
+            const SizedBox(width: 6),
+            Text(label,
+                style: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                    color: on ? AppColors.primaryPink : AppColors.textGrey)),
+          ]),
+        ),
+      ),
+    );
+  }
+
+  Widget _scoresBody() {
+    if (_matchError != null) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 30),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(_matchError!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textGrey)),
+            const SizedBox(height: 10),
+            OutlinedButton(
+              onPressed: _loadMatches,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.primaryPink,
+                side: const BorderSide(color: AppColors.primaryPink),
+              ),
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      );
+    }
+    if (_matches == null) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 50),
+        child: Center(child: CircularProgressIndicator(color: AppColors.primaryPink)),
+      );
+    }
+    if (_matches!.isEmpty) {
+      return const EmptyState(
+        icon: Icons.scoreboard_outlined,
+        title: 'No scores yet',
+        message: 'Live and finished matches will show up here.',
+      );
+    }
+    return ListView.separated(
+      shrinkWrap: true,
+      itemCount: _matches!.length,
+      separatorBuilder: (_, __) => const SizedBox(height: 8),
+      itemBuilder: (_, i) => _matchRow(_matches![i]),
+    );
+  }
+
+  Widget _matchRow(Map<String, dynamic> m) {
+    final ch = HubService.asMap(m['challenger']);
+    final op = HubService.asMap(m['opponent']);
+    final live = m['status'] == 'live';
+    final target = (m['targetScore'] as num?)?.toInt() ?? 0;
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => ScoreMatchScreen(id: (m['id'] ?? '').toString())),
+      ),
+      child: Container(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: const Color(0xFFF8F3F8), borderRadius: BorderRadius.circular(16)),
+        child: Column(children: [
+          Row(children: [
+            live ? const HubChip('● LIVE', Color(0xFFEF4444)) : const HubChip('FINAL', Hub.grey),
+            const SizedBox(width: 6),
+            if (target > 0) HubChip('FIRST TO $target', Hub.pink),
+            const Spacer(),
+            Text(Hub.date(m['when']), style: const TextStyle(color: Hub.grey, fontSize: 11.5)),
+          ]),
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(
+              child: Text((ch['name'] ?? '').toString(),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+            ),
+            Text('${m['challengerCuts'] ?? 0}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 8),
+              child: Text('-', style: TextStyle(fontSize: 20, color: Hub.grey)),
+            ),
+            Text('${m['opponentCuts'] ?? 0}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900)),
+            Expanded(
+              child: Text((op['name'] ?? '').toString(),
+                  maxLines: 2,
+                  textAlign: TextAlign.right,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13.5)),
+            ),
+          ]),
+          const SizedBox(height: 8),
+          const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text('Player-wise scores',
+                style: TextStyle(color: Hub.pink, fontWeight: FontWeight.w800, fontSize: 12)),
+            Icon(Icons.chevron_right_rounded, size: 16, color: Hub.pink),
+          ]),
+        ]),
+      ),
+    );
   }
 
   @override
@@ -75,12 +226,24 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
                 'Leaderboard',
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.textDark),
               ),
-              const Text(
-                'More wins; if tied, more cuts',
-                style: TextStyle(fontSize: 12, color: AppColors.textGrey),
+              Text(
+                _tab == 0 ? 'More wins; if tied, more cuts' : 'Tap a match for player-wise cuts',
+                style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
               ),
               const SizedBox(height: 10),
-              Flexible(child: _body()),
+              Container(
+                padding: const EdgeInsets.all(3),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF3EAF3),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(children: [
+                  _tabBtn('Teams', Icons.groups_rounded, 0),
+                  _tabBtn('Scores', Icons.scoreboard_rounded, 1),
+                ]),
+              ),
+              const SizedBox(height: 10),
+              Flexible(child: _tab == 0 ? _body() : _scoresBody()),
             ],
           ),
         ),

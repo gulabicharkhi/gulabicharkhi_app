@@ -91,7 +91,9 @@ class HubService {
       _call('PUT', '/tournaments/${_id(id)}/results', {'results': rows});
 
   // ── score centre ──
-  static Future<Map<String, dynamic>> scoreMatches() => _call('GET', '/scores/matches');
+  /// all = true -> every live / finished match (Leaderboard > Scores); default = my team's matches
+  static Future<Map<String, dynamic>> scoreMatches({bool all = false}) =>
+      _call('GET', all ? '/scores/matches?scope=all' : '/scores/matches');
   static Future<Map<String, dynamic>> scoreMatch(String id) => _call('GET', '/scores/matches/${_id(id)}');
 
   static List<Map<String, dynamic>> asList(dynamic v) =>
