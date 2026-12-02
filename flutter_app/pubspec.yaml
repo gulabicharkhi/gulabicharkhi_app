@@ -30,13 +30,15 @@ dependencies:
   # Intro video (splash screen)
   video_player: ^2.9.2
 
+  # Share screenshot
+  share_plus: ^10.0.0
+  path_provider: ^2.1.0
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
   flutter_launcher_icons: ^0.14.4
-
-
 
 flutter_icons:
   android: true

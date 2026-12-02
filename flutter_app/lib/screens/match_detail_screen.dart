@@ -1,6 +1,12 @@
 import 'dart:async';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:path_provider/path_provider.dart';
+import 'dart:io';
 import '../services/battle_service.dart';
 import '../widgets/leaderboard_sheet.dart';
 
@@ -31,7 +37,11 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   String?  _error;
   bool _loading = true;
   bool _busy    = false;
+  bool _sharing = false;
   Timer? _timer;
+
+  // Key used by RepaintBoundary for screenshot
+  final GlobalKey _screenshotKey = GlobalKey();
 
   // Players side panel state
   bool _panelOpen = false;
@@ -239,6 +249,51 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     ));
   }
 
+  // ── Share screenshot ──────────────────────────────────────────────────────
+  Future<void> _shareScreenshot() async {
+    if (_sharing) return;
+    setState(() => _sharing = true);
+    try {
+      final boundary = _screenshotKey.currentContext?.findRenderObject()
+          as RenderRepaintBoundary?;
+      if (boundary == null) {
+        _toast('Could not capture screen', error: true);
+        return;
+      }
+      final img = await boundary.toImage(pixelRatio: 2.5);
+      final byteData = await img.toByteData(format: ui.ImageByteFormat.png);
+      if (byteData == null) return;
+      final Uint8List pngBytes = byteData.buffer.asUint8List();
+
+      final dir = await getTemporaryDirectory();
+      final m = _m;
+      final chName = (BattleService.asMap(m?['challengerTeam'])?['name'] ?? 'Team A').toString();
+      final opName = (BattleService.asMap(m?['opponentTeam'])?['name'] ?? 'Team B').toString();
+      final slug = '${chName}_vs_$opName'.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '_');
+      final file = File('${dir.path}/match_$slug.png');
+      await file.writeAsBytes(pngBytes);
+
+      final chCuts = m?['challengerCuts'] ?? 0;
+      final opCuts = m?['opponentCuts'] ?? 0;
+      final status = (m?['status'] ?? '').toString();
+      final shareText = status == 'live'
+          ? '🪁 LIVE Match: $chName ($chCuts) vs $opName ($opCuts) — Watch now on Gulabi!\n'
+          : status == 'final'
+              ? '🏆 $chName ($chCuts) vs $opName ($opCuts) — Final result on Gulabi!\n'
+              : '🪁 Upcoming: $chName vs $opName — Follow on Gulabi!\n';
+
+      await Share.shareXFiles(
+        [XFile(file.path)],
+        text: shareText,
+        subject: '$chName vs $opName — Gulabi Kite Battle',
+      );
+    } catch (e) {
+      _toast('Share failed: $e', error: true);
+    } finally {
+      if (mounted) setState(() => _sharing = false);
+    }
+  }
+
   // ════════════════════════════════════════════════════════════════════════
   // BUILD
   // ════════════════════════════════════════════════════════════════════════
@@ -249,11 +304,13 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
 
     return Scaffold(
       backgroundColor: const Color(0xFFFDEBF4),
-      body: Stack(
+      body: RepaintBoundary(
+        key: _screenshotKey,
+        child: Stack(
         children: [
           // Main content
           Column(children: [
-            _buildHeader(),
+            _buildLiveHeroHeader(),
             Expanded(child: _body()),
           ]),
 
@@ -331,7 +388,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             ),
           ],
         ],
-      ),
+        ),
+      ), // RepaintBoundary
     );
   }
 
@@ -828,104 +886,390 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     await _quickClaimCut(winnerId, winnerName);
   }
 
-  // ── header ────────────────────────────────────────────────────────────────
-  Widget _buildHeader() {
-    final m     = _m;
-    final ch    = BattleService.asMap(m?['challengerTeam']) ?? {};
-    final op    = BattleService.asMap(m?['opponentTeam'])   ?? {};
+  // ── CREX-style cinematic live hero header ────────────────────────────────
+  Widget _buildLiveHeroHeader() {
+    final m      = _m;
+    final ch     = BattleService.asMap(m?['challengerTeam']) ?? {};
+    final op     = BattleService.asMap(m?['opponentTeam'])   ?? {};
     final chName = (ch['name'] ?? '').toString().trim();
     final opName = (op['name'] ?? '').toString().trim();
-    final title  = (chName.isNotEmpty && opName.isNotEmpty)
-        ? '$chName vs $opName'
-        : 'Match Detail';
+    final chTag  = (ch['tag']  ?? chName).toString().trim();
+    final opTag  = (op['tag']  ?? opName).toString().trim();
     final venue  = (m?['venue'] ?? '').toString().trim();
     final area   = (m?['area']  ?? '').toString().trim();
-    final sub    = [if (venue.isNotEmpty) venue, if (area.isNotEmpty) area]
-        .join(' · ');
-    final isLive = m?['status'] == 'live';
+    final status = (m?['status'] ?? '').toString();
+    final isLive = status == 'live';
+    final isFinal = status == 'final';
+    final showScore = isLive || isFinal;
+    final chCuts = showScore ? (m?['challengerCuts'] ?? 0) as int? ?? 0 : null;
+    final opCuts = showScore ? (m?['opponentCuts']   ?? 0) as int? ?? 0 : null;
 
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.fromLTRB(
-          14, MediaQuery.of(context).padding.top + 10, 14, 18),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
-      ),
-      child: Row(children: [
-        GestureDetector(
-          onTap: () => Navigator.maybePop(context),
-          child: Container(
-            width: 38, height: 38,
-            decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.22),
-                shape: BoxShape.circle),
-            child: const Icon(Icons.arrow_back_rounded,
-                color: Colors.white, size: 20),
+    // Helper: pick gradient by team initial
+    List<Color> _teamGrad(String name) {
+      final palettes = [
+        [const Color(0xFFE93D95), const Color(0xFFA64CF5)],
+        [const Color(0xFF6366F1), const Color(0xFF4338CA)],
+        [const Color(0xFF10B981), const Color(0xFF047857)],
+        [const Color(0xFFF59E0B), const Color(0xFFD97706)],
+        [const Color(0xFF0EA5E9), const Color(0xFF0369A1)],
+        [const Color(0xFFEF4444), const Color(0xFFB91C1C)],
+      ];
+      final i = name.isNotEmpty ? name.codeUnitAt(0) % palettes.length : 0;
+      return palettes[i];
+    }
+
+    final chGrad = _teamGrad(chName);
+    final opGrad = _teamGrad(opName.isNotEmpty ? opName : 'Z');
+    final topPad = MediaQuery.of(context).padding.top;
+
+    // If not yet loaded, show minimal gradient header
+    if (m == null) {
+      return Container(
+        height: topPad + 70,
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
           ),
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w900)),
-            if (sub.isNotEmpty)
-              Text(sub,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(color: Colors.white70, fontSize: 12)),
-          ]),
-        ),
-        // LIVE pulsing badge
-        if (isLive)
-          AnimatedBuilder(
-            animation: _pulseAnim,
-            builder: (_, __) => Opacity(
-              opacity: _pulseAnim.value,
+        padding: EdgeInsets.fromLTRB(14, topPad + 10, 14, 14),
+        child: Row(children: [
+          _headerBackBtn(),
+          const Spacer(),
+          const Text('Match Detail',
+              style: TextStyle(color: Colors.white, fontSize: 18,
+                  fontWeight: FontWeight.w900)),
+          const Spacer(),
+          const SizedBox(width: 38),
+        ]),
+      );
+    }
+
+    final heroHeight = isLive ? 230.0 : 170.0;
+
+    return SizedBox(
+      width: double.infinity,
+      height: heroHeight + topPad,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // ── Background: two-tone team gradient art ──────────────────────
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(28)),
+              child: Row(children: [
+                // Challenger side — dark overlay + big letter
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [chGrad[0].withValues(alpha: 0.92),
+                                 chGrad[1].withValues(alpha: 0.80)],
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                      ),
+                    ),
+                    alignment: Alignment.bottomCenter,
+                    child: _heroTeamArt(chTag, chGrad, leftSide: true,
+                        topPad: topPad),
+                  ),
+                ),
+                // Opponent side
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [opGrad[1].withValues(alpha: 0.80),
+                                 opGrad[0].withValues(alpha: 0.92)],
+                        begin: Alignment.bottomLeft,
+                        end: Alignment.topRight,
+                      ),
+                    ),
+                    alignment: Alignment.bottomCenter,
+                    child: _heroTeamArt(opTag, opGrad, leftSide: false,
+                        topPad: topPad),
+                  ),
+                ),
+              ]),
+            ),
+          ),
+
+          // ── Dark vignette overlay so text is readable ───────────────────
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(28)),
               child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                    color: const Color(0xFFEF4444),
-                    borderRadius: BorderRadius.circular(20)),
-                child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                  CircleAvatar(
-                      radius: 3.5, backgroundColor: Colors.white),
-                  SizedBox(width: 5),
-                  Text('LIVE',
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0x88000000),
+                      Color(0x33000000),
+                      Color(0x88000000),
+                    ],
+                    stops: [0.0, 0.5, 1.0],
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // ── Top bar: back + LIVE badge + leaderboard + share ────────────
+          Positioned(
+            top: topPad + 8,
+            left: 14,
+            right: 14,
+            child: Row(children: [
+              _headerBackBtn(),
+              const Spacer(),
+              // LIVE pulsing badge
+              if (isLive)
+                AnimatedBuilder(
+                  animation: _pulseAnim,
+                  builder: (_, __) => Opacity(
+                    opacity: _pulseAnim.value,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 5),
+                      decoration: BoxDecoration(
+                          color: const Color(0xFFEF4444),
+                          borderRadius: BorderRadius.circular(20)),
+                      child: const Row(mainAxisSize: MainAxisSize.min,
+                          children: [
+                        CircleAvatar(radius: 3.5, backgroundColor: Colors.white),
+                        SizedBox(width: 5),
+                        Text('LIVE',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w900)),
+                      ]),
+                    ),
+                  ),
+                ),
+              if (isFinal)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                      color: const Color(0xFF6366F1),
+                      borderRadius: BorderRadius.circular(20)),
+                  child: const Text('FINAL',
                       style: TextStyle(
                           color: Colors.white,
                           fontSize: 11,
                           fontWeight: FontWeight.w900)),
-                ]),
+                ),
+              const SizedBox(width: 8),
+              // Share screenshot button
+              GestureDetector(
+                onTap: _sharing ? null : _shareScreenshot,
+                child: Container(
+                  width: 36, height: 36,
+                  decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.22),
+                      shape: BoxShape.circle),
+                  child: _sharing
+                      ? const Padding(
+                          padding: EdgeInsets.all(9),
+                          child: CircularProgressIndicator(
+                              strokeWidth: 2, color: Colors.white))
+                      : const Icon(Icons.share_rounded,
+                          color: Colors.white, size: 18),
+                ),
+              ),
+              const SizedBox(width: 8),
+              // Leaderboard
+              GestureDetector(
+                onTap: () => showLeaderboardSheet(context),
+                child: Container(
+                  width: 36, height: 36,
+                  decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.22),
+                      shape: BoxShape.circle),
+                  child: const Icon(Icons.bar_chart_rounded,
+                      color: Colors.white, size: 20),
+                ),
+              ),
+            ]),
+          ),
+
+          // ── Centre: VS badge (non-live) or big score display (live) ────
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: Container(
+              padding: EdgeInsets.fromLTRB(16, 12,
+                  16, isLive ? 16 : 14),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0x00000000), Color(0xCC000000)],
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                ),
+                borderRadius: BorderRadius.vertical(
+                    bottom: Radius.circular(28)),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Team names row with score / VS in centre
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // Challenger name
+                      Expanded(
+                        child: Text(
+                          chName.isEmpty ? 'Team A' : chName,
+                          maxLines: 2,
+                          textAlign: TextAlign.left,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                              shadows: [Shadow(color: Colors.black54,
+                                  blurRadius: 6)]),
+                        ),
+                      ),
+                      // Score / VS
+                      Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 8),
+                        child: showScore
+                            ? Row(mainAxisSize: MainAxisSize.min, children: [
+                                Text('$chCuts',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 38,
+                                        fontWeight: FontWeight.w900,
+                                        height: 1.1)),
+                                const Padding(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 6),
+                                  child: Text('—',
+                                      style: TextStyle(
+                                          color: Colors.white54,
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.w900)),
+                                ),
+                                Text('$opCuts',
+                                    style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 38,
+                                        fontWeight: FontWeight.w900,
+                                        height: 1.1)),
+                              ])
+                            : Container(
+                                width: 44, height: 44,
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.15),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                      color: Colors.white30, width: 1.5),
+                                ),
+                                alignment: Alignment.center,
+                                child: const Text('VS',
+                                    style: TextStyle(
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.w900,
+                                        fontSize: 13)),
+                              ),
+                      ),
+                      // Opponent name
+                      Expanded(
+                        child: Text(
+                          opName.isEmpty ? 'Team B' : opName,
+                          maxLines: 2,
+                          textAlign: TextAlign.right,
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                              shadows: [Shadow(color: Colors.black54,
+                                  blurRadius: 6)]),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (showScore) ...[
+                    const SizedBox(height: 2),
+                    const Text('CUTS',
+                        style: TextStyle(
+                            color: Colors.white54,
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 2)),
+                  ],
+                  // Venue row
+                  if (venue.isNotEmpty || area.isNotEmpty) ...[
+                    const SizedBox(height: 6),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.location_on_rounded,
+                            size: 12, color: Colors.white60),
+                        const SizedBox(width: 3),
+                        Flexible(
+                          child: Text(
+                            [if (venue.isNotEmpty) venue,
+                             if (area.isNotEmpty) area].join(' · '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                                color: Colors.white60, fontSize: 11.5),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
               ),
             ),
           ),
-        // Leaderboard
-        const SizedBox(width: 6),
-        GestureDetector(
-          onTap: () => showLeaderboardSheet(context),
-          child: Container(
-            width: 38, height: 38,
-            decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.22),
-                shape: BoxShape.circle),
-            child: const Icon(Icons.bar_chart_rounded,
-                color: Colors.white, size: 20),
-          ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
+
+  /// Big stylized letter art for each team side in the hero
+  Widget _heroTeamArt(String tag, List<Color> grad,
+      {required bool leftSide, required double topPad}) {
+    final letter = tag.length >= 2
+        ? tag.substring(0, 2).toUpperCase()
+        : tag.isNotEmpty
+            ? tag[0].toUpperCase()
+            : '?';
+    return Padding(
+      padding: EdgeInsets.only(
+          bottom: 60,
+          left: leftSide ? 12 : 0,
+          right: leftSide ? 0 : 12),
+      child: Text(
+        letter,
+        style: TextStyle(
+          fontSize: 120,
+          fontWeight: FontWeight.w900,
+          color: Colors.white.withValues(alpha: 0.08),
+          height: 1.0,
+        ),
+      ),
+    );
+  }
+
+  Widget _headerBackBtn() => GestureDetector(
+        onTap: () => Navigator.maybePop(context),
+        child: Container(
+          width: 36, height: 36,
+          decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.22),
+              shape: BoxShape.circle),
+          child: const Icon(Icons.arrow_back_rounded,
+              color: Colors.white, size: 20),
+        ),
+      );
 
   // ── body ──────────────────────────────────────────────────────────────────
   Widget _body() {
