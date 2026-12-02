@@ -92,7 +92,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   int    _chatUnread = 0;
   bool   _chatChecking = false;
 
-  bool get _canChat => _m != null && _mySide.isNotEmpty;
+  bool get _canChat => _m != null; // everyone can chat: other teams, players, viewers
 
   Future<void> _checkChat() async {
     if (_chatChecking || _chatOpen || !_canChat) return;
@@ -429,7 +429,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             Expanded(child: _body()),
           ]),
 
-          // Chat button (captains + players of both teams)
+          // Chat button (open to everyone)
           if (_canChat)
             Positioned(
               right: 12,

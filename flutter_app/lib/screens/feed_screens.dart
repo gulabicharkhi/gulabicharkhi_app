@@ -33,7 +33,8 @@ const _shots = _FeedCfg('screenshot', 'Add screenshot', 'No screenshots yet. Add
 class _Feed extends StatefulWidget {
   final _FeedCfg cfg;
   final bool isAdmin;
-  const _Feed({super.key, required this.cfg, required this.isAdmin});
+  final bool canStream; // streams: team captains can add + go live too
+  const _Feed({super.key, required this.cfg, required this.isAdmin, this.canStream = false});
   @override
   State<_Feed> createState() => _FeedState();
 }
@@ -46,7 +47,7 @@ class _FeedState extends State<_Feed> with AutomaticKeepAliveClientMixin {
   @override
   bool get wantKeepAlive => true;
 
-  bool get _canAdd => widget.cfg.anyoneCanAdd || widget.isAdmin;
+  bool get _canAdd => widget.cfg.anyoneCanAdd || widget.isAdmin || (widget.cfg.type == 'stream' && widget.canStream);
 
   Timer? _timer;
 
@@ -69,7 +70,7 @@ class _FeedState extends State<_Feed> with AutomaticKeepAliveClientMixin {
   }
 
   Future<void> _openStream(Map<String, dynamic> it) async {
-    await Navigator.push(context, MaterialPageRoute(builder: (_) => StreamPlayerScreen(item: it, isAdmin: widget.isAdmin)));
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => StreamPlayerScreen(item: it, isAdmin: widget.isAdmin || it['mine'] == true)));
     if (mounted) _load();
   }
 
@@ -164,7 +165,7 @@ class _FeedState extends State<_Feed> with AutomaticKeepAliveClientMixin {
               canDelete: widget.isAdmin || _items[i]['mine'] == true,
               onLike: () => _like(_items[i]),
               onDelete: () => _delete(_items[i]),
-              isAdmin: widget.isAdmin,
+              isAdmin: widget.isAdmin || _items[i]['mine'] == true, // admin, or the captain who made this stream
               onOpen: () => _openStream(_items[i]),
               onToggleLive: () => _toggleLive(_items[i]),
             ),
@@ -505,7 +506,7 @@ class _AddSheetState extends State<_AddSheet> {
 
 /// Shared: loads isAdmin once, then shows the child pages
 class _AdminGate extends StatefulWidget {
-  final Widget Function(bool isAdmin) builder;
+  final Widget Function(bool isAdmin, bool canStream) builder;
   const _AdminGate({required this.builder});
   @override
   State<_AdminGate> createState() => _AdminGateState();
@@ -513,12 +514,13 @@ class _AdminGate extends StatefulWidget {
 
 class _AdminGateState extends State<_AdminGate> {
   bool _admin = false;
+  bool _canStream = false; // admin OR team captain
   bool _ready = false;
   @override
   void initState() {
     super.initState();
     HubService.me().then((r) {
-      if (mounted) setState(() { _admin = r['isAdmin'] == true; _ready = true; });
+      if (mounted) setState(() { _admin = r['isAdmin'] == true; _canStream = r['canStream'] == true || _admin; _ready = true; });
     });
   }
 
@@ -527,7 +529,7 @@ class _AdminGateState extends State<_AdminGate> {
     if (!_ready) {
       return const Scaffold(backgroundColor: Hub.bg, body: Center(child: CircularProgressIndicator(color: Hub.pink)));
     }
-    return widget.builder(_admin);
+    return widget.builder(_admin, _canStream);
   }
 }
 
@@ -565,7 +567,7 @@ class CommunityScreen extends StatelessWidget {
   const CommunityScreen({super.key});
   @override
   Widget build(BuildContext context) => _AdminGate(
-        builder: (admin) => _TabbedPage(
+        builder: (admin, canStream) => _TabbedPage(
           title: 'Community & Events',
           subtitle: 'Kite flyers of Jaipur',
           labels: const ['Community', 'Events'],
@@ -579,7 +581,7 @@ class SeniorsVlogsScreen extends StatelessWidget {
   const SeniorsVlogsScreen({super.key});
   @override
   Widget build(BuildContext context) => _AdminGate(
-        builder: (admin) => _TabbedPage(
+        builder: (admin, canStream) => _TabbedPage(
           title: 'Seniors & Vlogs',
           subtitle: 'Learn from the legends',
           labels: const ['Senior Players', 'Vlogs'],
@@ -593,10 +595,10 @@ class StreamingScreen extends StatelessWidget {
   const StreamingScreen({super.key});
   @override
   Widget build(BuildContext context) => _AdminGate(
-        builder: (admin) => HubScaffold(
+        builder: (admin, canStream) => HubScaffold(
           title: 'Streaming',
           subtitle: 'Live matches and replays',
-          body: _Feed(cfg: _streams, isAdmin: admin),
+          body: _Feed(cfg: _streams, isAdmin: admin, canStream: canStream),
         ),
       );
 }
@@ -606,7 +608,7 @@ class ScreenshotsScreen extends StatelessWidget {
   const ScreenshotsScreen({super.key});
   @override
   Widget build(BuildContext context) => _AdminGate(
-        builder: (admin) => HubScaffold(
+        builder: (admin, canStream) => HubScaffold(
           title: 'Screenshots',
           subtitle: 'Match and tournament proofs with link',
           body: _Feed(cfg: _shots, isAdmin: admin),

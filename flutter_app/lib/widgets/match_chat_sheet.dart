@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/battle_service.dart';
 
-/// Live match chat: captains + players of both teams talk in one room.
+/// Live match chat: open to everyone (captains, players of both teams, other teams, viewers) in one room.
 /// New messages are fetched every ~2 seconds while the sheet is open.
 Future<void> showMatchChat(BuildContext context, String matchId, {VoidCallback? onClosed}) async {
   await showModalBottomSheet<void>(
@@ -190,7 +190,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('Match chat',
                         style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
-                    Text('Captains & players of both teams · live',
+                    Text('Everyone can chat · live',
                         style: TextStyle(color: Colors.white70, fontSize: 11.5)),
                   ]),
                 ),
@@ -266,7 +266,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
     final name = (m['name'] ?? '').toString();
     final tag = (m['teamTag'] ?? '').toString();
     final cap = m['isCaptain'] == true;
-    final sideColor = m['side'] == 'opponent' ? _purple : _pink;
+    final sideColor = m['side'] == 'opponent' ? _purple : (m['side'] == 'viewer' ? const Color(0xFF6B7280) : _pink);
 
     return Padding(
       padding: EdgeInsets.only(top: sameSender ? 3 : 10),

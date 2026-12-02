@@ -1153,7 +1153,7 @@ router.post('/:id/end', protect, wrap('End battle', async (req, res) => {
 // ==================== MATCH CHAT (live, captains + players of both teams) ====================
 // The app polls GET /:id/chat?after=<lastMessageId> every ~2s, so messages show up almost instantly.
 
-// Which side is this user on (captain OR player)? null = viewer (not allowed to chat)
+// Which side is this user on? Captain / player of a team, or 'viewer' (anyone else can chat too)
 const chatSide = (battle, user) => {
   const uid = sid(user._id);
   const cTeam = sid(battle.challengerTeam);
@@ -1163,7 +1163,7 @@ const chatSide = (battle, user) => {
   if (sid(battle.opponentCaptain) === uid) return { side: 'opponent', captain: true };
   if (myTeam && myTeam === cTeam) return { side: 'challenger', captain: false };
   if (myTeam && myTeam === oTeam) return { side: 'opponent', captain: false };
-  return null;
+  return { side: 'viewer', captain: false };
 };
 
 const chatOut = (c, myId) => ({
@@ -1184,7 +1184,7 @@ router.get('/:id/chat', protect, wrap('Match chat read', async (req, res) => {
     .select('status challengerTeam opponentTeam challengerCaptain opponentCaptain').lean();
   if (!battle) return fail(res, 404, 'Match not found.');
   const me = chatSide(battle, req.user);
-  if (!me) return fail(res, 403, 'Only the captains and players of the two teams can use this chat.');
+  if (!me) return fail(res, 403, 'You cannot use this chat.');
 
   const q = { battle: battle._id };
   const after = String(req.query.after || '');
@@ -1212,9 +1212,10 @@ router.post('/:id/chat', protect, wrap('Match chat send', async (req, res) => {
   if (!battle) return fail(res, 404, 'Match not found.');
   if (!['pending', 'accepted', 'live'].includes(battle.status)) return fail(res, 400, 'This match has ended - chat is closed.');
   const me = chatSide(battle, req.user);
-  if (!me) return fail(res, 403, 'Only the captains and players of the two teams can use this chat.');
+  if (!me) return fail(res, 403, 'You cannot use this chat.');
 
-  const t = me.side === 'challenger' ? battle.challengerTeam : battle.opponentTeam;
+  let t = me.side === 'challenger' ? battle.challengerTeam : me.side === 'opponent' ? battle.opponentTeam : null;
+  if (!t && req.user.team) t = await Team.findById(sid(req.user.team)).select('tag name').lean(); // viewer: show their own team tag
   const c = await MatchChat.create({
     battle: battle._id, from: req.user._id, fromName: req.user.name || 'Player',
     side: me.side, teamTag: (t && (t.tag || t.name)) || '', isCaptain: me.captain, text,

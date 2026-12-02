@@ -34,13 +34,15 @@ const isAdmin = (u) => {
   const list = (process.env.ADMIN_EMAILS || '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean);
   return !!u && !!u.email && list.includes(String(u.email).toLowerCase());
 };
+// Who can add streams and go live: admins AND team captains
+const canStream = async (u) => isAdmin(u) || !!(await Team.exists({ captain: u._id }));
 const adminOnly = (req, res, next) => (isAdmin(req.user) ? next() : fail(res, 403, 'Only admins can do this.'));
 const okUrl = (v) => !v || /^https?:\/\/\S+$/i.test(v);
 const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 // Who am I (frontend shows the "Add" buttons of admin-only pages)
 router.get('/me', protect, wrap('Hub me', async (req, res) => {
-  res.json({ success: true, isAdmin: isAdmin(req.user), userId: sid(req.user._id) });
+  res.json({ success: true, isAdmin: isAdmin(req.user), canStream: await canStream(req.user), userId: sid(req.user._id) });
 }));
 
 // ==================== EDITABLE PAGES (rules, scoring, onboarding, insurance) ====================
@@ -175,6 +177,12 @@ router.get('/messages/people', protect, wrap('DM people', async (req, res) => {
     const ids = [...(team ? team.members : []), team && team.captain].filter(Boolean).map(sid).filter((i) => i !== sid(req.user._id));
     users = await User.find({ _id: { $in: ids } }).select('name').limit(30).lean();
   }
+  // No search text: after my teammates, also list other players so anyone can message anyone
+  if (q.length < 2) {
+    const have = users.map(sid).concat(sid(req.user._id));
+    const others = await User.find({ _id: { $nin: have } }).select('name').sort({ name: 1 }).limit(40).lean();
+    users = users.concat(others);
+  }
   res.json({ success: true, people: users.map((u) => ({ id: sid(u), name: u.name || 'Player' })) });
 }));
 
@@ -259,7 +267,9 @@ router.post('/content', protect, wrap('Content create', async (req, res) => {
   const b = req.body || {};
   const type = String(b.type || '');
   if (!['community', 'screenshot', 'event', 'senior', 'vlog', 'stream'].includes(type)) return fail(res, 400, 'Invalid type');
-  if (!USER_TYPES.includes(type) && !isAdmin(req.user)) return fail(res, 403, 'Only admins can add this.');
+  if (type === 'stream') {
+    if (!(await canStream(req.user))) return fail(res, 403, 'Only team captains and admins can start a stream.');
+  } else if (!USER_TYPES.includes(type) && !isAdmin(req.user)) return fail(res, 403, 'Only admins can add this.');
   const title = String(b.title || '').trim();
   if (!title) return fail(res, 400, 'Title is required.');
   if (!okUrl(b.url) || !okUrl(b.imageUrl)) return fail(res, 400, 'Links must start with http:// or https://');
@@ -328,9 +338,10 @@ async function loadStream(req, res) {
   return c;
 }
 
-router.post('/streams/:id/live', protect, adminOnly, wrap('Stream live toggle', async (req, res) => {
+router.post('/streams/:id/live', protect, wrap('Stream live toggle', async (req, res) => {
   const c = await loadStream(req, res);
   if (!c) return;
+  if (!isAdmin(req.user) && sid(c.author) !== sid(req.user._id)) return fail(res, 403, 'Only the person who created this stream (or an admin) can start / end it.');
   const goLive = !!(req.body && req.body.live);
   if (goLive && !c.live) {
     c.live = true; c.startedAt = new Date(); c.endedAt = null; c.scheduledAt = null; c.peakViewers = 0;
@@ -386,7 +397,7 @@ router.post('/streams/:id/chat', protect, wrap('Stream chat send', async (req, r
   chatLast.set(key, now);
   if (chatLast.size > 5000) chatLast.clear();
   const m = await StreamChat.create({
-    stream: c._id, user: req.user._id, userName: req.user.name || 'Player', isAdmin: isAdmin(req.user), text,
+    stream: c._id, user: req.user._id, userName: req.user.name || 'Player', isAdmin: isAdmin(req.user) || sid(c.author) === sid(req.user._id), text,
   });
   res.status(201).json({
     success: true,
@@ -394,8 +405,11 @@ router.post('/streams/:id/chat', protect, wrap('Stream chat send', async (req, r
   });
 }));
 
-router.delete('/streams/:id/chat/:msgId', protect, adminOnly, wrap('Stream chat delete', async (req, res) => {
+router.delete('/streams/:id/chat/:msgId', protect, wrap('Stream chat delete', async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id) || !mongoose.isValidObjectId(req.params.msgId)) return fail(res, 400, 'Invalid id');
+  const st = await Content.findById(req.params.id).select('author').lean();
+  if (!st) return fail(res, 404, 'Stream not found.');
+  if (!isAdmin(req.user) && sid(st.author) !== sid(req.user._id)) return fail(res, 403, 'Only the stream owner or an admin can remove messages.');
   await StreamChat.deleteOne({ _id: req.params.msgId, stream: req.params.id });
   res.json({ success: true });
 }));
