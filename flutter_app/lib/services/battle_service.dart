@@ -57,8 +57,9 @@ class BattleService {
         'limit': '$limit',
       });
 
-  static Future<Map<String, dynamic>> detail(String id) =>
-      _get('/battles/${Uri.encodeComponent(id)}');
+  /// lite = true for the live auto-refresh (no team photos, the screen keeps the ones it has)
+  static Future<Map<String, dynamic>> detail(String id, {bool lite = false}) =>
+      _get('/battles/${Uri.encodeComponent(id)}', lite ? {'lite': '1'} : null);
 
   static Future<Map<String, dynamic>> leaderboard() => _get('/teams/leaderboard');
 

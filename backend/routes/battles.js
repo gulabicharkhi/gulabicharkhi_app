@@ -151,6 +151,9 @@ const teamBrief = (t) => ({
   name: (t && t.name) || 'Deleted team',
   tag:  (t && t.tag)  || '',
   logo: (t && t.logo) || null,
+  // Teams have no logo upload, so the CAPTAIN's profile photo is the team picture
+  // (only present when the captain was populated with profilePhoto)
+  photo: (t && t.captain && typeof t.captain === 'object' && t.captain.profilePhoto) || null,
 });
 // Battles whose team no longer exists are hidden from lists
 const bothTeams = (b) => !!(b && b.challengerTeam && b.opponentTeam);
@@ -583,9 +586,11 @@ router.get('/nearby', protect, wrap('Nearby battles', async (req, res) => {
 router.get('/:id', protect, wrap('Battle detail', async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) return fail(res, 400, 'Invalid battle id');
 
+  // ?lite=1 (live auto-refresh) skips the captain photos - the app already has them from the first load
+  const capSel = req.query.lite === '1' ? 'name' : 'name profilePhoto';
   const battle = await Battle.findById(req.params.id)
-    .populate({ path: 'challengerTeam', select: 'name tag logo captain members', populate: [{ path: 'members', select: 'name' }, { path: 'captain', select: 'name' }] })
-    .populate({ path: 'opponentTeam',   select: 'name tag logo captain members', populate: [{ path: 'members', select: 'name' }, { path: 'captain', select: 'name' }] })
+    .populate({ path: 'challengerTeam', select: 'name tag logo captain members', populate: [{ path: 'members', select: 'name' }, { path: 'captain', select: capSel }] })
+    .populate({ path: 'opponentTeam',   select: 'name tag logo captain members', populate: [{ path: 'members', select: 'name' }, { path: 'captain', select: capSel }] })
     .populate('challengerCaptain', 'name')
     .populate('opponentCaptain',   'name')
     .populate('cutEvents.claimedBy', 'name')

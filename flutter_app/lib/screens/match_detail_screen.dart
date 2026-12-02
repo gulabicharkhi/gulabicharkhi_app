@@ -94,7 +94,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     if (silent && _fetching) return; // a slow request must not pile up
     _fetching = true;
     if (!silent) setState(() => _loading = true);
-    final res = await BattleService.detail(widget.matchId);
+    final lite = silent && _m != null;
+    final res = await BattleService.detail(widget.matchId, lite: lite);
     _fetching = false;
     if (!mounted) return;
     if (res['success'] != true) {
@@ -105,8 +106,20 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       });
       return;
     }
+    final fresh = BattleService.asMap(res['battle']);
+    // The lite refresh has no team photos: keep the ones we already loaded
+    if (lite && fresh != null && _m != null) {
+      for (final k in const ['challengerTeam', 'opponentTeam']) {
+        final oldT = BattleService.asMap(_m![k]);
+        final newT = BattleService.asMap(fresh[k]);
+        if (oldT != null && newT != null && (newT['photo'] ?? '').toString().isEmpty) {
+          newT['photo'] = oldT['photo'];
+          fresh[k] = newT;
+        }
+      }
+    }
     setState(() {
-      _m       = BattleService.asMap(res['battle']);
+      _m       = fresh;
       _error   = null;
       _loading = false;
     });
@@ -252,6 +265,29 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     ));
   }
 
+  /// Saves the picture in the app's temp/cache folder.
+  /// dart:io temp dir first (no plugin needed); path_provider only as a fallback,
+  /// because path_provider_android can throw "ClassNotFoundException: Landroid/content/Context;".
+  Future<File> _writeTempFile(String name, Uint8List bytes) async {
+    Object? lastError;
+    try {
+      final f = File('${Directory.systemTemp.path}/$name');
+      await f.writeAsBytes(bytes, flush: true);
+      return f;
+    } catch (e) {
+      lastError = e;
+    }
+    try {
+      final dir = await getTemporaryDirectory();
+      final f = File('${dir.path}/$name');
+      await f.writeAsBytes(bytes, flush: true);
+      return f;
+    } catch (e) {
+      lastError = e;
+    }
+    throw Exception('Could not save the picture ($lastError)');
+  }
+
   // ── Share screenshot (FULL screen: header + the whole scrollable match page) ──
   Future<void> _shareScreenshot() async {
     if (_sharing) return;
@@ -297,13 +333,12 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       }
       final Uint8List pngBytes = byteData.buffer.asUint8List();
 
-      final dir = await getTemporaryDirectory();
       final m = _m;
       final chName = (BattleService.asMap(m?['challengerTeam'])?['name'] ?? 'Team A').toString();
       final opName = (BattleService.asMap(m?['opponentTeam'])?['name'] ?? 'Team B').toString();
       final slug = '${chName}_vs_$opName'.replaceAll(RegExp(r'[^a-zA-Z0-9_]'), '_');
-      final file = File('${dir.path}/match_${slug}_${DateTime.now().millisecondsSinceEpoch}.png');
-      await file.writeAsBytes(pngBytes);
+      final file = await _writeTempFile(
+          'match_${slug}_${DateTime.now().millisecondsSinceEpoch}.png', pngBytes);
 
       final chCuts = m?['challengerCuts'] ?? 0;
       final opCuts = m?['opponentCuts'] ?? 0;
@@ -2351,7 +2386,10 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   /// if there is none (or it fails to load) a team icon on a gradient is shown.
   Widget _avatar(Map<String, dynamic> t, double size) {
     final name = (t['name'] ?? '').toString();
-    final logo = (t['logo'] ?? '').toString().trim();
+    // team logo first, otherwise the captain's profile photo, otherwise the team icon
+    final logoRaw  = (t['logo']  ?? '').toString().trim();
+    final photoRaw = (t['photo'] ?? '').toString().trim();
+    final logo = logoRaw.isNotEmpty ? logoRaw : photoRaw;
     final radius = BorderRadius.circular(size * 0.28);
     final cols = [
       [const Color(0xFFE93D95), const Color(0xFFA64CF5)],
