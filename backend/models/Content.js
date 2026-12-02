@@ -15,7 +15,12 @@ const ContentSchema = new mongoose.Schema({
   imageUrl: { type: String, trim: true, maxlength: 500, default: '' },   // photo URL
   place:    { type: String, trim: true, maxlength: 120, default: '' },   // events
   eventDate: { type: Date, default: null },                              // events
-  live:     { type: Boolean, default: false },                            // streams
+  live:     { type: Boolean, default: false },                            // streams: currently live
+  startedAt:   { type: Date, default: null },                            // streams: when it went live
+  endedAt:     { type: Date, default: null },                            // streams: when it was ended
+  scheduledAt: { type: Date, default: null },                            // streams: upcoming start time
+  peakViewers: { type: Number, default: 0 },                             // streams: highest viewers at once
+  chatEnabled: { type: Boolean, default: true },                         // streams: live chat on / off
   // Screenshots can be linked to a match / tournament
   refType: { type: String, default: null },
   refId:   { type: mongoose.Schema.Types.ObjectId, default: null },

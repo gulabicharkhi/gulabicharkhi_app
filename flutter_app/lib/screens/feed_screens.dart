@@ -1,6 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/hub_service.dart';
 import '../widgets/hub_widgets.dart';
+import 'stream_player_screen.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Feed pages of the Menu. One generic list/add widget (_Feed) drives all of them:
@@ -46,10 +48,40 @@ class _FeedState extends State<_Feed> with AutomaticKeepAliveClientMixin {
 
   bool get _canAdd => widget.cfg.anyoneCanAdd || widget.isAdmin;
 
+  Timer? _timer;
+
   @override
   void initState() {
     super.initState();
     _load();
+    // Streaming list: refresh by itself so LIVE badge + viewer count stay up to date
+    if (widget.cfg.type == 'stream') {
+      _timer = Timer.periodic(const Duration(seconds: 15), (_) {
+        if (mounted) _load();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _openStream(Map<String, dynamic> it) async {
+    await Navigator.push(context, MaterialPageRoute(builder: (_) => StreamPlayerScreen(item: it, isAdmin: widget.isAdmin)));
+    if (mounted) _load();
+  }
+
+  Future<void> _toggleLive(Map<String, dynamic> it) async {
+    final res = await HubService.setStreamLive((it['id'] ?? '').toString(), it['live'] != true);
+    if (!mounted) return;
+    if (res['success'] == true) {
+      Hub.toast(context, it['live'] == true ? 'Stream ended' : 'You are LIVE. Everyone was notified.');
+      _load();
+    } else {
+      Hub.toast(context, (res['message'] ?? 'Could not change status').toString(), error: true);
+    }
   }
 
   Future<void> _load() async {
@@ -132,6 +164,9 @@ class _FeedState extends State<_Feed> with AutomaticKeepAliveClientMixin {
               canDelete: widget.isAdmin || _items[i]['mine'] == true,
               onLike: () => _like(_items[i]),
               onDelete: () => _delete(_items[i]),
+              isAdmin: widget.isAdmin,
+              onOpen: () => _openStream(_items[i]),
+              onToggleLive: () => _toggleLive(_items[i]),
             ),
           ),
         ),
@@ -158,7 +193,19 @@ class _FeedCard extends StatelessWidget {
   final bool canDelete;
   final VoidCallback onLike;
   final VoidCallback onDelete;
-  const _FeedCard({required this.cfg, required this.item, required this.canDelete, required this.onLike, required this.onDelete});
+  final bool isAdmin;
+  final VoidCallback? onOpen;
+  final VoidCallback? onToggleLive;
+  const _FeedCard({
+    required this.cfg,
+    required this.item,
+    required this.canDelete,
+    required this.onLike,
+    required this.onDelete,
+    this.isAdmin = false,
+    this.onOpen,
+    this.onToggleLive,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -219,7 +266,58 @@ class _FeedCard extends StatelessWidget {
           Text(body, style: const TextStyle(fontSize: 13.5, height: 1.45, color: Color(0xFF444455))),
         ],
         HubImage(img),
-        HubLink(url),
+        if (type == 'stream') ...[
+          const SizedBox(height: 10),
+          Row(children: [
+            Icon(live ? Icons.visibility_rounded : Icons.schedule_rounded, size: 16, color: Hub.grey),
+            const SizedBox(width: 5),
+            Expanded(
+              child: Text(
+                live
+                    ? '${item['viewers'] ?? 0} watching'
+                    : (item['scheduledAt'] != null
+                        ? 'Starts ${Hub.dateTime(item['scheduledAt'])}'
+                        : (item['endedAt'] != null ? 'Ended ${Hub.dateTime(item['endedAt'])}' : 'Replay')),
+                style: const TextStyle(color: Hub.grey, fontSize: 12.5, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ]),
+          const SizedBox(height: 10),
+          Row(children: [
+            Expanded(
+              child: SizedBox(
+                height: 42,
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: live ? const Color(0xFFEF4444) : Hub.pink,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: onOpen,
+                  icon: Icon(live ? Icons.play_circle_fill_rounded : Icons.play_arrow_rounded, size: 21),
+                  label: Text(live ? 'Watch live' : 'Watch', style: const TextStyle(fontWeight: FontWeight.w800)),
+                ),
+              ),
+            ),
+            if (isAdmin) ...[
+              const SizedBox(width: 8),
+              SizedBox(
+                height: 42,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: live ? const Color(0xFFEF4444) : Hub.purple,
+                    side: BorderSide(color: live ? const Color(0xFFEF4444) : Hub.purple),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: onToggleLive,
+                  icon: Icon(live ? Icons.stop_rounded : Icons.sensors_rounded, size: 18),
+                  label: Text(live ? 'End' : 'Go live', style: const TextStyle(fontWeight: FontWeight.w800)),
+                ),
+              ),
+            ],
+          ]),
+        ] else
+          HubLink(url),
         if (type == 'community' || type == 'screenshot') ...[
           const SizedBox(height: 8),
           Row(children: [
@@ -254,6 +352,7 @@ class _AddSheetState extends State<_AddSheet> {
   DateTime? _date;
   TimeOfDay? _time;
   bool _live = false;
+  bool _chatOn = true;
   bool _busy = false;
 
   @override
@@ -281,6 +380,9 @@ class _AddSheetState extends State<_AddSheet> {
     if (cfg.needsLink && _url.text.trim().isEmpty) return Hub.toast(context, 'Link is required', error: true);
     if (cfg.type == 'event' && _date == null) return Hub.toast(context, 'Pick the event date', error: true);
     setState(() => _busy = true);
+    final picked = _date == null
+        ? null
+        : DateTime(_date!.year, _date!.month, _date!.day, _time?.hour ?? 17, _time?.minute ?? 0).toIso8601String();
     final res = await HubService.addContent({
       'type': cfg.type,
       'title': _title.text.trim(),
@@ -288,9 +390,10 @@ class _AddSheetState extends State<_AddSheet> {
       'url': _url.text.trim(),
       'imageUrl': _img.text.trim(),
       'place': _place.text.trim(),
-      if (_date != null)
-        'eventDate': DateTime(_date!.year, _date!.month, _date!.day, _time?.hour ?? 17, _time?.minute ?? 0).toIso8601String(),
+      if (picked != null && cfg.type == 'event') 'eventDate': picked,
+      if (picked != null && cfg.type == 'stream' && !_live) 'scheduledAt': picked,
       'live': _live,
+      if (cfg.type == 'stream') 'chatEnabled': _chatOn,
     });
     if (!mounted) return;
     setState(() => _busy = false);
@@ -353,14 +456,42 @@ class _AddSheetState extends State<_AddSheet> {
               const SizedBox(height: 10),
               TextField(controller: _img, keyboardType: TextInputType.url, decoration: Hub.field('Photo link (optional)', hint: 'https://...', icon: Icons.image_outlined)),
             ],
-            if (isStream)
+            if (isStream) ...[
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 activeColor: Hub.pink,
                 title: const Text('Live right now', style: TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: const Text('Everyone gets a notification', style: TextStyle(fontSize: 11.5)),
                 value: _live,
                 onChanged: (v) => setState(() => _live = v),
               ),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                activeColor: Hub.pink,
+                title: const Text('Live chat', style: TextStyle(fontWeight: FontWeight.w700)),
+                value: _chatOn,
+                onChanged: (v) => setState(() => _chatOn = v),
+              ),
+              if (!_live)
+                GestureDetector(
+                  onTap: _pickDate,
+                  child: Container(
+                    height: 54,
+                    padding: const EdgeInsets.symmetric(horizontal: 14),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                    child: Row(children: [
+                      const Icon(Icons.schedule_rounded, color: Hub.pink, size: 20),
+                      const SizedBox(width: 10),
+                      Text(
+                        _date == null
+                            ? 'Schedule start (optional)'
+                            : Hub.dateTime(DateTime(_date!.year, _date!.month, _date!.day, _time?.hour ?? 17, _time?.minute ?? 0).toIso8601String()),
+                        style: TextStyle(color: _date == null ? Hub.grey : Hub.dark, fontWeight: FontWeight.w600),
+                      ),
+                    ]),
+                  ),
+                ),
+            ],
             const SizedBox(height: 14),
             HubButton('Save', _save, busy: _busy),
           ]),

@@ -2,6 +2,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const Message = require('../models/Message');
 const Content = require('../models/Content');
+const StreamChat = require('../models/StreamChat');
 const InsuranceClaim = require('../models/InsuranceClaim');
 const Tournament = require('../models/Tournament');
 const Battle = require('../models/Battle');
@@ -210,9 +211,35 @@ router.post('/messages/with/:userId', protect, wrap('DM send', async (req, res) 
 // community + screenshot: any user can post.  event / senior / vlog / stream: admin only.
 
 const USER_TYPES = ['community', 'screenshot'];
+
+// ---- live viewers (kept in memory: streamId -> Map(userId -> last seen ms)) ----
+// A viewer counts as "watching" if the app pinged in the last 20 seconds.
+// NOTE: in-memory = fine for one server instance (Render free / single dyno).
+const VIEWER_TTL = 20 * 1000;
+const viewersMap = new Map();
+function touchViewer(streamId, uid) {
+  const key = String(streamId);
+  if (!viewersMap.has(key)) viewersMap.set(key, new Map());
+  viewersMap.get(key).set(String(uid), Date.now());
+}
+function dropViewer(streamId, uid) {
+  const m = viewersMap.get(String(streamId));
+  if (m) m.delete(String(uid));
+}
+function viewerCount(streamId) {
+  const m = viewersMap.get(String(streamId));
+  if (!m) return 0;
+  const now = Date.now();
+  for (const [u, t] of m) if (now - t > VIEWER_TTL) m.delete(u);
+  if (!m.size) viewersMap.delete(String(streamId));
+  return m.size;
+}
+const chatLast = new Map(); // `${streamId}:${uid}` -> last message time (spam guard)
 const card = (c, uid) => ({
   id: c._id, type: c.type, title: c.title, body: c.body, url: c.url, imageUrl: c.imageUrl,
   place: c.place, eventDate: c.eventDate, live: !!c.live, authorName: c.authorName,
+  startedAt: c.startedAt || null, endedAt: c.endedAt || null, scheduledAt: c.scheduledAt || null,
+  chatEnabled: c.chatEnabled !== false, viewers: c.type === 'stream' ? viewerCount(c._id) : 0,
   refType: c.refType, refId: c.refId,
   likes: (c.likes || []).length, liked: (c.likes || []).some((l) => sid(l) === uid),
   mine: !!c.author && sid(c.author) === uid, createdAt: c.createdAt,
@@ -249,10 +276,14 @@ router.post('/content', protect, wrap('Content create', async (req, res) => {
     url: String(b.url || '').trim(), imageUrl: String(b.imageUrl || '').trim(),
     place: String(b.place || '').trim().slice(0, 120), eventDate,
     live: type === 'stream' && !!b.live,
+    startedAt: type === 'stream' && b.live ? new Date() : null,
+    scheduledAt: type === 'stream' && b.scheduledAt && !isNaN(new Date(b.scheduledAt)) ? new Date(b.scheduledAt) : null,
+    chatEnabled: b.chatEnabled === false ? false : true,
     refType: ['Battle', 'Tournament'].includes(b.refType) && mongoose.isValidObjectId(b.refId) ? b.refType : null,
     refId: ['Battle', 'Tournament'].includes(b.refType) && mongoose.isValidObjectId(b.refId) ? b.refId : null,
     author: req.user._id, authorName: req.user.name || 'Player',
   });
+  if (type === 'stream' && c.live) notifyStreamLive(c).catch(() => {});
   res.status(201).json({ success: true, item: card(c, sid(req.user._id)) });
 }));
 
@@ -272,6 +303,105 @@ router.delete('/content/:id', protect, wrap('Content delete', async (req, res) =
   if (!c) return fail(res, 404, 'Not found.');
   if (!isAdmin(req.user) && sid(c.author) !== sid(req.user._id)) return fail(res, 403, 'You can only delete your own posts.');
   await Content.deleteOne({ _id: c._id });
+  if (c.type === 'stream') { StreamChat.deleteMany({ stream: c._id }).catch(() => {}); viewersMap.delete(String(c._id)); }
+  res.json({ success: true });
+}));
+
+// ==================== LIVE STREAMING ====================
+// Admin: go live / end live.  Everyone: watch (viewer count) + live chat.
+//   POST   /streams/:id/live            (admin)  { live: true|false }
+//   GET    /streams/:id/state                    one stream (status + viewers)
+//   GET    /streams/:id/chat?since=ISO           new chat messages + viewers + live status (poll every ~3s)
+//   POST   /streams/:id/chat                     { text }
+//   DELETE /streams/:id/chat/:msgId     (admin)  remove a message
+//   POST   /streams/:id/leave                    viewer left
+
+async function notifyStreamLive(c) {
+  const users = await User.find({}).select('_id').limit(5000).lean();
+  await Notification.broadcast(users.map((u) => u._id), 'stream_live', '🔴 Live now', c.title, 'Content', c._id);
+}
+
+async function loadStream(req, res) {
+  if (!mongoose.isValidObjectId(req.params.id)) { fail(res, 400, 'Invalid stream id'); return null; }
+  const c = await Content.findById(req.params.id);
+  if (!c || c.type !== 'stream' || !c.active) { fail(res, 404, 'Stream not found.'); return null; }
+  return c;
+}
+
+router.post('/streams/:id/live', protect, adminOnly, wrap('Stream live toggle', async (req, res) => {
+  const c = await loadStream(req, res);
+  if (!c) return;
+  const goLive = !!(req.body && req.body.live);
+  if (goLive && !c.live) {
+    c.live = true; c.startedAt = new Date(); c.endedAt = null; c.scheduledAt = null; c.peakViewers = 0;
+    await c.save();
+    notifyStreamLive(c).catch(() => {});
+  } else if (!goLive && c.live) {
+    c.live = false; c.endedAt = new Date();
+    await c.save();
+    viewersMap.delete(String(c._id));
+  }
+  res.json({ success: true, item: card(c, sid(req.user._id)) });
+}));
+
+router.get('/streams/:id/state', protect, wrap('Stream state', async (req, res) => {
+  const c = await loadStream(req, res);
+  if (!c) return;
+  res.json({ success: true, item: card(c, sid(req.user._id)) });
+}));
+
+router.get('/streams/:id/chat', protect, wrap('Stream chat poll', async (req, res) => {
+  const c = await loadStream(req, res);
+  if (!c) return;
+  if (c.live) touchViewer(c._id, req.user._id);
+  const viewers = viewerCount(c._id);
+  if (viewers > (c.peakViewers || 0)) await Content.updateOne({ _id: c._id }, { peakViewers: viewers });
+
+  const q = { stream: c._id };
+  const since = req.query.since ? new Date(String(req.query.since)) : null;
+  let msgs;
+  if (since && !isNaN(since)) {
+    msgs = await StreamChat.find({ ...q, createdAt: { $gt: since } }).sort({ createdAt: 1 }).limit(100).lean();
+  } else {
+    msgs = (await StreamChat.find(q).sort({ createdAt: -1 }).limit(50).lean()).reverse(); // first load: last 50
+  }
+  const uid = sid(req.user._id);
+  res.json({
+    success: true,
+    live: !!c.live, endedAt: c.endedAt || null, viewers, peakViewers: Math.max(c.peakViewers || 0, viewers),
+    chatEnabled: c.chatEnabled !== false,
+    messages: msgs.map((m) => ({ id: m._id, user: sid(m.user), userName: m.userName, isAdmin: !!m.isAdmin, mine: sid(m.user) === uid, text: m.text, createdAt: m.createdAt })),
+  });
+}));
+
+router.post('/streams/:id/chat', protect, wrap('Stream chat send', async (req, res) => {
+  const c = await loadStream(req, res);
+  if (!c) return;
+  if (c.chatEnabled === false) return fail(res, 403, 'Chat is turned off for this stream.');
+  const text = String((req.body && req.body.text) || '').trim().slice(0, 300);
+  if (!text) return fail(res, 400, 'Message cannot be empty.');
+  const key = `${c._id}:${sid(req.user._id)}`;
+  const now = Date.now();
+  if (now - (chatLast.get(key) || 0) < 1000) return fail(res, 429, 'Slow down a little.');
+  chatLast.set(key, now);
+  if (chatLast.size > 5000) chatLast.clear();
+  const m = await StreamChat.create({
+    stream: c._id, user: req.user._id, userName: req.user.name || 'Player', isAdmin: isAdmin(req.user), text,
+  });
+  res.status(201).json({
+    success: true,
+    message: { id: m._id, user: sid(m.user), userName: m.userName, isAdmin: m.isAdmin, mine: true, text: m.text, createdAt: m.createdAt },
+  });
+}));
+
+router.delete('/streams/:id/chat/:msgId', protect, adminOnly, wrap('Stream chat delete', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id) || !mongoose.isValidObjectId(req.params.msgId)) return fail(res, 400, 'Invalid id');
+  await StreamChat.deleteOne({ _id: req.params.msgId, stream: req.params.id });
+  res.json({ success: true });
+}));
+
+router.post('/streams/:id/leave', protect, wrap('Stream leave', async (req, res) => {
+  if (mongoose.isValidObjectId(req.params.id)) dropViewer(req.params.id, req.user._id);
   res.json({ success: true });
 }));
 

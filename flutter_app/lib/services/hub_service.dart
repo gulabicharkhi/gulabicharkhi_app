@@ -57,6 +57,20 @@ class HubService {
   static Future<Map<String, dynamic>> like(String id) => _call('POST', '/content/${_id(id)}/like');
   static Future<Map<String, dynamic>> deleteContent(String id) => _call('DELETE', '/content/${_id(id)}');
 
+  // ── live streaming (Menu > Streaming) ──
+  /// Admin: go live / end live
+  static Future<Map<String, dynamic>> setStreamLive(String id, bool live) =>
+      _call('POST', '/streams/${_id(id)}/live', {'live': live});
+  static Future<Map<String, dynamic>> streamState(String id) => _call('GET', '/streams/${_id(id)}/state');
+  /// Poll every ~3 sec: new chat messages + viewers + live status. [since] = createdAt of the last message you have.
+  static Future<Map<String, dynamic>> streamChat(String id, {String? since}) =>
+      _call('GET', '/streams/${_id(id)}/chat${since == null ? '' : '?since=${_id(since)}'}');
+  static Future<Map<String, dynamic>> sendStreamChat(String id, String text) =>
+      _call('POST', '/streams/${_id(id)}/chat', {'text': text});
+  static Future<Map<String, dynamic>> deleteStreamChat(String id, String msgId) =>
+      _call('DELETE', '/streams/${_id(id)}/chat/${_id(msgId)}');
+  static Future<Map<String, dynamic>> leaveStream(String id) => _call('POST', '/streams/${_id(id)}/leave');
+
   // ── insurance ──
   static Future<Map<String, dynamic>> submitClaim(Map<String, dynamic> body) => _call('POST', '/insurance', body);
   static Future<Map<String, dynamic>> myClaims() => _call('GET', '/insurance/mine');
