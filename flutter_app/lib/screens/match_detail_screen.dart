@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'dart:io';
 import '../services/battle_service.dart';
 import '../widgets/leaderboard_sheet.dart';
+import '../widgets/match_chat_sheet.dart';
 import 'score_center_screen.dart';
 
 /// Full detail screen of a match
@@ -73,6 +74,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     _timer = Timer.periodic(const Duration(seconds: 3), (_) {
       final st = _m?['status'];
       _tick++;
+      if (_tick % 2 == 0) _checkChat();
       if (st == 'live') {
         _load(silent: true);
       } else if ((st == 'accepted' || st == 'pending') && _tick % 3 == 0) {
@@ -83,6 +85,49 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
 
   int  _tick = 0;
   bool _fetching = false;
+
+  // ── match chat: unread badge on the chat button (checked every ~6s while the chat is closed) ──
+  bool   _chatOpen = false;
+  String _chatSeenId = '';
+  int    _chatUnread = 0;
+  bool   _chatChecking = false;
+
+  bool get _canChat => _m != null && _mySide.isNotEmpty;
+
+  Future<void> _checkChat() async {
+    if (_chatChecking || _chatOpen || !_canChat) return;
+    _chatChecking = true;
+    final res = await BattleService.chat(widget.matchId, after: _chatSeenId);
+    _chatChecking = false;
+    if (!mounted || res['success'] != true) return;
+    final list = BattleService.asList(res['messages']);
+    if (list.isEmpty) return;
+    if (_chatSeenId.isEmpty) {
+      // first check: everything older than this moment counts as seen only if I wrote it / nothing new
+      setState(() => _chatUnread = list.where((x) => x['mine'] != true).length);
+      return;
+    }
+    setState(() => _chatUnread += list.where((x) => x['mine'] != true).length);
+  }
+
+  Future<void> _openChat() async {
+    setState(() {
+      _chatOpen = true;
+      _chatUnread = 0;
+    });
+    await showMatchChat(context, widget.matchId, onClosed: () async {
+      if (!mounted) return;
+      // everything up to now has been read: remember the last message id
+      final res = await BattleService.chat(widget.matchId);
+      if (!mounted) return;
+      final list = BattleService.asList(res['messages']);
+      setState(() {
+        _chatOpen = false;
+        _chatUnread = 0;
+        if (list.isNotEmpty) _chatSeenId = (list.last['id'] ?? '').toString();
+      });
+    });
+  }
 
   @override
   void dispose() {
@@ -383,6 +428,51 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             RepaintBoundary(key: _headerKey, child: _buildLiveHeroHeader()),
             Expanded(child: _body()),
           ]),
+
+          // Chat button (captains + players of both teams)
+          if (_canChat)
+            Positioned(
+              right: 12,
+              bottom: showPanel ? 182 : 100,
+              child: GestureDetector(
+                onTap: _openChat,
+                child: Stack(clipBehavior: Clip.none, children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      border: Border.all(color: const Color(0xFFE93D95), width: 1.6),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFE93D95).withValues(alpha: 0.35),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(Icons.forum_rounded, color: Color(0xFFE93D95), size: 23),
+                  ),
+                  if (_chatUnread > 0)
+                    Positioned(
+                      right: -3,
+                      top: -4,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEF4444),
+                          borderRadius: BorderRadius.circular(10),
+                          border: Border.all(color: Colors.white, width: 1.5),
+                        ),
+                        child: Text(_chatUnread > 9 ? '9+' : '$_chatUnread',
+                            style: const TextStyle(
+                                color: Colors.white, fontSize: 10, fontWeight: FontWeight.w900)),
+                      ),
+                    ),
+                ]),
+              ),
+            ),
 
           // Players side panel overlay (slide in from right)
           if (showPanel) ...[

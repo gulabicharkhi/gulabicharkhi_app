@@ -4,6 +4,7 @@ const Battle = require('../models/Battle');
 const Team = require('../models/Team');
 const User = require('../models/User');
 const Notification = require('../models/Notification');
+const MatchChat = require('../models/MatchChat');
 const { protect } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -1147,6 +1148,78 @@ router.post('/:id/end', protect, wrap('End battle', async (req, res) => {
     challengerCuts: battle.challengerCuts,
     opponentCuts:   battle.opponentCuts,
   });
+}));
+
+// ==================== MATCH CHAT (live, captains + players of both teams) ====================
+// The app polls GET /:id/chat?after=<lastMessageId> every ~2s, so messages show up almost instantly.
+
+// Which side is this user on (captain OR player)? null = viewer (not allowed to chat)
+const chatSide = (battle, user) => {
+  const uid = sid(user._id);
+  const cTeam = sid(battle.challengerTeam);
+  const oTeam = sid(battle.opponentTeam);
+  const myTeam = user.team ? sid(user.team) : '';
+  if (sid(battle.challengerCaptain) === uid) return { side: 'challenger', captain: true };
+  if (sid(battle.opponentCaptain) === uid) return { side: 'opponent', captain: true };
+  if (myTeam && myTeam === cTeam) return { side: 'challenger', captain: false };
+  if (myTeam && myTeam === oTeam) return { side: 'opponent', captain: false };
+  return null;
+};
+
+const chatOut = (c, myId) => ({
+  id: c._id,
+  text: c.text,
+  createdAt: c.createdAt,
+  mine: sid(c.from) === sid(myId),
+  userId: sid(c.from),
+  name: c.fromName || 'Player',
+  side: c.side,
+  teamTag: c.teamTag || '',
+  isCaptain: !!c.isCaptain,
+});
+
+router.get('/:id/chat', protect, wrap('Match chat read', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return fail(res, 400, 'Invalid battle id');
+  const battle = await Battle.findById(req.params.id)
+    .select('status challengerTeam opponentTeam challengerCaptain opponentCaptain').lean();
+  if (!battle) return fail(res, 404, 'Match not found.');
+  const me = chatSide(battle, req.user);
+  if (!me) return fail(res, 403, 'Only the captains and players of the two teams can use this chat.');
+
+  const q = { battle: battle._id };
+  const after = String(req.query.after || '');
+  if (after && mongoose.isValidObjectId(after)) q._id = { $gt: after };
+  let list;
+  if (q._id) list = await MatchChat.find(q).sort({ _id: 1 }).limit(100).lean();
+  else list = (await MatchChat.find(q).sort({ _id: -1 }).limit(80).lean()).reverse(); // first load: latest 80
+
+  res.json({
+    success: true,
+    canSend: ['pending', 'accepted', 'live'].includes(battle.status),
+    status: battle.status,
+    mySide: me.side,
+    messages: list.map((c) => chatOut(c, req.user._id)),
+  });
+}));
+
+router.post('/:id/chat', protect, wrap('Match chat send', async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) return fail(res, 400, 'Invalid battle id');
+  const text = String((req.body && req.body.text) || '').trim().slice(0, 500);
+  if (!text) return fail(res, 400, 'Type a message first.');
+
+  const battle = await Battle.findById(req.params.id)
+    .populate('challengerTeam', 'tag name').populate('opponentTeam', 'tag name');
+  if (!battle) return fail(res, 404, 'Match not found.');
+  if (!['pending', 'accepted', 'live'].includes(battle.status)) return fail(res, 400, 'This match has ended - chat is closed.');
+  const me = chatSide(battle, req.user);
+  if (!me) return fail(res, 403, 'Only the captains and players of the two teams can use this chat.');
+
+  const t = me.side === 'challenger' ? battle.challengerTeam : battle.opponentTeam;
+  const c = await MatchChat.create({
+    battle: battle._id, from: req.user._id, fromName: req.user.name || 'Player',
+    side: me.side, teamTag: (t && (t.tag || t.name)) || '', isCaptain: me.captain, text,
+  });
+  res.status(201).json({ success: true, message: chatOut(c, req.user._id) });
 }));
 
 module.exports = router;
