@@ -125,7 +125,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         padding: const EdgeInsets.fromLTRB(20, 22, 20, 8),
                         decoration: const BoxDecoration(
                           color: kTeamPageBg,
-                          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+                          borderRadius: BorderRadius.zero,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -159,7 +159,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                     decoration: BoxDecoration(
-                                        color: Colors.white, borderRadius: BorderRadius.circular(12)),
+                                        color: Colors.white, borderRadius: BorderRadius.zero),
                                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                                       const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 18),
                                       const SizedBox(width: 3),
@@ -192,7 +192,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               width: double.infinity,
                               padding: const EdgeInsets.all(14),
                               decoration:
-                                  BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+                                  BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
                               child: Text(
                                 desc.isEmpty ? 'No description yet.' : desc,
                                 style: const TextStyle(fontSize: 13.5, height: 1.55, color: AppColors.textMuted),
@@ -264,7 +264,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   Widget _badge(String t, Color bg) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.zero),
         child: Text(t, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
       );
 
@@ -286,7 +286,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       const Spacer(),
       Container(
         padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
         child: Row(children: [
           _qBtn(Icons.remove_rounded, _qty > 1 ? () => setState(() => _qty--) : null),
           SizedBox(
@@ -306,7 +306,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           height: 34,
           decoration: BoxDecoration(
               color: onTap == null ? const Color(0xFFF1F1F1) : const Color(0xFFFCE4F1),
-              borderRadius: BorderRadius.circular(10)),
+              borderRadius: BorderRadius.zero),
           child: Icon(i, size: 18, color: onTap == null ? AppColors.textGrey : AppColors.primaryPink),
         ),
       );
@@ -328,7 +328,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         );
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
       child: Row(children: [
         perk(Icons.local_shipping_outlined, 'Free delivery\non ${rupee(ShopConfig.freeShippingAbove)}+'),
         perk(Icons.payments_outlined, 'Cash on\ndelivery'),
@@ -354,7 +354,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.zero,
                 border: Border.all(color: disabled ? const Color(0xFFDDDDDD) : _pink, width: 1.6),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -377,7 +377,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               decoration: BoxDecoration(
                 gradient: disabled ? null : const LinearGradient(colors: [_pink, _purple]),
                 color: disabled ? const Color(0xFFE5E5E5) : null,
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.zero,
                 boxShadow: disabled
                     ? null
                     : [BoxShadow(color: _pink.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5))],
@@ -432,7 +432,7 @@ class _DarkCartButton extends StatelessWidget {
                 top: -3,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                  decoration: BoxDecoration(color: const Color(0xFFEF4444), borderRadius: BorderRadius.circular(9)),
+                  decoration: BoxDecoration(color: const Color(0xFFEF4444), borderRadius: BorderRadius.zero),
                   child: Text('${Cart.count}',
                       style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900)),
                 ),

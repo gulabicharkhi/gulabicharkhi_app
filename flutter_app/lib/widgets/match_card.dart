@@ -57,7 +57,7 @@ class MatchStatusPill extends StatelessWidget {
     final s = MatchStyle.of(status);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(color: s.bg, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: s.bg, borderRadius: BorderRadius.zero),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -119,7 +119,7 @@ class MatchCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.zero,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.05),
@@ -172,7 +172,7 @@ class MatchCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
               decoration: BoxDecoration(
                 color: const Color(0xFFF8F3F8),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.zero,
               ),
               child: Row(
                 children: [

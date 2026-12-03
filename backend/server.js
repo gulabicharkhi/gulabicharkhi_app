@@ -41,6 +41,7 @@ app.use('/api/profile',       require('./routes/profile'));
 app.use('/api/search',        require('./routes/search'));
 app.use('/api/shop',          require('./routes/shop'));      // NEW: products + blog posts
 app.use('/api/orders',        require('./routes/orders'));    // NEW: cart checkout + my orders
+app.use('/api/referral',      require('./routes/referral'));  // NEW: Refer & Earn
 app.use('/api/hub',           require('./routes/hub'));       // NEW: menu pages (messages, community, tournaments, scores...)
 
 // Health check

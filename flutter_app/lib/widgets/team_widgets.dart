@@ -31,7 +31,7 @@ class GradientHeader extends StatelessWidget {
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
+        borderRadius: BorderRadius.zero,
       ),
       child: Row(
         children: [
@@ -189,7 +189,7 @@ class MiniPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(10)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.zero),
       child: Text(
         text,
         style: TextStyle(color: fg, fontSize: 10.5, fontWeight: FontWeight.w800),
@@ -227,7 +227,7 @@ class WhiteCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
+        borderRadius: BorderRadius.zero,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -291,7 +291,7 @@ class PillTabs extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
       ),
       child: Row(
         children: List.generate(labels.length, (i) {
@@ -304,7 +304,7 @@ class PillTabs extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
                   color: on ? const Color(0xFFA64CF5) : Colors.transparent,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.zero,
                 ),
                 // FittedBox: icon + label shrink together instead of being cut ("Scoreb...")
                 child: FittedBox(
@@ -438,7 +438,7 @@ class SmallPinkButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: filled && !disabled ? AppColors.primaryPink : const Color(0xFFFCE4F1),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
         ),
         child: Text(
           text,
@@ -501,7 +501,7 @@ Future<bool> confirmDialog(
   final r = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
       content: Text(message),
       actions: [

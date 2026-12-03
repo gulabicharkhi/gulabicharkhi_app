@@ -55,7 +55,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
         content: Text(msg),
         behavior: SnackBarBehavior.floating,
         backgroundColor: error ? Colors.redAccent : const Color(0xFF1A1A1A),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         margin: const EdgeInsets.all(14),
       ));
   }
@@ -379,7 +379,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
           boxShadow: [
             BoxShadow(
                 color: Colors.black.withValues(alpha: 0.04),
@@ -433,7 +433,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.zero,
             boxShadow: [
               BoxShadow(
                   color: Colors.black.withValues(alpha: 0.05),
@@ -559,7 +559,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
         decoration: BoxDecoration(
             color: color.withValues(alpha: 0.12),
-            borderRadius: BorderRadius.circular(8)),
+            borderRadius: BorderRadius.zero),
         child: Text(label,
             style: TextStyle(
                 fontSize: 9,
@@ -580,7 +580,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
             decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(10)),
+                borderRadius: BorderRadius.zero),
             child: Text('$count',
                 style: TextStyle(
                     fontSize: 11,
@@ -594,7 +594,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
         padding: const EdgeInsets.all(20),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
         ),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Icon(icon, size: 48, color: const Color(0xFFCCCCCC)),
@@ -633,7 +633,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
                   colors: [Color(0xFFE93D95), Color(0xFFA64CF5)])
               : null,
           color: onTap == null ? const Color(0xFFEEEEEE) : null,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
         ),
         alignment: Alignment.center,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -660,7 +660,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
         height: 44,
         decoration: BoxDecoration(
           border: Border.all(color: color.withValues(alpha: 0.5), width: 1.5),
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
         ),
         alignment: Alignment.center,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -772,7 +772,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
     return Container(
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.zero,
       ),
       padding: EdgeInsets.fromLTRB(
           20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 24),
@@ -794,7 +794,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
             width: 46, height: 46,
             decoration: BoxDecoration(
               gradient: const LinearGradient(colors: [_pink, _purple]),
-              borderRadius: BorderRadius.circular(13),
+              borderRadius: BorderRadius.zero,
             ),
             child: const Icon(Icons.sports_kabaddi_rounded,
                 color: Colors.white, size: 24),
@@ -824,7 +824,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
           decoration: BoxDecoration(
             color: const Color(0xFFFFF3CD),
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: const Color(0xFFFBBF24), width: 1),
           ),
           child: const Row(children: [
@@ -928,7 +928,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
             width: double.infinity, height: 54,
             decoration: BoxDecoration(
               gradient: const LinearGradient(colors: [_pink, _purple]),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.zero,
               boxShadow: [
                 BoxShadow(
                   color: _pink.withValues(alpha: 0.35),
@@ -965,14 +965,22 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
   InputDecoration _deco(String label, String hint, IconData icon) =>
       InputDecoration(
         labelText: label, hintText: hint,
+        filled: true,
+        fillColor: const Color(0xFFFBF4FA),
         hintStyle: const TextStyle(fontSize: 12.5, color: Color(0xFFCCCCCC)),
         prefixIcon: Icon(icon, size: 18, color: _pink),
         isDense: true,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-        focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: const BorderSide(color: _pink, width: 1.5)),
-        labelStyle: const TextStyle(fontSize: 13),
+        border: UnderlineInputBorder(
+          borderSide: BorderSide(color: const Color(0xFFE0CADB), width: 1.2),
+        ),
+        enabledBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: Color(0xFFE0CADB), width: 1.2),
+        ),
+        focusedBorder: const UnderlineInputBorder(
+          borderSide: BorderSide(color: _pink, width: 2.0),
+        ),
+        labelStyle: const TextStyle(fontSize: 13, color: Color(0xFF9E9E9E)),
+        floatingLabelStyle: const TextStyle(fontSize: 12, color: _pink, fontWeight: FontWeight.w700),
       );
 
   Widget _picker(IconData icon, String label, bool picked, VoidCallback onTap) =>
@@ -981,11 +989,13 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
           decoration: BoxDecoration(
-            color: picked ? const Color(0xFFFDE8F1) : const Color(0xFFF5F5F5),
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(
-                color: picked ? _pink : const Color(0xFFE0E0E0),
-                width: picked ? 1.5 : 1),
+            color: picked ? const Color(0xFFFDE8F1) : const Color(0xFFFBF4FA),
+            border: Border(
+              bottom: BorderSide(
+                color: picked ? _pink : const Color(0xFFE0CADB),
+                width: picked ? 2.0 : 1.2,
+              ),
+            ),
           ),
           child: Row(children: [
             Icon(icon,
@@ -1032,7 +1042,7 @@ class _DeclineDialogState extends State<_DeclineDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       title: const Text('Decline the challenge?',
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
       content: TextField(

@@ -87,15 +87,15 @@ class AuthBackButton extends StatelessWidget {
           color: Colors.white,
           elevation: 0,
           shadowColor: Colors.black12,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
           child: InkWell(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.zero,
             onTap: () => Navigator.maybePop(context),
             child: Container(
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.zero,
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.primaryPink.withValues(alpha: 0.10),
@@ -193,7 +193,7 @@ class AuthCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
         boxShadow: [
           BoxShadow(
@@ -252,7 +252,7 @@ class _AuthFieldState extends State<AuthField> {
   bool _obscure = true;
 
   OutlineInputBorder _border(Color c, [double w = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
         borderSide: BorderSide(color: c, width: w),
       );
 
@@ -345,7 +345,7 @@ class AuthBadge extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.zero,
         boxShadow: [
           BoxShadow(
             color: AppColors.primaryPink.withValues(alpha: 0.35),

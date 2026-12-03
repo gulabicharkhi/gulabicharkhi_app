@@ -3,6 +3,7 @@ const User = require('../models/User');
 const { sendOtpEmail } = require('../config/emailService');
 const jwt = require('jsonwebtoken');
 const { protect, generateToken, getJwtSecret } = require('../middleware/authMiddleware');
+const { findReferrer, rewardSignup, ensureCode } = require('../config/referral');
 
 const router = express.Router();
 
@@ -80,6 +81,15 @@ router.post('/register', async (req, res) => {
       });
     }
 
+    // Optional referral code of a friend (Refer & Earn)
+    let referrer = null;
+    if (req.body.referralCode && String(req.body.referralCode).trim()) {
+      referrer = await findReferrer(req.body.referralCode);
+      if (!referrer) {
+        return res.status(400).json({ success: false, message: 'This referral code is not valid. Check it or leave it empty.' });
+      }
+    }
+
     let user = await User.findOne({ email });
     const isNewUser = !user;
 
@@ -95,12 +105,14 @@ router.post('/register', async (req, res) => {
       user.name = String(name).trim();
       user.city = city?.trim() || '';
       user.password = password;
+      if (referrer && String(referrer._id) !== String(user._id)) user.referredBy = referrer._id;
     } else {
       user = new User({
         name: String(name).trim(),
         email,
         password,
         city: city?.trim() || '',
+        referredBy: referrer ? referrer._id : null,
       });
     }
 
@@ -153,6 +165,8 @@ router.post('/verify-otp', async (req, res) => {
 
     user.isVerified = true;
     await user.save();
+    // Refer & Earn: give the points (once) + create this user's own code
+    try { await rewardSignup(user); await ensureCode(user); } catch (e) { console.error('Referral reward error:', e.message); }
     await user.populate('team');
 
     res.status(200).json({

@@ -104,7 +104,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                     height: 40,
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.zero,
                     ),
                     child: const Icon(Icons.arrow_back_ios_new_rounded,
                         size: 18, color: AppColors.textDark),
@@ -159,7 +159,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
               margin: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.zero,
               ),
               child: const Icon(Icons.arrow_back_ios_new_rounded,
                   size: 18, color: Colors.white),
@@ -326,7 +326,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                             ])
                           : null,
                       color: sel ? null : Colors.white,
-                      borderRadius: BorderRadius.circular(22),
+                      borderRadius: BorderRadius.zero,
                     ),
                     child: Text(
                       _cats[i][1],

@@ -97,7 +97,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -194,7 +194,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 height: 44,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(colors: kTeamHeaderColors),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: const Icon(Icons.workspace_premium_rounded, color: Colors.white),
               ),
@@ -232,7 +232,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: on ? AppColors.primaryPink : Colors.transparent, width: 1.6),
         ),
         child: Row(
@@ -263,11 +263,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
         filled: true,
         fillColor: AppColors.fieldFill,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           borderSide: const BorderSide(color: AppColors.fieldBorder),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.zero,
           borderSide: const BorderSide(color: AppColors.fieldBorder),
         ),
       );

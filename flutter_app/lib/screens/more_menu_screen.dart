@@ -7,6 +7,7 @@ import 'info_pages.dart';
 import 'tournament_hub_screen.dart';
 import 'feed_screens.dart';
 import 'score_center_screen.dart';
+import 'referral_screen.dart';
 
 /// The page opened by the 3-line (menu) icon in the dashboard header.
 /// Lists every extra page of the app.
@@ -46,6 +47,9 @@ class _MoreMenuScreenState extends State<MoreMenuScreen> {
       _Item(Icons.military_tech_rounded, 'Seniors & Vlogs', 'Senior players and their vlogs', () => const SeniorsVlogsScreen()),
       _Item(Icons.live_tv_rounded, 'Streaming', 'Live matches & replays', () => const StreamingScreen()),
     ]),
+    _Group('REWARDS', [
+      _Item(Icons.card_giftcard_rounded, 'Refer & Earn', 'Invite friends, get shop discounts', () => const ReferralScreen()),
+    ]),
     _Group('HELP & INFO', [
       _Item(Icons.rocket_launch_rounded, 'Getting Started', 'Step-by-step onboarding guide', () => const OnboardingScreen()),
       _Item(Icons.gavel_rounded, 'Rules & Regulations', 'Safety, fair play, timing', () => const RulesScreen()),
@@ -82,7 +86,7 @@ class _MoreMenuScreenState extends State<MoreMenuScreen> {
             child: Column(children: [
               for (var i = 0; i < g.items.length; i++) ...[
                 InkWell(
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: BorderRadius.zero,
                   onTap: () async {
                     await Navigator.push(context, MaterialPageRoute(builder: (_) => g.items[i].page()));
                     if (mounted) _loadUnread();
@@ -93,7 +97,7 @@ class _MoreMenuScreenState extends State<MoreMenuScreen> {
                       Container(
                         width: 42,
                         height: 42,
-                        decoration: BoxDecoration(gradient: const LinearGradient(colors: [Hub.pink, Hub.purple]), borderRadius: BorderRadius.circular(13)),
+                        decoration: BoxDecoration(gradient: const LinearGradient(colors: [Hub.pink, Hub.purple]), borderRadius: BorderRadius.zero),
                         child: Icon(g.items[i].icon, color: Colors.white, size: 22),
                       ),
                       const SizedBox(width: 12),
@@ -107,7 +111,7 @@ class _MoreMenuScreenState extends State<MoreMenuScreen> {
                         Container(
                           margin: const EdgeInsets.only(right: 6),
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(color: Hub.pink, borderRadius: BorderRadius.circular(10)),
+                          decoration: BoxDecoration(color: Hub.pink, borderRadius: BorderRadius.zero),
                           child: Text(_unread > 9 ? '9+' : '$_unread', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
                         ),
                       const Icon(Icons.chevron_right_rounded, color: Hub.grey),

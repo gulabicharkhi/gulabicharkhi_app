@@ -18,6 +18,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _cityCtrl = TextEditingController();
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
+  final _refCtrl = TextEditingController();
   bool _isLoading = false;
 
   @override
@@ -26,6 +27,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _cityCtrl.dispose();
     _emailCtrl.dispose();
     _passCtrl.dispose();
+    _refCtrl.dispose();
     super.dispose();
   }
 
@@ -40,6 +42,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       password: _passCtrl.text,
       name: _nameCtrl.text.trim(),
       city: _cityCtrl.text.trim(),
+      referralCode: _refCtrl.text.trim(),
     );
 
     if (!mounted) return;
@@ -124,9 +127,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           hint: 'Min 6 characters',
                           icon: Icons.lock_outline_rounded,
                           isPassword: true,
+                          validator: AuthValidators.password,
+                        ),
+                        const SizedBox(height: 16),
+                        AuthField(
+                          label: 'Referral code (optional)',
+                          controller: _refCtrl,
+                          hint: 'Friend\'s code, e.g. GCAB12CD',
+                          icon: Icons.card_giftcard_rounded,
+                          textCapitalization: TextCapitalization.characters,
                           textInputAction: TextInputAction.done,
                           onSubmitted: (_) => _register(),
-                          validator: AuthValidators.password,
                         ),
                         const SizedBox(height: 20),
                         GradientButton(

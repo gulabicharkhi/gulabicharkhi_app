@@ -114,7 +114,7 @@ class _BlogListScreenState extends State<BlogListScreen> {
               decoration: BoxDecoration(
                 gradient: sel ? const LinearGradient(colors: [Color(0xFFE93D95), Color(0xFFA64CF5)]) : null,
                 color: sel ? null : Colors.white,
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.zero,
               ),
               child: Text(cats[i],
                   style: TextStyle(
@@ -215,7 +215,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 22, 20, 40),
                 decoration: const BoxDecoration(
                   color: kTeamPageBg,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,7 +223,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                          color: const Color(0xFFFCE4F1), borderRadius: BorderRadius.circular(20)),
+                          color: const Color(0xFFFCE4F1), borderRadius: BorderRadius.zero),
                       child: Text((_post['category'] ?? 'Blog').toString().toUpperCase(),
                           style: const TextStyle(
                               fontSize: 10.5, letterSpacing: 0.8, fontWeight: FontWeight.w800, color: AppColors.primaryPink)),

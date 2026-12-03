@@ -163,7 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.zero,
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
@@ -251,7 +251,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         title: const Text('Logout?'),
         content: const Text('You will be signed out of this device.'),
         actions: [
@@ -272,7 +272,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
         title: const Text('Clear all sessions?'),
         content: const Text('You will be logged out from all devices.'),
         actions: [
@@ -389,7 +389,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _header({String name = ''}) {
     final photo = _user?['profilePhoto']?.toString();
     final topPad = MediaQuery.of(context).padding.top;
-    const bannerH = 120.0; // gradient height (below the status bar)
+    const bannerH = 85.0; // gradient height (below the status bar)
     const avatar = 96.0;
     // The whole avatar lives INSIDE this SizedBox, so it never spills over the
     // cards below (it used to overlap "My Performance") and taps always work.
@@ -515,7 +515,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         border: Border.all(color: const Color(0xFFFCE4F1)),
       ),
       child: const Row(
@@ -570,7 +570,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         );
 
     return Container(
-      decoration: BoxDecoration(color: _cardBg, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: _cardBg, borderRadius: BorderRadius.zero),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         const Text('My Performance 🪁',
@@ -638,7 +638,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       decoration: BoxDecoration(
         color: _cardBg,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.zero,
       ),
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
       child: Column(
@@ -691,7 +691,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
                       ),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.zero,
                     ),
                     alignment: Alignment.center,
                     child: const Text(
@@ -767,7 +767,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: _cardBg,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.zero,
         ),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         child: Row(
@@ -810,14 +810,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _logoutButton() {
     return Material(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(16),
+      borderRadius: BorderRadius.zero,
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.zero,
         onTap: _logout,
         child: Container(
           height: 54,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.zero,
             border: Border.all(color: const Color(0xFFFCA5A5), width: 1.2),
           ),
           alignment: Alignment.center,

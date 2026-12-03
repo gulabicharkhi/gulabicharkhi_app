@@ -371,7 +371,7 @@ class _StreamPlayerScreenState extends State<StreamPlayerScreen> with WidgetsBin
               style: ElevatedButton.styleFrom(
                 backgroundColor: _live ? const Color(0xFFEF4444) : Hub.pink,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
               ),
               onPressed: _togglingLive ? null : _toggleLive,
               icon: Icon(_live ? Icons.stop_circle_rounded : Icons.sensors_rounded, size: 20),
@@ -432,7 +432,7 @@ class _StreamPlayerScreenState extends State<StreamPlayerScreen> with WidgetsBin
                     filled: true,
                     fillColor: Hub.bg,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide.none),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide.none),
                   ),
                 ),
               ),

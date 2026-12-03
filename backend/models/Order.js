@@ -30,7 +30,9 @@ const OrderSchema = new mongoose.Schema({
 
   subtotal: Number,
   shipping: Number,
-  total: Number,
+  pointsUsed: { type: Number, default: 0 },   // referral points redeemed on this order
+  discount:   { type: Number, default: 0 },   // Rs off (= pointsUsed)
+  total: Number,                              // subtotal + shipping - discount
 
   paymentMethod: { type: String, enum: ['cod', 'online'], default: 'cod' },
   paymentStatus: { type: String, enum: ['pending', 'paid', 'refunded'], default: 'pending' },

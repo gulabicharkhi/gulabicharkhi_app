@@ -158,6 +158,8 @@ class _GulabiCharkhiAppState extends State<GulabiCharkhiApp> {
           title: 'Gulabi Charkhi',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: settings.themeMode,
           locale: settings.locale,
           navigatorKey: _navKey,
           // Urdu / Arabic are right-to-left

@@ -108,12 +108,14 @@ class AuthService {
     required String password,
     required String name,
     required String city,
+    String referralCode = '', // optional: a friend's Refer & Earn code
   }) {
     return _post('/auth/register', {
       'email': email,
       'password': password,
       'name': name,
       'city': city,
+      if (referralCode.trim().isNotEmpty) 'referralCode': referralCode.trim().toUpperCase(),
     });
   }
 

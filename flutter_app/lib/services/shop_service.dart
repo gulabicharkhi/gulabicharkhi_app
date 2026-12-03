@@ -73,11 +73,13 @@ class ShopService {
     required List<Map<String, dynamic>> items,
     required Map<String, dynamic> address,
     required String paymentMethod,
+    bool usePoints = false, // Refer & Earn: pay part of the order with points
   }) =>
       _send('POST', '/orders', body: {
         'items': items,
         'address': address,
         'paymentMethod': paymentMethod,
+        if (usePoints) 'usePoints': true,
       });
 
   static Future<Map<String, dynamic>> orders() => _get('/orders');

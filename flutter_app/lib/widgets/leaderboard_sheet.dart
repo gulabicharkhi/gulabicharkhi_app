@@ -80,7 +80,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: on ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.zero,
             boxShadow: on
                 ? [BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 6, offset: const Offset(0, 2))]
                 : null,
@@ -153,7 +153,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
       ),
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: const Color(0xFFF8F3F8), borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: const Color(0xFFF8F3F8), borderRadius: BorderRadius.zero),
         child: Column(children: [
           Row(children: [
             live ? const HubChip('● LIVE', Color(0xFFEF4444)) : const HubChip('FINAL', Hub.grey),
@@ -201,7 +201,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.zero,
       ),
       child: SafeArea(
         top: false,
@@ -235,7 +235,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   color: const Color(0xFFF3EAF3),
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.zero,
                 ),
                 child: Row(children: [
                   _tabBtn('Teams', Icons.groups_rounded, 0),
@@ -307,7 +307,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: mine ? const Color(0xFFFCE4F1) : const Color(0xFFF8F3F8),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.zero,
       ),
       child: Row(
         children: [

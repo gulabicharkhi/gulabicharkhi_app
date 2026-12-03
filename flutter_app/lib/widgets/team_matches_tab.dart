@@ -120,7 +120,7 @@ class _TeamMatchesTabState extends State<TeamMatchesTab> {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
                         color: MatchStyle.of(status).bg,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: Text(
                         MatchStyle.of(status).label,

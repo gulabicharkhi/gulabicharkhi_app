@@ -2,6 +2,8 @@ const express = require('express');
 const mongoose = require('mongoose');
 const Product = require('../models/Product');
 const Order = require('../models/Order');
+const User = require('../models/User');
+const { addPoints, maxRedeemable } = require('../config/referral');
 const { protect } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -38,6 +40,8 @@ const orderOut = (o) => ({
   address: o.address,
   subtotal: o.subtotal,
   shipping: o.shipping,
+  pointsUsed: o.pointsUsed || 0,
+  discount: o.discount || 0,
   total: o.total,
   paymentMethod: o.paymentMethod,
   paymentStatus: o.paymentStatus,
@@ -63,7 +67,7 @@ const validateAddress = (a = {}) => {
 };
 
 // ==================== @POST /api/orders ====================
-// { items: [{ productId, qty }], address: {...}, paymentMethod: 'cod' | 'online' }
+// { items: [{ productId, qty }], address: {...}, paymentMethod: 'cod' | 'online', usePoints: true|false }
 // Prices are ALWAYS read from the database here - the app's cart prices are never trusted.
 router.post('/', protect, wrap('Create order', async (req, res) => {
   const { items, address, paymentMethod } = req.body || {};
@@ -111,6 +115,18 @@ router.post('/', protect, wrap('Create order', async (req, res) => {
   const subtotal = lines.reduce((s, l) => s + l.price * l.qty, 0);
   const shipping = subtotal >= FREE_SHIPPING_ABOVE ? 0 : SHIPPING_FEE;
 
+  // Refer & Earn: pay part of the order with points (1 point = Rs 1, max X% of the cart value)
+  let pointsUsed = 0;
+  if (req.body.usePoints === true) {
+    const u = await User.findById(req.user._id).select('referralPoints').lean();
+    const want = maxRedeemable(u ? u.referralPoints : 0, subtotal);
+    if (want > 0) {
+      // atomic: the points are only taken if the balance still covers them
+      const r = await User.updateOne({ _id: req.user._id, referralPoints: { $gte: want } }, { $inc: { referralPoints: -want } });
+      if (r.modifiedCount === 1) pointsUsed = want;
+    }
+  }
+
   let order;
   try {
     order = await Order.create({
@@ -120,7 +136,9 @@ router.post('/', protect, wrap('Create order', async (req, res) => {
       address: a.address,
       subtotal,
       shipping,
-      total: subtotal + shipping,
+      pointsUsed,
+      discount: pointsUsed,
+      total: subtotal + shipping - pointsUsed,
       paymentMethod: method,
       // DEMO: no real payment gateway is connected yet. Replace this with a Razorpay/Cashfree
       // verification step before marking an online order as paid.
@@ -130,10 +148,19 @@ router.post('/', protect, wrap('Create order', async (req, res) => {
     });
   } catch (e) {
     for (const x of reserved) await Product.updateOne({ _id: x.id }, { $inc: { stock: x.qty } });
+    if (pointsUsed > 0) await User.updateOne({ _id: req.user._id }, { $inc: { referralPoints: pointsUsed } });
     throw e;
   }
 
-  res.status(201).json({ success: true, message: 'Order placed!', order: orderOut(order) });
+  if (pointsUsed > 0) {
+    await addPoints(req.user._id, -pointsUsed, 'redeem', `Used on order ${order.orderNo}`, { order: order._id }).catch((e) => console.error('Ledger error:', e.message));
+  }
+
+  res.status(201).json({
+    success: true,
+    message: pointsUsed > 0 ? `Order placed! You saved Rs ${pointsUsed} with points.` : 'Order placed!',
+    order: orderOut(order),
+  });
 }));
 
 // ==================== @GET /api/orders ====================  (my orders)
@@ -173,6 +200,10 @@ router.post('/:id/cancel', protect, wrap('Cancel order', async (req, res) => {
   );
   if (flipped.modifiedCount !== 1) return fail(res, 409, 'This order was already updated.');
   for (const i of o.items) await Product.updateOne({ _id: i.product }, { $inc: { stock: i.qty } });
+  // give the redeemed referral points back
+  if (o.pointsUsed > 0) {
+    await addPoints(o.user, o.pointsUsed, 'refund', `Order ${o.orderNo} cancelled`, { order: o._id }).catch((e) => console.error('Refund error:', e.message));
+  }
 
   const fresh = await Order.findById(o._id);
   res.status(200).json({ success: true, message: 'Order cancelled.', order: orderOut(fresh) });

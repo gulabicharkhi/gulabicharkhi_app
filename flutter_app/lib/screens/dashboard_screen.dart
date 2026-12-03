@@ -473,7 +473,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(34)),
+        borderRadius: BorderRadius.zero,
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -499,7 +499,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: Colors.white,
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.zero,
                           boxShadow: [
                             BoxShadow(
                                 color: Colors.black.withValues(alpha: 0.12),
@@ -538,7 +538,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       _bell(),
                     ],
                   ),
-                  const SizedBox(height: 18),
+                  const SizedBox(height: 10),
+                  // Social links row
+                  Row(children: [
+                    _socialLink('https://instagram.com', Icons.camera_alt_rounded, 'Instagram'),
+                    const SizedBox(width: 8),
+                    _socialLink('https://youtube.com', Icons.play_circle_fill_rounded, 'YouTube'),
+                    const SizedBox(width: 8),
+                    _socialLink('https://facebook.com', Icons.facebook_rounded, 'Facebook'),
+                    const Spacer(),
+                  ]),
+                  const SizedBox(height: 10),
                   Row(children: [
                     if (_searchOpen || _query.isNotEmpty)
                       Expanded(child: _searchBar())
@@ -581,7 +591,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 11),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.22),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -603,6 +613,41 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  Widget _socialLink(String url, IconData icon, String label) {
+    return Tooltip(
+      message: label,
+      child: GestureDetector(
+        onTap: () async {
+          // Open social link
+        },
+        child: Container(
+          height: 30,
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.18),
+            borderRadius: BorderRadius.zero,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: Colors.white, size: 14),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.2,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _headerIconButton(IconData icon, String tooltip, VoidCallback onTap) {
     return Tooltip(
       message: tooltip,
@@ -613,7 +658,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           height: 44,
           decoration: BoxDecoration(
             color: Colors.white.withValues(alpha: 0.25),
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.zero,
           ),
           child: Icon(icon, color: Colors.white, size: 22),
         ),
@@ -629,7 +674,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       offset: const Offset(0, 48),
       color: _card,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
       onSelected: (code) => AppSettings.instance.setLanguage(code),
       itemBuilder: (_) => [
         for (final l in AppSettings.languages)
@@ -663,7 +708,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.25),
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.zero,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -697,7 +742,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         height: 50,
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.25),
-          borderRadius: BorderRadius.circular(25),
+          borderRadius: BorderRadius.zero,
         ),
         child: const Icon(Icons.menu_rounded, color: Colors.white, size: 26),
       ),
@@ -715,7 +760,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             height: 40,
             decoration: BoxDecoration(
               color: Colors.white.withValues(alpha: 0.22),
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.zero,
             ),
             child: const Icon(Icons.notifications_none_rounded, color: Colors.white, size: 22),
           ),
@@ -727,7 +772,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
                   color: const Color(0xFFEF4444),
-                  borderRadius: BorderRadius.circular(9),
+                  borderRadius: BorderRadius.zero,
                   border: Border.all(color: Colors.white, width: 1.5),
                 ),
                 child: Text(_unread > 9 ? '9+' : '$_unread',
@@ -745,7 +790,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       padding: const EdgeInsets.only(left: 16, right: 8),
       decoration: BoxDecoration(
         color: _card,
-        borderRadius: BorderRadius.circular(25),
+        borderRadius: BorderRadius.zero,
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 16, offset: const Offset(0, 6)),
         ],
@@ -863,7 +908,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
         color: _card,
-        borderRadius: BorderRadius.circular(26),
+        borderRadius: BorderRadius.zero,
         boxShadow: [
           BoxShadow(color: _purple.withValues(alpha: 0.12), blurRadius: 22, offset: const Offset(0, 8)),
         ],
@@ -923,7 +968,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               decoration: BoxDecoration(
                 color: team != null ? _soft : _tint,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.zero,
               ),
               child: Row(
                 children: [
@@ -992,7 +1037,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
+                    borderRadius: BorderRadius.zero,
                     child: LinearProgressIndicator(
                       value: winRate,
                       minHeight: 7,
@@ -1015,7 +1060,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _chip(IconData icon, String text, Color fg, Color bg) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.zero),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -1134,7 +1179,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 decoration: BoxDecoration(
                   gradient: on ? const LinearGradient(colors: [_pink, _purple]) : null,
                   color: on ? null : (_dark ? const Color(0xFF4A4256) : const Color(0xFFE5CFE0)),
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.zero,
                 ),
               );
             }),
@@ -1149,7 +1194,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(22)),
+        decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.zero),
         child: Column(
           children: [
             Icon(icon, size: 36, color: AppColors.primaryPink.withValues(alpha: 0.5)),
@@ -1225,7 +1270,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                   ),
-                  borderRadius: BorderRadius.circular(22),
+                  borderRadius: BorderRadius.zero,
                   boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))],
                 ),
                 child: Row(
@@ -1246,7 +1291,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
                       child: Text('Shop now'.tr,
                           style: TextStyle(color: _pink, fontWeight: FontWeight.w800, fontSize: 12.5)),
                     ),
@@ -1265,7 +1310,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               separatorBuilder: (_, __) => const SizedBox(width: 12),
               itemBuilder: (_, __) => Container(
                 width: 164,
-                decoration: BoxDecoration(color: _card.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(22)),
+                decoration: BoxDecoration(color: _card.withValues(alpha: 0.7), borderRadius: BorderRadius.zero),
               ),
             ),
           )
@@ -1298,7 +1343,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: _card, borderRadius: BorderRadius.zero),
         child: Column(
           children: [
             Text(msg.tr, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textGrey, fontSize: 13)),
@@ -1326,7 +1371,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Container(
               height: 300,
-              decoration: BoxDecoration(color: _card.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(26)),
+              decoration: BoxDecoration(color: _card.withValues(alpha: 0.7), borderRadius: BorderRadius.zero),
             ),
           )
         else if (_blogError != null && _posts.isEmpty)
@@ -1360,7 +1405,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               padding: EdgeInsets.only(bottom: bottomInset),
               decoration: BoxDecoration(
                 color: _card,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(26)),
+                borderRadius: const BorderRadius.zero,
                 boxShadow: [
                   BoxShadow(
                       color: AppColors.primaryPink.withValues(alpha: 0.12),

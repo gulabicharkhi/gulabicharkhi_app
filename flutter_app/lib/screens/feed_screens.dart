@@ -230,7 +230,7 @@ class _FeedCard extends StatelessWidget {
               width: 48,
               padding: const EdgeInsets.symmetric(vertical: 6),
               margin: const EdgeInsets.only(right: 12),
-              decoration: BoxDecoration(gradient: const LinearGradient(colors: [Hub.pink, Hub.purple]), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(gradient: const LinearGradient(colors: [Hub.pink, Hub.purple]), borderRadius: BorderRadius.zero),
               child: Column(children: [
                 Text((DateTime.tryParse(eventDate.toString())?.toLocal().day ?? '').toString(),
                     style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
@@ -243,7 +243,7 @@ class _FeedCard extends StatelessWidget {
               width: 40,
               height: 40,
               margin: const EdgeInsets.only(right: 12),
-              decoration: BoxDecoration(color: Hub.pink.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: Hub.pink.withValues(alpha: 0.1), borderRadius: BorderRadius.zero),
               child: Icon(cfg.icon, color: Hub.pink, size: 21),
             ),
           Expanded(
@@ -292,7 +292,7 @@ class _FeedCard extends StatelessWidget {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: live ? const Color(0xFFEF4444) : Hub.pink,
                     foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                   ),
                   onPressed: onOpen,
                   icon: Icon(live ? Icons.play_circle_fill_rounded : Icons.play_arrow_rounded, size: 21),
@@ -308,7 +308,7 @@ class _FeedCard extends StatelessWidget {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: live ? const Color(0xFFEF4444) : Hub.purple,
                     side: BorderSide(color: live ? const Color(0xFFEF4444) : Hub.purple),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
                   ),
                   onPressed: onToggleLive,
                   icon: Icon(live ? Icons.stop_rounded : Icons.sensors_rounded, size: 18),
@@ -414,7 +414,7 @@ class _AddSheetState extends State<_AddSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
-        decoration: const BoxDecoration(color: Hub.bg, borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+        decoration: const BoxDecoration(color: Hub.bg, borderRadius: BorderRadius.zero),
         padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -441,7 +441,7 @@ class _AddSheetState extends State<_AddSheet> {
                 child: Container(
                   height: 54,
                   padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
                   child: Row(children: [
                     const Icon(Icons.calendar_month_rounded, color: Hub.pink, size: 20),
                     const SizedBox(width: 10),
@@ -479,7 +479,7 @@ class _AddSheetState extends State<_AddSheet> {
                   child: Container(
                     height: 54,
                     padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
                     child: Row(children: [
                       const Icon(Icons.schedule_rounded, color: Hub.pink, size: 20),
                       const SizedBox(width: 10),

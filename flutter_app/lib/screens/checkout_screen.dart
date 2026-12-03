@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import '../utils/app_theme.dart';
 import '../services/auth_service.dart';
 import '../services/shop_service.dart';
+import '../services/referral_service.dart';
 import '../widgets/team_widgets.dart';
 import '../widgets/shop_widgets.dart';
 import 'orders_screen.dart';
@@ -34,17 +35,27 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   String _method = 'cod'; // cod | online
   bool _placing = false;
+  int _points = 0;          // my Refer & Earn points balance
+  bool _usePoints = true;   // pay with points (on by default when I have some)
 
   num get _subtotal => widget.lines.fold<num>(
       0, (s, l) => s + ((l['product']['price'] as num? ?? 0) * (l['qty'] as int)));
   num get _ship => ShopConfig.shippingFor(_subtotal);
-  num get _total => _subtotal + _ship;
+  int get _redeem => _usePoints ? ReferralConfig.redeemable(_points, _subtotal) : 0;
+  num get _total => _subtotal + _ship - _redeem;
   int get _count => widget.lines.fold(0, (s, l) => s + (l['qty'] as int));
 
   @override
   void initState() {
     super.initState();
     _prefill();
+    _loadPoints();
+  }
+
+  Future<void> _loadPoints() async {
+    final r = await ReferralService.me();
+    if (!mounted || r['success'] != true) return;
+    setState(() => _points = (r['points'] as num?)?.toInt() ?? 0);
   }
 
   @override
@@ -103,6 +114,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         'pincode': _pin.text.trim(),
       },
       paymentMethod: _method,
+      usePoints: _redeem > 0,
     );
     if (!mounted) return;
     setState(() => _placing = false);
@@ -178,6 +190,24 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                     ]),
                   ),
                   const SizedBox(height: 14),
+                  if (_points > 0 && ReferralConfig.redeemable(_points, _subtotal) > 0) ...[
+                    _card(
+                      title: 'Reward points',
+                      icon: Icons.stars_rounded,
+                      child: SwitchListTile(
+                        contentPadding: EdgeInsets.zero,
+                        activeColor: _pink,
+                        title: Text('Use ${ReferralConfig.redeemable(_points, _subtotal)} points',
+                            style: const TextStyle(fontWeight: FontWeight.w800)),
+                        subtitle: Text(
+                            'Save ${rupee(ReferralConfig.redeemable(_points, _subtotal))} on this order  •  You have $_points points',
+                            style: const TextStyle(fontSize: 12)),
+                        value: _usePoints,
+                        onChanged: (v) => setState(() => _usePoints = v),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
                   _card(
                     title: 'Order summary ($_count ${_count == 1 ? 'item' : 'items'})',
                     icon: Icons.receipt_long_outlined,
@@ -187,6 +217,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       _row('Subtotal', rupee(_subtotal)),
                       _row('Delivery', _ship == 0 ? 'FREE' : rupee(_ship),
                           color: _ship == 0 ? const Color(0xFF16A34A) : null),
+                      if (_redeem > 0) _row('Points discount', '- ${rupee(_redeem)}', color: const Color(0xFF16A34A)),
                       const Divider(height: 22),
                       _row('Total', rupee(_total), bold: true),
                     ]),
@@ -208,7 +239,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(colors: [_pink, _purple]),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.zero,
                   boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5))],
                 ),
                 child: _placing
@@ -226,7 +257,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _card({required String title, required IconData icon, required Widget child}) => Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Icon(icon, size: 19, color: _purple),
@@ -263,15 +294,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             filled: true,
             fillColor: AppColors.fieldFill,
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: BorderSide.none),
+            border: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide.none),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.fieldBorder)),
+                borderRadius: BorderRadius.zero, borderSide: const BorderSide(color: AppColors.fieldBorder)),
             focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: _pink, width: 1.5)),
+                borderRadius: BorderRadius.zero, borderSide: const BorderSide(color: _pink, width: 1.5)),
             errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.redAccent)),
+                borderRadius: BorderRadius.zero, borderSide: const BorderSide(color: Colors.redAccent)),
             focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Colors.redAccent, width: 1.5)),
+                borderRadius: BorderRadius.zero, borderSide: const BorderSide(color: Colors.redAccent, width: 1.5)),
           ),
         ),
       );
@@ -285,7 +316,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: sel ? const Color(0xFFFDE8F1) : AppColors.fieldFill,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: sel ? _pink : AppColors.fieldBorder, width: sel ? 1.6 : 1),
         ),
         child: Row(children: [
@@ -311,7 +342,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(children: [
         ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.zero,
           child: SizedBox(width: 48, height: 48, child: ProductPic(product: p)),
         ),
         const SizedBox(width: 10),

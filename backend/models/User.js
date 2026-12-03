@@ -63,6 +63,12 @@ const UserSchema = new mongoose.Schema({
     sentAt:    { type: Date,   default: null },
   },
 
+  // ==================== Refer & Earn ====================
+  referralCode:     { type: String, unique: true, sparse: true, uppercase: true, trim: true }, // my code (shared with friends)
+  referredBy:       { type: mongoose.Schema.Types.ObjectId, ref: 'User', default: null },      // whose code I used
+  referralRewarded: { type: Boolean, default: false },                                         // reward already paid for my signup
+  referralPoints:   { type: Number, default: 0, min: 0 },                                      // balance (1 point = Rs 1 in the shop)
+
   // ==================== Team ====================
   team: {
     type: mongoose.Schema.Types.ObjectId,

@@ -81,7 +81,7 @@ class ProductCard extends StatelessWidget {
           width: width,
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(22),
+            borderRadius: BorderRadius.zero,
             boxShadow: [
               BoxShadow(color: _kPurple.withValues(alpha: 0.10), blurRadius: 16, offset: const Offset(0, 6)),
             ],
@@ -187,7 +187,7 @@ class ProductCard extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 10),
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(colors: [_kPink, _kPurple]),
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.zero,
                               ),
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -216,7 +216,7 @@ class ProductCard extends StatelessWidget {
 
   Widget _chip(String t, Color bg) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(9)),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.zero),
         child: Text(t, style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800)),
       );
 }
@@ -254,7 +254,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.zero),
         child: Text(text,
             style: TextStyle(fontSize: 10, letterSpacing: 0.7, fontWeight: FontWeight.w800, color: fg)),
       );
@@ -336,7 +336,7 @@ class BlogCard extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(26),
+            borderRadius: BorderRadius.zero,
             boxShadow: [BoxShadow(color: _pc2(post).withValues(alpha: 0.16), blurRadius: 18, offset: const Offset(0, 8))],
           ),
           clipBehavior: Clip.antiAlias,
@@ -362,7 +362,7 @@ class BlogCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                         decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.45), borderRadius: BorderRadius.circular(20)),
+                            color: Colors.black.withValues(alpha: 0.45), borderRadius: BorderRadius.zero),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -452,7 +452,7 @@ class BlogFeaturedCard extends StatelessWidget {
       child: Container(
         height: 260,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.zero,
           boxShadow: [BoxShadow(color: _pc2(post).withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 10))],
         ),
         clipBehavior: Clip.antiAlias,
@@ -540,14 +540,14 @@ class BlogRowCard extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
+          borderRadius: BorderRadius.zero,
           boxShadow: [BoxShadow(color: _pc2(post).withValues(alpha: 0.08), blurRadius: 14, offset: const Offset(0, 5))],
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.zero,
               child: SizedBox(
                 width: 104,
                 height: 112,

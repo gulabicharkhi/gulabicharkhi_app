@@ -43,7 +43,7 @@ class _ComingSoonOverlay extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
             decoration: BoxDecoration(
               color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.zero,
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.18),
@@ -64,7 +64,7 @@ class _ComingSoonOverlay extends StatelessWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: const Icon(Icons.rocket_launch_rounded,
                       color: Colors.white, size: 36),
@@ -98,7 +98,7 @@ class _ComingSoonOverlay extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFDE8F1),
-                    borderRadius: BorderRadius.circular(20),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: const Text(
                     '🪁  Stay tuned!',
@@ -156,7 +156,7 @@ class _ShopScreenState extends State<ShopScreen>
                       height: 40,
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.zero,
                       ),
                       child: const Icon(Icons.inventory_2_outlined,
                           color: Colors.white, size: 21),
@@ -291,7 +291,7 @@ class _ProductsTabState extends State<_ProductsTab>
                             colors: [Color(0xFFE93D95), Color(0xFFA64CF5)])
                         : null,
                     color: sel ? null : Colors.white,
-                    borderRadius: BorderRadius.circular(22),
+                    borderRadius: BorderRadius.zero,
                   ),
                   child: Text(
                     _cats[i][1],
@@ -511,7 +511,7 @@ class _ShopCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 14),
         decoration: BoxDecoration(
           color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.zero,
           boxShadow: [
             BoxShadow(
               color: _c(0).withValues(alpha: 0.08),
@@ -530,7 +530,7 @@ class _ShopCard extends StatelessWidget {
                 gradient:
                     LinearGradient(colors: [_c(0), _c(1)]),
                 borderRadius: const BorderRadius.vertical(
-                    top: Radius.circular(18)),
+                    top: Radius.zero),
               ),
               child: Stack(
                 clipBehavior: Clip.none,
@@ -538,7 +538,7 @@ class _ShopCard extends StatelessWidget {
                   if (shop['banner']?.toString().isNotEmpty == true)
                     ClipRRect(
                       borderRadius: const BorderRadius.vertical(
-                          top: Radius.circular(18)),
+                          top: Radius.zero),
                       child: Image.network(
                         shop['banner'].toString(),
                         width: double.infinity,
@@ -584,7 +584,7 @@ class _ShopCard extends StatelessWidget {
                             horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.zero,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -692,12 +692,12 @@ class _ShopCard extends StatelessWidget {
                                     pc0.withValues(alpha: 0.15),
                                     pc0.withValues(alpha: 0.08)
                                   ]),
-                              borderRadius: BorderRadius.circular(10),
+                              borderRadius: BorderRadius.zero,
                             ),
                             child: img.isNotEmpty
                                 ? ClipRRect(
                                     borderRadius:
-                                        BorderRadius.circular(10),
+                                        BorderRadius.zero,
                                     child: Image.network(img,
                                         fit: BoxFit.cover,
                                         errorBuilder: (_, __, ___) =>

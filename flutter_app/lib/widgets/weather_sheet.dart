@@ -64,7 +64,7 @@ class _WeatherSheetState extends State<WeatherSheet> {
       constraints: BoxConstraints(maxHeight: maxH),
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        borderRadius: BorderRadius.zero,
       ),
       child: SafeArea(
         top: false,
@@ -216,7 +216,7 @@ class _WeatherSheetState extends State<WeatherSheet> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: w.kiteColor.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.zero,
           border: Border.all(color: w.kiteColor.withValues(alpha: 0.35)),
         ),
         child: Column(
@@ -245,7 +245,7 @@ class _WeatherSheetState extends State<WeatherSheet> {
             ),
             const SizedBox(height: 10),
             ClipRRect(
-              borderRadius: BorderRadius.circular(6),
+              borderRadius: BorderRadius.zero,
               child: LinearProgressIndicator(
                 value: w.kiteScore,
                 minHeight: 7,
@@ -291,7 +291,7 @@ class _WeatherSheetState extends State<WeatherSheet> {
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
           color: const Color(0xFFF8F3F8),
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.zero,
         ),
         child: Column(
           children: [
