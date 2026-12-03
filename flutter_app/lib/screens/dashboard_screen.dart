@@ -1405,7 +1405,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               padding: EdgeInsets.only(bottom: bottomInset),
               decoration: BoxDecoration(
                 color: _card,
-                borderRadius: const BorderRadius.zero,
+                borderRadius: BorderRadius.zero,
                 boxShadow: [
                   BoxShadow(
                       color: AppColors.primaryPink.withValues(alpha: 0.12),

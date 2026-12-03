@@ -1120,7 +1120,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           // ── Two captain photos, one per half ─────────────────────────
           Positioned.fill(
             child: ClipRRect(
-              borderRadius: const BorderRadius.zero,
+              borderRadius: BorderRadius.zero,
               child: Stack(fit: StackFit.expand, children: [
                 Row(children: [
                   Expanded(child: _heroHalf(ch, leftCols)),
