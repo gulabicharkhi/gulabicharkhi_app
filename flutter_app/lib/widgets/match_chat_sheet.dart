@@ -299,10 +299,6 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
                 gradient: mine ? const LinearGradient(colors: [_pink, _purple]) : null,
                 color: mine ? null : Colors.white,
                 borderRadius: BorderRadius.zero,
-                  topRight: const Radius.zero,
-                  bottomLeft: Radius.circular(mine ? 18 : 5),
-                  bottomRight: Radius.circular(mine ? 5 : 18),
-                ),
                 boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0, 2))],
               ),
               child: Column(

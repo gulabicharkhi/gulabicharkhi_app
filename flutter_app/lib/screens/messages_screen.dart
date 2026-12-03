@@ -309,10 +309,6 @@ class _ChatScreenState extends State<ChatScreen> {
                       gradient: mine ? const LinearGradient(colors: [Hub.pink, Hub.purple]) : null,
                       color: mine ? null : Colors.white,
                       borderRadius: BorderRadius.zero,
-                        topRight: const Radius.zero,
-                        bottomLeft: Radius.circular(mine ? 16 : 4),
-                        bottomRight: Radius.circular(mine ? 4 : 16),
-                      ),
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                       Text((m['text'] ?? '').toString(), style: TextStyle(color: mine ? Colors.white : Hub.dark, fontSize: 14.5)),
