@@ -128,10 +128,10 @@ class SearchResults extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(2, 14, 0, 6),
         child: Text(
           t,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w800,
-            color: AppColors.textDark,
+            color: AppPal.text,
           ),
         ),
       );
@@ -161,8 +161,8 @@ class SearchResults extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: const Color(0xFFFCE4F1),
-          borderRadius: BorderRadius.zero,
+          color: AppPal.tint,
+          borderRadius: BorderRadius.all(Radius.circular(11)),
         ),
         child: Icon(icon, color: AppColors.primaryPink, size: 20),
       );
@@ -176,10 +176,10 @@ class SearchResults extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        color: AppPal.card,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
         child: InkWell(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(12)),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(10),
@@ -195,10 +195,10 @@ class SearchResults extends StatelessWidget {
                         title,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.textDark,
+                          color: AppPal.text,
                         ),
                       ),
                       if (subtitle.isNotEmpty)

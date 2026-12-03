@@ -67,7 +67,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       ..showSnackBar(SnackBar(
         behavior: SnackBarBehavior.floating,
         duration: const Duration(seconds: 3),
-        backgroundColor: AppColors.textDark,
+        backgroundColor: AppPal.text,
         content: Text('${_p['name']} added to cart'),
         action: SnackBarAction(label: 'VIEW CART', textColor: const Color(0xFFFF8AC8), onPressed: () => openCart(context)),
       ));
@@ -123,9 +123,9 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                       offset: const Offset(0, -26),
                       child: Container(
                         padding: const EdgeInsets.fromLTRB(20, 22, 20, 8),
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: kTeamPageBg,
-                          borderRadius: BorderRadius.zero,
+                          borderRadius: BorderRadius.all(Radius.circular(16)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,8 +135,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                     fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w800, color: _purple)),
                             const SizedBox(height: 4),
                             Text((p['name'] ?? '').toString(),
-                                style: const TextStyle(
-                                    fontSize: 23, height: 1.2, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                                style: TextStyle(
+                                    fontSize: 23, height: 1.2, fontWeight: FontWeight.w800, color: AppPal.text)),
                             const SizedBox(height: 10),
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.end,
@@ -159,7 +159,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                     decoration: BoxDecoration(
-                                        color: Colors.white, borderRadius: BorderRadius.zero),
+                                        color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(8))),
                                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                                       const Icon(Icons.star_rounded, color: Color(0xFFF59E0B), size: 18),
                                       const SizedBox(width: 3),
@@ -175,8 +175,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               Padding(
                                 padding: const EdgeInsets.only(top: 2),
                                 child: Text('You save ${rupee(mrp - price)}',
-                                    style: const TextStyle(
-                                        color: Color(0xFF15803D), fontSize: 12.5, fontWeight: FontWeight.w700)),
+                                    style: TextStyle(
+                                        color: AppPal.green, fontSize: 12.5, fontWeight: FontWeight.w700)),
                               ),
                             const SizedBox(height: 14),
                             _stockLine(),
@@ -185,23 +185,23 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                             const SizedBox(height: 16),
                             _perks(price),
                             const SizedBox(height: 16),
-                            const Text('About this product',
-                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                            Text('About this product',
+                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppPal.text)),
                             const SizedBox(height: 8),
                             Container(
                               width: double.infinity,
                               padding: const EdgeInsets.all(14),
                               decoration:
-                                  BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
+                                  BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
                               child: Text(
                                 desc.isEmpty ? 'No description yet.' : desc,
-                                style: const TextStyle(fontSize: 13.5, height: 1.55, color: AppColors.textMuted),
+                                style: TextStyle(fontSize: 13.5, height: 1.55, color: AppPal.muted),
                               ),
                             ),
                             if (_related.isNotEmpty) ...[
                               const SizedBox(height: 22),
-                              const Text('You may also like',
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                              Text('You may also like',
+                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppPal.text)),
                               const SizedBox(height: 10),
                             ],
                           ],
@@ -264,7 +264,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   Widget _badge(String t, Color bg) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.zero),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.all(Radius.circular(8))),
         child: Text(t, style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w800)),
       );
 
@@ -282,11 +282,11 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
 
   Widget _qtyRow() {
     return Row(children: [
-      const Text('Quantity', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+      Text('Quantity', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppPal.text)),
       const Spacer(),
       Container(
         padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
+        decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(12))),
         child: Row(children: [
           _qBtn(Icons.remove_rounded, _qty > 1 ? () => setState(() => _qty--) : null),
           SizedBox(
@@ -305,8 +305,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           width: 34,
           height: 34,
           decoration: BoxDecoration(
-              color: onTap == null ? const Color(0xFFF1F1F1) : const Color(0xFFFCE4F1),
-              borderRadius: BorderRadius.zero),
+              color: onTap == null ? AppPal.line : AppPal.tint,
+              borderRadius: BorderRadius.all(Radius.circular(10))),
           child: Icon(i, size: 18, color: onTap == null ? AppColors.textGrey : AppColors.primaryPink),
         ),
       );
@@ -317,18 +317,18 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
             Container(
               width: 42,
               height: 42,
-              decoration: const BoxDecoration(color: Color(0xFFF1E4FB), shape: BoxShape.circle),
+              decoration: BoxDecoration(color: AppPal.tintPurple, shape: BoxShape.circle),
               child: Icon(i, size: 20, color: const Color(0xFF8E3FD6)),
             ),
             const SizedBox(height: 6),
             Text(t,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 11, height: 1.25, fontWeight: FontWeight.w600, color: AppColors.textMuted)),
+                style: TextStyle(fontSize: 11, height: 1.25, fontWeight: FontWeight.w600, color: AppPal.muted)),
           ]),
         );
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
+      decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
       child: Row(children: [
         perk(Icons.local_shipping_outlined, 'Free delivery\non ${rupee(ShopConfig.freeShippingAbove)}+'),
         perk(Icons.payments_outlined, 'Cash on\ndelivery'),
@@ -342,7 +342,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     return Container(
       padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPal.card,
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 14, offset: const Offset(0, -4))],
       ),
       child: Row(children: [
@@ -353,8 +353,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               height: 52,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.zero,
+                color: AppPal.card,
+                borderRadius: BorderRadius.all(Radius.circular(14)),
                 border: Border.all(color: disabled ? const Color(0xFFDDDDDD) : _pink, width: 1.6),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -376,8 +376,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: disabled ? null : const LinearGradient(colors: [_pink, _purple]),
-                color: disabled ? const Color(0xFFE5E5E5) : null,
-                borderRadius: BorderRadius.zero,
+                color: disabled ? AppPal.line : null,
+                borderRadius: BorderRadius.all(Radius.circular(14)),
                 boxShadow: disabled
                     ? null
                     : [BoxShadow(color: _pink.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5))],
@@ -432,7 +432,7 @@ class _DarkCartButton extends StatelessWidget {
                 top: -3,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                  decoration: BoxDecoration(color: const Color(0xFFEF4444), borderRadius: BorderRadius.zero),
+                  decoration: BoxDecoration(color: const Color(0xFFEF4444), borderRadius: BorderRadius.all(Radius.circular(10))),
                   child: Text('${Cart.count}',
                       style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900)),
                 ),

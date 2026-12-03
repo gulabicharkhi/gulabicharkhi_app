@@ -79,8 +79,8 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
           padding: const EdgeInsets.symmetric(vertical: 9),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: on ? Colors.white : Colors.transparent,
-            borderRadius: BorderRadius.zero,
+            color: on ? AppPal.card : Colors.transparent,
+            borderRadius: BorderRadius.all(Radius.circular(12)),
             boxShadow: on
                 ? [BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 6, offset: const Offset(0, 2))]
                 : null,
@@ -153,7 +153,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
       ),
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: const Color(0xFFF8F3F8), borderRadius: BorderRadius.zero),
+        decoration: BoxDecoration(color: AppPal.soft, borderRadius: BorderRadius.all(Radius.circular(12))),
         child: Column(children: [
           Row(children: [
             live ? const HubChip('● LIVE', Color(0xFFEF4444)) : const HubChip('FINAL', Hub.grey),
@@ -199,9 +199,9 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
   Widget build(BuildContext context) {
     return Container(
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
+      decoration: BoxDecoration(
+        color: AppPal.card,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
       child: SafeArea(
         top: false,
@@ -222,9 +222,9 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
                   ),
                 ),
               ),
-              const Text(
+              Text(
                 'Leaderboard',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.textDark),
+                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: AppPal.text),
               ),
               Text(
                 _tab == 0 ? 'More wins; if tied, more cuts' : 'Tap a match for player-wise cuts',
@@ -234,8 +234,8 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
               Container(
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF3EAF3),
-                  borderRadius: BorderRadius.zero,
+                  color: AppPal.line,
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 child: Row(children: [
                   _tabBtn('Teams', Icons.groups_rounded, 0),
@@ -301,13 +301,13 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
         : rank == 2
             ? const Color(0xFF9CA3AF)
             : rank == 3
-                ? const Color(0xFFB45309)
+                ? AppPal.amber
                 : null;
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: mine ? const Color(0xFFFCE4F1) : const Color(0xFFF8F3F8),
-        borderRadius: BorderRadius.zero,
+        color: mine ? AppPal.tint : AppPal.soft,
+        borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
       child: Row(
         children: [
@@ -332,10 +332,10 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
                   (t['name'] ?? '').toString() + (mine ? '  (You)' : ''),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textDark,
+                    color: AppPal.text,
                   ),
                 ),
                 Text(

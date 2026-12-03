@@ -27,15 +27,15 @@ class _St {
 _St _statusOf(String s) {
   switch (s) {
     case 'confirmed':
-      return const _St('Confirmed', Color(0xFF7C3AED), Color(0xFFF1E4FB));
+      return _St('Confirmed', Color(0xFF7C3AED), AppPal.tintPurple);
     case 'shipped':
       return const _St('Shipped', Color(0xFF0369A1), Color(0xFFE0F2FE));
     case 'delivered':
-      return const _St('Delivered', Color(0xFF15803D), Color(0xFFDCFCE7));
+      return _St('Delivered', AppPal.green, AppPal.greenBg);
     case 'cancelled':
-      return const _St('Cancelled', Color(0xFFB91C1C), Color(0xFFFEE2E2));
+      return _St('Cancelled', AppPal.red, AppPal.redBg);
     default:
-      return const _St('Placed', Color(0xFFB45309), Color(0xFFFEF3C7));
+      return _St('Placed', AppPal.amber, AppPal.amberBg);
   }
 }
 
@@ -83,15 +83,15 @@ class OrderSuccessScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 22),
-                const Text('Order placed!',
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: AppColors.textDark)),
+                Text('Order placed!',
+                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w900, color: AppPal.text)),
                 const SizedBox(height: 8),
-                const Text('Thank you for shopping with Gulabi Charkhi.\nWe will get your order ready.',
-                    textAlign: TextAlign.center, style: TextStyle(color: AppColors.textMuted, height: 1.45)),
+                Text('Thank you for shopping with Gulabi Charkhi.\nWe will get your order ready.',
+                    textAlign: TextAlign.center, style: TextStyle(color: AppPal.muted, height: 1.45)),
                 const SizedBox(height: 22),
                 Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
+                  decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
                   child: Column(children: [
                     _kv('Order no.', '#${order['orderNo']}'),
                     const SizedBox(height: 8),
@@ -109,7 +109,7 @@ class OrderSuccessScreen extends StatelessWidget {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(colors: [_pink, _purple]),
-                      borderRadius: BorderRadius.zero,
+                      borderRadius: BorderRadius.all(Radius.circular(14)),
                     ),
                     child: const Text('Track order',
                         style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
@@ -135,7 +135,7 @@ class OrderSuccessScreen extends StatelessWidget {
         Flexible(
           child: Text(v,
               textAlign: TextAlign.right,
-              style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.textDark, fontSize: 14)),
+              style: TextStyle(fontWeight: FontWeight.w800, color: AppPal.text, fontSize: 14)),
         ),
       ]);
 }
@@ -220,16 +220,16 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
       },
       child: Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
+        decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(
               child: Text('#${o['orderNo']}',
-                  style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5, color: AppColors.textDark)),
+                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14.5, color: AppPal.text)),
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(color: st.bg, borderRadius: BorderRadius.zero),
+              decoration: BoxDecoration(color: st.bg, borderRadius: BorderRadius.all(Radius.circular(8))),
               child: Text(st.label, style: TextStyle(color: st.fg, fontSize: 11.5, fontWeight: FontWeight.w800)),
             ),
           ]),
@@ -241,7 +241,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
                   child: SizedBox(width: 46, height: 46, child: ProductPic(product: it)),
                 ),
               ),
@@ -250,7 +250,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 width: 46,
                 height: 46,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: const Color(0xFFF1E4FB), borderRadius: BorderRadius.zero),
+                decoration: BoxDecoration(color: AppPal.tintPurple, borderRadius: BorderRadius.all(Radius.circular(13))),
                 child: Text('+${items.length - 4}',
                     style: const TextStyle(color: _purple, fontWeight: FontWeight.w800)),
               ),
@@ -302,7 +302,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
         title: const Text('Cancel this order?', style: TextStyle(fontWeight: FontWeight.w800)),
         content: const Text('The items will go back to stock. This cannot be undone.'),
         actions: [
@@ -351,12 +351,12 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   _box(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Row(children: [
-                        const Text('Order status',
-                            style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                        Text('Order status',
+                            style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppPal.text)),
                         const Spacer(),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(color: st.bg, borderRadius: BorderRadius.zero),
+                          decoration: BoxDecoration(color: st.bg, borderRadius: BorderRadius.all(Radius.circular(8))),
                           child: Text(st.label, style: TextStyle(color: st.fg, fontSize: 11.5, fontWeight: FontWeight.w800)),
                         ),
                       ]),
@@ -367,15 +367,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   const SizedBox(height: 12),
                   _box(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('Items',
-                          style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                      Text('Items',
+                          style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppPal.text)),
                       const SizedBox(height: 12),
                       for (final it in items)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: Row(children: [
                             ClipRRect(
-                              borderRadius: BorderRadius.zero,
+                              borderRadius: BorderRadius.all(Radius.circular(12)),
                               child: SizedBox(width: 54, height: 54, child: ProductPic(product: it)),
                             ),
                             const SizedBox(width: 12),
@@ -398,8 +398,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   const SizedBox(height: 12),
                   _box(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Text('Delivery address',
-                          style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                      Text('Delivery address',
+                          style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppPal.text)),
                       const SizedBox(height: 8),
                       Text('${addr['name'] ?? ''}  ·  ${addr['phone'] ?? ''}',
                           style: const TextStyle(fontWeight: FontWeight.w700)),
@@ -410,7 +410,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           addr['line2'],
                           '${addr['city'] ?? ''}, ${addr['state'] ?? ''} - ${addr['pincode'] ?? ''}',
                         ].where((e) => (e ?? '').toString().trim().isNotEmpty).join('\n'),
-                        style: const TextStyle(color: AppColors.textMuted, height: 1.45),
+                        style: TextStyle(color: AppPal.muted, height: 1.45),
                       ),
                     ]),
                   ),
@@ -438,8 +438,8 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         height: 50,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.zero,
+                          color: AppPal.card,
+                          borderRadius: BorderRadius.all(Radius.circular(14)),
                           border: Border.all(color: Colors.redAccent, width: 1.4),
                         ),
                         child: _cancelling
@@ -464,7 +464,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   Widget _box({required Widget child}) => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
+        decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
         child: child,
       );
 
@@ -473,7 +473,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             style: TextStyle(
                 fontSize: bold ? 15 : 13.5,
                 fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-                color: bold ? AppColors.textDark : AppColors.textMuted)),
+                color: bold ? AppPal.text : AppPal.muted)),
         const SizedBox(width: 12),
         Expanded(
           child: Text(r,
@@ -533,7 +533,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     required bool active,
     Color color = const Color(0xFF16A34A),
   }) {
-    final c = done ? color : const Color(0xFFD9D2DE);
+    final c = done ? color : AppPal.line;
     return IntrinsicHeight(
       child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         SizedBox(
@@ -557,7 +557,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   style: TextStyle(
                       fontWeight: active ? FontWeight.w900 : FontWeight.w700,
                       fontSize: 13.5,
-                      color: done ? AppColors.textDark : AppColors.textGrey)),
+                      color: done ? AppPal.text : AppColors.textGrey)),
               if (sub.isNotEmpty && done) Text(sub, style: const TextStyle(fontSize: 11.5, color: AppColors.textGrey)),
               if (time != null) Text(_fmtDate(time.toIso8601String()), style: const TextStyle(fontSize: 11, color: AppColors.textGrey)),
             ]),

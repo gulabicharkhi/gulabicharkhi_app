@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/hub_service.dart';
 import '../widgets/hub_widgets.dart';
+import '../utils/app_theme.dart';
 
 /// Menu > Score Center: my team's matches, 5 / 7 / 9 continue scores and player-wise bifurcation
 class ScoreCenterScreen extends StatefulWidget {
@@ -142,7 +143,7 @@ class _ScoreMatchScreenState extends State<ScoreMatchScreen> {
         if (target > 0) ...[
           const SizedBox(height: 5),
           ClipRRect(
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.all(Radius.circular(6)),
             child: LinearProgressIndicator(value: v, minHeight: 9, color: c, backgroundColor: c.withValues(alpha: 0.12)),
           ),
         ],
@@ -203,7 +204,7 @@ class _ScoreMatchScreenState extends State<ScoreMatchScreen> {
                 Flexible(child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15))),
                 if (p['isCaptain'] == true) ...[
                   const SizedBox(width: 6),
-                  const HubChip('CAPTAIN', Color(0xFFB45309)),
+                  HubChip('CAPTAIN', AppPal.amber),
                 ],
               ]),
               Text(
@@ -224,7 +225,7 @@ class _ScoreMatchScreenState extends State<ScoreMatchScreen> {
         if (played) ...[
           const SizedBox(height: 10),
           ClipRRect(
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.all(Radius.circular(6)),
             child: LinearProgressIndicator(value: rate, minHeight: 7, color: green, backgroundColor: red.withValues(alpha: 0.25)),
           ),
         ],
@@ -286,7 +287,7 @@ class _ScoreMatchScreenState extends State<ScoreMatchScreen> {
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(color: const Color(0xFF16A34A).withValues(alpha: 0.1), borderRadius: BorderRadius.zero),
+                        decoration: BoxDecoration(color: const Color(0xFF16A34A).withValues(alpha: 0.1), borderRadius: BorderRadius.all(Radius.circular(12))),
                         child: const Text('🏆 Target reached', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF16A34A), fontWeight: FontWeight.w800)),
                       ),
                   ]),

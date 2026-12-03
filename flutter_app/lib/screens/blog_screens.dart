@@ -113,12 +113,12 @@ class _BlogListScreenState extends State<BlogListScreen> {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: sel ? const LinearGradient(colors: [Color(0xFFE93D95), Color(0xFFA64CF5)]) : null,
-                color: sel ? null : Colors.white,
-                borderRadius: BorderRadius.zero,
+                color: sel ? null : AppPal.card,
+                borderRadius: BorderRadius.all(Radius.circular(14)),
               ),
               child: Text(cats[i],
                   style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700, color: sel ? Colors.white : AppColors.textMuted)),
+                      fontSize: 13, fontWeight: FontWeight.w700, color: sel ? Colors.white : AppPal.muted)),
             ),
           );
         },
@@ -213,9 +213,9 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
               offset: const Offset(0, -22),
               child: Container(
                 padding: const EdgeInsets.fromLTRB(20, 22, 20, 40),
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: kTeamPageBg,
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: BorderRadius.all(Radius.circular(16)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,15 +223,15 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                          color: const Color(0xFFFCE4F1), borderRadius: BorderRadius.zero),
+                          color: AppPal.tint, borderRadius: BorderRadius.all(Radius.circular(8))),
                       child: Text((_post['category'] ?? 'Blog').toString().toUpperCase(),
                           style: const TextStyle(
                               fontSize: 10.5, letterSpacing: 0.8, fontWeight: FontWeight.w800, color: AppColors.primaryPink)),
                     ),
                     const SizedBox(height: 12),
                     Text((_post['title'] ?? '').toString(),
-                        style: const TextStyle(
-                            fontSize: 24, height: 1.25, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                        style: TextStyle(
+                            fontSize: 24, height: 1.25, fontWeight: FontWeight.w800, color: AppPal.text)),
                     const SizedBox(height: 10),
                     Row(
                       children: [
@@ -256,8 +256,8 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
                         decoration: const BoxDecoration(
                             border: Border(left: BorderSide(color: AppColors.primaryPink, width: 3))),
                         child: Text(_post['excerpt'].toString(),
-                            style: const TextStyle(
-                                fontSize: 15, height: 1.5, fontStyle: FontStyle.italic, color: AppColors.textMuted)),
+                            style: TextStyle(
+                                fontSize: 15, height: 1.5, fontStyle: FontStyle.italic, color: AppPal.muted)),
                       ),
                     const SizedBox(height: 18),
                     if (_loading && paras.isEmpty)
@@ -269,7 +269,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
                       ...paras.map((t) => Padding(
                             padding: const EdgeInsets.only(bottom: 14),
                             child: Text(t.trim(),
-                                style: const TextStyle(fontSize: 15, height: 1.65, color: AppColors.textDark)),
+                                style: TextStyle(fontSize: 15, height: 1.65, color: AppPal.text)),
                           )),
                   ],
                 ),

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 import '../services/referral_service.dart';
 import '../widgets/hub_widgets.dart';
+import '../utils/app_theme.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Menu > Refer & Earn
@@ -125,7 +126,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           gradient: const LinearGradient(colors: [Hub.pink, Hub.purple], begin: Alignment.topLeft, end: Alignment.bottomRight),
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(20)),
           boxShadow: [BoxShadow(color: Hub.pink.withValues(alpha: 0.3), blurRadius: 16, offset: const Offset(0, 6))],
         ),
         child: Column(children: [
@@ -135,7 +136,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
             onTap: _copy,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.zero),
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.all(Radius.circular(12))),
               child: Text(_code, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: 4)),
             ),
           ),
@@ -150,7 +151,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                   foregroundColor: Colors.white,
                   side: const BorderSide(color: Colors.white70),
                   minimumSize: const Size.fromHeight(46),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                 ),
                 onPressed: _copy,
                 icon: const Icon(Icons.copy_rounded, size: 18),
@@ -161,10 +162,10 @@ class _ReferralScreenState extends State<ReferralScreen> {
             Expanded(
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
+                  backgroundColor: AppPal.card,
                   foregroundColor: Hub.pink,
                   minimumSize: const Size.fromHeight(46),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                 ),
                 onPressed: _share,
                 icon: const Icon(Icons.share_rounded, size: 18),
@@ -182,7 +183,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
           child: Column(children: [
             Icon(icon, color: Hub.pink, size: 22),
             const SizedBox(height: 6),
-            Text(value, style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Hub.dark)),
+            Text(value, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Hub.dark)),
             const SizedBox(height: 2),
             Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 11, color: Hub.grey, fontWeight: FontWeight.w700)),
           ]),
@@ -221,7 +222,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Hub.pink,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                 ),
                 onPressed: _applying ? null : _apply,
                 child: _applying
@@ -244,7 +245,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
             child: Text(n, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
           ),
           const SizedBox(width: 10),
-          Expanded(child: Text(text, style: const TextStyle(fontSize: 13.5, height: 1.4, color: Color(0xFF444455)))),
+          Expanded(child: Text(text, style: TextStyle(fontSize: 13.5, height: 1.4, color: AppPal.textSub))),
         ]),
       );
 

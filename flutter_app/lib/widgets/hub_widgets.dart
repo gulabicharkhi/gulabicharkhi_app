@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import '../utils/app_theme.dart';
 
 /// Shared look for all the Menu pages (same gradient header as the rest of the app).
 class Hub {
   static const pink = Color(0xFFE93D95);
   static const purple = Color(0xFFA64CF5);
-  static const bg = Color(0xFFFDEBF4);
-  static const dark = Color(0xFF1A1A2E);
+  static Color get bg => AppPal.pageBg;
+  /// main text colour (dark ink in light mode, soft white in dark mode)
+  static Color get dark => AppPal.text;
   static const grey = Color(0xFF9E9E9E);
 
   static const _mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -31,7 +33,7 @@ class Hub {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(msg),
-        backgroundColor: error ? const Color(0xFFEF4444) : dark,
+        backgroundColor: error ? const Color(0xFFEF4444) : const Color(0xFF1A1A2E),
         behavior: SnackBarBehavior.floating,
       ));
   }
@@ -41,12 +43,12 @@ class Hub {
         hintText: hint,
         prefixIcon: icon == null ? null : Icon(icon, size: 20, color: pink),
         filled: true,
-        fillColor: Colors.white,
-        border: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide.none),
+        fillColor: AppPal.card,
+        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
       );
 
   static BoxDecoration card({double r = 18}) => BoxDecoration(
-        color: Colors.white,
+        color: AppPal.card,
         borderRadius: BorderRadius.circular(r),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 12, offset: const Offset(0, 4))],
       );
@@ -81,7 +83,7 @@ class HubScaffold extends StatelessWidget {
           width: double.infinity,
           decoration: const BoxDecoration(
             gradient: LinearGradient(colors: [Hub.pink, Hub.purple], begin: Alignment.topLeft, end: Alignment.bottomRight),
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
           ),
           padding: EdgeInsets.fromLTRB(14, top + 10, 14, bottom == null ? 18 : 6),
           child: Column(children: [
@@ -91,7 +93,7 @@ class HubScaffold extends StatelessWidget {
                 child: Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.zero),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.all(Radius.circular(11))),
                   child: const Icon(Icons.arrow_back_rounded, color: Colors.white),
                 ),
               ),
@@ -129,7 +131,7 @@ class HubIconBtn extends StatelessWidget {
           width: 40,
           height: 40,
           margin: const EdgeInsets.only(left: 8),
-          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.zero),
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.all(Radius.circular(11))),
           child: Icon(icon, color: Colors.white, size: 21),
         ),
       );
@@ -205,7 +207,7 @@ class HubButton extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               gradient: const LinearGradient(colors: [Hub.pink, Hub.purple]),
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.all(Radius.circular(14)),
               boxShadow: [BoxShadow(color: Hub.pink.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))],
             ),
             child: busy
@@ -227,7 +229,7 @@ class HubChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.zero),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.all(Radius.circular(8))),
         child: Text(text, style: TextStyle(color: color, fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.3)),
       );
 }
@@ -242,7 +244,7 @@ class HubLink extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-      decoration: BoxDecoration(color: const Color(0xFFF7EEFB), borderRadius: BorderRadius.zero),
+      decoration: BoxDecoration(color: AppPal.tintPurple, borderRadius: BorderRadius.all(Radius.circular(16))),
       child: Row(children: [
         const Icon(Icons.link_rounded, size: 18, color: Hub.purple),
         const SizedBox(width: 8),
@@ -271,7 +273,7 @@ class HubImage extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: ClipRRect(
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.all(Radius.circular(12)),
         child: Image.network(
           url,
           height: height,
@@ -280,7 +282,7 @@ class HubImage extends StatelessWidget {
           errorBuilder: (_, __, ___) => Container(
             height: 70,
             alignment: Alignment.center,
-            color: const Color(0xFFF7EEFB),
+            color: AppPal.tintPurple,
             child: const Text('Image could not be loaded', style: TextStyle(color: Hub.grey, fontSize: 12)),
           ),
         ),

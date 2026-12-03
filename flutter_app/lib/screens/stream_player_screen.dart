@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import '../services/hub_service.dart';
 import '../widgets/hub_widgets.dart';
+import '../utils/app_theme.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Live stream viewer (Menu > Streaming > Watch)
@@ -343,7 +344,7 @@ class _StreamPlayerScreenState extends State<StreamPlayerScreen> with WidgetsBin
     final body = (_item['body'] ?? '').toString();
     final scheduled = _item['scheduledAt'];
     return Container(
-      color: Colors.white,
+      color: AppPal.card,
       padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
@@ -371,7 +372,7 @@ class _StreamPlayerScreenState extends State<StreamPlayerScreen> with WidgetsBin
               style: ElevatedButton.styleFrom(
                 backgroundColor: _live ? const Color(0xFFEF4444) : Hub.pink,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
               ),
               onPressed: _togglingLive ? null : _toggleLive,
               icon: Icon(_live ? Icons.stop_circle_rounded : Icons.sensors_rounded, size: 20),
@@ -416,7 +417,7 @@ class _StreamPlayerScreenState extends State<StreamPlayerScreen> with WidgetsBin
           top: false,
           child: Container(
             padding: const EdgeInsets.fromLTRB(12, 6, 8, 8),
-            color: Colors.white,
+            color: AppPal.card,
             child: Row(children: [
               Expanded(
                 child: TextField(
@@ -432,7 +433,7 @@ class _StreamPlayerScreenState extends State<StreamPlayerScreen> with WidgetsBin
                     filled: true,
                     fillColor: Hub.bg,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide.none),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
                   ),
                 ),
               ),

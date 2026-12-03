@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../services/hub_service.dart';
 import '../services/page_content_service.dart';
 import '../widgets/hub_widgets.dart';
+import '../utils/app_theme.dart';
 
 /// Admin-only editor for the text pages: Rules, Scoring Rules, Getting Started, Insurance.
 /// Pops with `true` when something was saved / reset so the caller reloads.
@@ -238,14 +239,14 @@ class _PageEditorScreenState extends State<PageEditorScreen> {
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(46),
             side: const BorderSide(color: Hub.pink),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
           ),
         ),
       );
 
   Widget _iconPicker(_SectionEd s) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero, border: Border.all(color: Colors.black12)),
+        decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16)), border: Border.all(color: Colors.black12)),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
             value: s.icon,

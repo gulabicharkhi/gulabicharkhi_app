@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/app_settings.dart';
 
 class AppColors {
   // Primary Colors - from screenshots
@@ -29,6 +30,38 @@ class AppColors {
   static const Color warning = Color(0xFFFF9800);
 }
 
+
+/// Theme-aware colours used by every screen.
+/// Light values = the original look; dark values = the dark theme.
+/// They are read at build time, and AppSettings rebuilds the whole app when the theme changes,
+/// so every page (Shop, Matches, Profile ...) follows the dark / light switch - not just Home.
+class AppPal {
+  static bool get dark => AppSettings.instance.isDark;
+
+  static Color get pageBg     => dark ? const Color(0xFF14111A) : const Color(0xFFFDEBF4);
+  static Color get card       => dark ? const Color(0xFF221D2B) : Colors.white;
+  static Color get soft       => dark ? const Color(0xFF2C2636) : const Color(0xFFF8F3F8);
+  static Color get tint       => dark ? const Color(0xFF3A2447) : const Color(0xFFFCE4F1);
+  static Color get tintPurple => dark ? const Color(0xFF2E2340) : const Color(0xFFF3E8FF);
+  static Color get line       => dark ? const Color(0xFF3A3345) : const Color(0xFFF1E7EE);
+
+  static Color get text       => dark ? const Color(0xFFF4EEF8) : const Color(0xFF1A1A1A);
+  static Color get textSub    => dark ? const Color(0xFFC9C2D3) : const Color(0xFF55505A);
+  static Color get muted      => dark ? const Color(0xFFB8B1C2) : const Color(0xFF7A7389);
+
+  // status colours (text + soft background)
+  static Color get green      => dark ? const Color(0xFF4ADE80) : const Color(0xFF15803D);
+  static Color get greenBg    => dark ? const Color(0xFF16301F) : const Color(0xFFDCFCE7);
+  static Color get red        => dark ? const Color(0xFFF87171) : const Color(0xFFB91C1C);
+  static Color get redBg      => dark ? const Color(0xFF3A1B1E) : const Color(0xFFFEE2E2);
+  static Color get amber      => dark ? const Color(0xFFFBBF24) : const Color(0xFFB45309);
+  /// colour scheme for date / time pickers so they follow the dark / light switch
+  static ColorScheme picker(Color primary) => dark
+      ? ColorScheme.dark(primary: primary, onPrimary: Colors.white, surface: const Color(0xFF221D2B))
+      : ColorScheme.light(primary: primary, onPrimary: Colors.white, surface: Colors.white);
+  static Color get amberBg    => dark ? const Color(0xFF3A311A) : const Color(0xFFFFF3CD);
+}
+
 class AppTheme {
 
   /// Dark theme (used by screens that opt in to dark mode - see AppSettings.isDark)
@@ -51,15 +84,25 @@ class AppTheme {
         error: AppColors.error,
       ),
       appBarTheme: const AppBarTheme(backgroundColor: bg, foregroundColor: Colors.white, elevation: 0),
+      elevatedButtonTheme: ElevatedButtonThemeData(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.primaryPink,
+          foregroundColor: Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+          minimumSize: const Size(double.infinity, 54),
+          elevation: 0,
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+      ),
       bottomSheetTheme: const BottomSheetThemeData(backgroundColor: card),
       dividerColor: const Color(0xFF3A3345),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: const Color(0xFF2C2636),
-        border: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide.none),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide.none),
+        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(14)),
           borderSide: const BorderSide(color: AppColors.primaryPink, width: 1.5),
         ),
         labelStyle: const TextStyle(color: Color(0xFFB8B1C2), fontSize: 14),
@@ -85,19 +128,19 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.inputBg,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(14)),
           borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(14)),
           borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(14)),
           borderSide: const BorderSide(color: AppColors.primaryPink, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(14)),
           borderSide: const BorderSide(color: AppColors.error, width: 1.5),
         ),
         labelStyle: const TextStyle(color: AppColors.textGrey, fontSize: 14),
@@ -108,7 +151,7 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryPink,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
           minimumSize: const Size(double.infinity, 54),
           elevation: 0,
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
@@ -146,7 +189,7 @@ class GradientButton extends StatelessWidget {
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
           ),
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(14)),
           boxShadow: [
             BoxShadow(
               color: AppColors.primaryPink.withValues(alpha: 0.35),
@@ -269,7 +312,7 @@ class AppUi {
           duration: duration,
           backgroundColor: error ? AppColors.error : AppColors.success,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
           margin: const EdgeInsets.all(16),
         ),
       );

@@ -80,8 +80,8 @@ class ProductCard extends StatelessWidget {
         child: Container(
           width: width,
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.zero,
+            color: AppPal.card,
+            borderRadius: BorderRadius.all(Radius.circular(16)),
             boxShadow: [
               BoxShadow(color: _kPurple.withValues(alpha: 0.10), blurRadius: 16, offset: const Offset(0, 6)),
             ],
@@ -106,8 +106,8 @@ class ProductCard extends StatelessWidget {
                       Container(
                         color: Colors.white.withValues(alpha: 0.7),
                         alignment: Alignment.center,
-                        child: const Text('SOLD OUT',
-                            style: TextStyle(fontWeight: FontWeight.w900, color: AppColors.textDark, letterSpacing: 1)),
+                        child: Text('SOLD OUT',
+                            style: TextStyle(fontWeight: FontWeight.w900, color: AppPal.text, letterSpacing: 1)),
                       ),
                   ],
                 ),
@@ -130,8 +130,8 @@ class ProductCard extends StatelessWidget {
                         (p['name'] ?? '').toString(),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 13, height: 1.2, fontWeight: FontWeight.w700, color: AppColors.textDark),
+                        style: TextStyle(
+                            fontSize: 13, height: 1.2, fontWeight: FontWeight.w700, color: AppPal.text),
                       ),
                       const SizedBox(height: 3),
                       if (rating > 0)
@@ -187,7 +187,7 @@ class ProductCard extends StatelessWidget {
                               padding: const EdgeInsets.symmetric(horizontal: 10),
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(colors: [_kPink, _kPurple]),
-                                borderRadius: BorderRadius.zero,
+                                borderRadius: BorderRadius.all(Radius.circular(12)),
                               ),
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -216,7 +216,7 @@ class ProductCard extends StatelessWidget {
 
   Widget _chip(String t, Color bg) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.zero),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.all(Radius.circular(8))),
         child: Text(t, style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800)),
       );
 }
@@ -254,7 +254,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.zero),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.all(Radius.circular(8))),
         child: Text(text,
             style: TextStyle(fontSize: 10, letterSpacing: 0.7, fontWeight: FontWeight.w800, color: fg)),
       );
@@ -335,8 +335,8 @@ class BlogCard extends StatelessWidget {
         onTap: onTap,
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.zero,
+            color: AppPal.card,
+            borderRadius: BorderRadius.all(Radius.circular(16)),
             boxShadow: [BoxShadow(color: _pc2(post).withValues(alpha: 0.16), blurRadius: 18, offset: const Offset(0, 8))],
           ),
           clipBehavior: Clip.antiAlias,
@@ -362,7 +362,7 @@ class BlogCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                         decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.45), borderRadius: BorderRadius.zero),
+                            color: Colors.black.withValues(alpha: 0.45), borderRadius: BorderRadius.all(Radius.circular(8))),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -386,14 +386,14 @@ class BlogCard extends StatelessWidget {
                       Text((post['title'] ?? '').toString(),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                              fontSize: 16, height: 1.25, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                          style: TextStyle(
+                              fontSize: 16, height: 1.25, fontWeight: FontWeight.w800, color: AppPal.text)),
                       if (excerpt.isNotEmpty) ...[
                         const SizedBox(height: 5),
                         Text(excerpt,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12.5, height: 1.35, color: AppColors.textMuted)),
+                            style: TextStyle(fontSize: 12.5, height: 1.35, color: AppPal.muted)),
                       ],
                       const Spacer(),
                       Row(
@@ -408,8 +408,8 @@ class BlogCard extends StatelessWidget {
                                 Text(_authorOf(post),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                        fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+                                    style: TextStyle(
+                                        fontSize: 12, fontWeight: FontWeight.w700, color: AppPal.text)),
                                 Text(MatchFmt.ago(post['publishedAt']),
                                     maxLines: 1,
                                     style: const TextStyle(fontSize: 10.5, color: AppColors.textGrey)),
@@ -452,7 +452,7 @@ class BlogFeaturedCard extends StatelessWidget {
       child: Container(
         height: 260,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(14)),
           boxShadow: [BoxShadow(color: _pc2(post).withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 10))],
         ),
         clipBehavior: Clip.antiAlias,
@@ -539,15 +539,15 @@ class BlogRowCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.zero,
+          color: AppPal.card,
+          borderRadius: BorderRadius.all(Radius.circular(12)),
           boxShadow: [BoxShadow(color: _pc2(post).withValues(alpha: 0.08), blurRadius: 14, offset: const Offset(0, 5))],
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.all(Radius.circular(12)),
               child: SizedBox(
                 width: 104,
                 height: 112,
@@ -568,14 +568,14 @@ class BlogRowCard extends StatelessWidget {
                     Text((post['title'] ?? '').toString(),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            fontSize: 14.5, height: 1.25, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                        style: TextStyle(
+                            fontSize: 14.5, height: 1.25, fontWeight: FontWeight.w800, color: AppPal.text)),
                     if (excerpt.isNotEmpty) ...[
                       const SizedBox(height: 3),
                       Text(excerpt,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+                          style: TextStyle(fontSize: 11.5, color: AppPal.muted)),
                     ],
                     const Spacer(),
                     Row(

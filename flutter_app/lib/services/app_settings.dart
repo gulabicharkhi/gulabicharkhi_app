@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// App-wide Theme + Language settings (saved on the device).
@@ -36,6 +37,21 @@ class AppSettings extends ChangeNotifier {
   bool get isRtl => languages.firstWhere((l) => l.code == _lang, orElse: () => languages.first).rtl;
   Locale get locale => Locale(_lang);
 
+  /// Rebuild EVERY page that is currently open (Home, Shop, Matches, Profile ...) so they
+  /// all pick up the new theme / language immediately. Pages keep their state (nothing is recreated).
+  void _rebuildAllPages() {
+    SchedulerBinding.instance.addPostFrameCallback((_) {
+      final root = WidgetsBinding.instance.rootElement;
+      if (root == null) return;
+      void rebuild(Element e) {
+        e.markNeedsBuild();
+        e.visitChildren(rebuild);
+      }
+      root.visitChildren(rebuild);
+    });
+    SchedulerBinding.instance.scheduleFrame();
+  }
+
   Future<void> load() async {
     try {
       final p = await SharedPreferences.getInstance();
@@ -48,6 +64,7 @@ class AppSettings extends ChangeNotifier {
     if (code == _lang) return;
     _lang = code;
     notifyListeners();
+    _rebuildAllPages();
     try {
       (await SharedPreferences.getInstance()).setString(_kLang, code);
     } catch (_) {}
@@ -57,6 +74,7 @@ class AppSettings extends ChangeNotifier {
     if (value == _dark) return;
     _dark = value;
     notifyListeners();
+    _rebuildAllPages();
     try {
       (await SharedPreferences.getInstance()).setBool(_kDark, value);
     } catch (_) {}

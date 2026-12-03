@@ -39,11 +39,11 @@ class MatchStyle {
   static MatchStyle of(String status) {
     switch (status) {
       case 'live':
-        return const MatchStyle('LIVE', Color(0xFFB91C1C), Color(0xFFFEE2E2), Color(0xFFEF4444));
+        return MatchStyle('LIVE', AppPal.red, AppPal.redBg, Color(0xFFEF4444));
       case 'final':
         return const MatchStyle('FINAL', Color(0xFF3730A3), Color(0xFFE0E7FF), Color(0xFF6366F1));
       default: // pending / accepted
-        return const MatchStyle('UPCOMING', Color(0xFFB45309), Color(0xFFFFF3CD), Color(0xFFF59E0B));
+        return MatchStyle('UPCOMING', AppPal.amber, AppPal.amberBg, Color(0xFFF59E0B));
     }
   }
 }
@@ -57,7 +57,7 @@ class MatchStatusPill extends StatelessWidget {
     final s = MatchStyle.of(status);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(color: s.bg, borderRadius: BorderRadius.zero),
+      decoration: BoxDecoration(color: s.bg, borderRadius: BorderRadius.all(Radius.circular(8))),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -118,8 +118,8 @@ class MatchCard extends StatelessWidget {
         width: width,
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.zero,
+          color: AppPal.card,
+          borderRadius: BorderRadius.all(Radius.circular(16)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.05),
@@ -141,10 +141,10 @@ class MatchCard extends StatelessWidget {
                   const SizedBox(width: 2),
                   Text(
                     '$dist km',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textDark,
+                      color: AppPal.text,
                     ),
                   ),
                 ],
@@ -155,10 +155,10 @@ class MatchCard extends StatelessWidget {
               venue.isNotEmpty ? venue : 'Venue to be decided',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 19,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textDark,
+                color: AppPal.text,
               ),
             ),
             Text(
@@ -171,8 +171,8 @@ class MatchCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8F3F8),
-                borderRadius: BorderRadius.zero,
+                color: AppPal.soft,
+                borderRadius: BorderRadius.all(Radius.circular(16)),
               ),
               child: Row(
                 children: [
@@ -183,7 +183,7 @@ class MatchCard extends StatelessWidget {
                         width: 34,
                         height: 34,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                        decoration: BoxDecoration(color: AppPal.card, shape: BoxShape.circle),
                         child: const Text(
                           'VS',
                           style: TextStyle(
@@ -249,11 +249,11 @@ class MatchCard extends StatelessWidget {
         const SizedBox(height: 2),
         Text(
           score,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 30,
             height: 1.1,
             fontWeight: FontWeight.w800,
-            color: AppColors.textDark,
+            color: AppPal.text,
           ),
         ),
       ],

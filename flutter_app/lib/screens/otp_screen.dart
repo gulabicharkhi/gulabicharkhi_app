@@ -205,7 +205,7 @@ class _OtpScreenState extends State<OtpScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.bgPink,
+      backgroundColor: AppPal.pageBg,
       body: SafeArea(
         child: Column(
           children: [
@@ -220,8 +220,8 @@ class _OtpScreenState extends State<OtpScreen>
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.zero,
+                      color: AppPal.card,
+                      borderRadius: BorderRadius.all(Radius.circular(11)),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.06),
@@ -229,10 +229,10 @@ class _OtpScreenState extends State<OtpScreen>
                         ),
                       ],
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.arrow_back_ios_new,
                       size: 16,
-                      color: AppColors.textDark,
+                      color: AppPal.text,
                     ),
                   ),
                 ),
@@ -259,7 +259,7 @@ class _OtpScreenState extends State<OtpScreen>
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
-                        borderRadius: BorderRadius.zero,
+                        borderRadius: BorderRadius.all(Radius.circular(16)),
                         boxShadow: [
                           BoxShadow(
                             color: AppColors.primaryPurple.withValues(alpha: 0.35),
@@ -282,10 +282,10 @@ class _OtpScreenState extends State<OtpScreen>
                     // Title
                     RichText(
                       text: TextSpan(
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 28,
                           fontWeight: FontWeight.w800,
-                          color: AppColors.textDark,
+                          color: AppPal.text,
                         ),
                         children: [
                           TextSpan(text: widget.isReset ? 'Verify ' : 'Verify your '),
@@ -356,8 +356,8 @@ class _OtpScreenState extends State<OtpScreen>
                         _resendTimer > 0
                             ? Text(
                                 'Resend in ${_resendTimer}s',
-                                style: const TextStyle(
-                                  color: AppColors.textDark,
+                                style: TextStyle(
+                                  color: AppPal.text,
                                   fontSize: 13,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -428,14 +428,14 @@ class _OtpScreenState extends State<OtpScreen>
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E1),
-        borderRadius: BorderRadius.zero,
+        color: AppPal.amberBg,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
         border: Border.all(color: const Color(0xFFFFE082)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
               Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 18),
               SizedBox(width: 8),
@@ -445,7 +445,7 @@ class _OtpScreenState extends State<OtpScreen>
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
-                    color: AppColors.textDark,
+                    color: AppPal.text,
                   ),
                 ),
               ),
@@ -463,8 +463,8 @@ class _OtpScreenState extends State<OtpScreen>
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.zero,
+                  color: AppPal.card,
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -514,27 +514,27 @@ class _OtpScreenState extends State<OtpScreen>
           keyboardType: TextInputType.number,
           textAlign: TextAlign.center,
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w700,
-            color: AppColors.textDark,
+            color: AppPal.text,
           ),
           decoration: InputDecoration(
             counterText: '',
             contentPadding: EdgeInsets.zero,
             fillColor: _controllers[index].text.isNotEmpty
-                ? Colors.white
-                : const Color(0xFFF3D5E8),
+                ? AppPal.card
+                : AppPal.line,
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.all(Radius.circular(14)),
               borderSide: BorderSide.none,
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.all(Radius.circular(14)),
               borderSide: BorderSide.none,
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.all(Radius.circular(14)),
               borderSide: const BorderSide(color: AppColors.primaryPink, width: 2),
             ),
           ),

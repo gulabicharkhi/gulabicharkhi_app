@@ -227,7 +227,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
     final ok = res['success'] == true;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text((res['message'] ?? (ok ? 'Team joined!' : 'Could not join')).toString()),
-      backgroundColor: ok ? const Color(0xFF15803D) : Colors.redAccent,
+      backgroundColor: ok ? AppPal.green : Colors.redAccent,
       behavior: SnackBarBehavior.floating,
     ));
     if (ok) Navigator.pop(context, TeamService.asMap(res['team']));
@@ -283,7 +283,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPal.card,
         borderRadius: BorderRadius.circular(24),
       ),
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
@@ -308,8 +308,8 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
         // Team name
         Text(name,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-                fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF1A1A1A))),
+            style: TextStyle(
+                fontSize: 22, fontWeight: FontWeight.w900, color: AppPal.text)),
         const SizedBox(height: 4),
 
         // Location + members
@@ -330,7 +330,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
           decoration: BoxDecoration(
-            color: isFull ? const Color(0xFFFFEDED) : const Color(0xFFE6FAF0),
+            color: isFull ? AppPal.redBg : AppPal.greenBg,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Text(
@@ -338,7 +338,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
-              color: isFull ? Colors.redAccent : const Color(0xFF15803D),
+              color: isFull ? Colors.redAccent : AppPal.green,
             ),
           ),
         ),
@@ -348,7 +348,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           decoration: BoxDecoration(
-            color: const Color(0xFFFDE8F1),
+            color: AppPal.tint,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Text(
@@ -384,7 +384,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
             width: double.infinity,
             height: 52,
             decoration: BoxDecoration(
-              color: const Color(0xFFEEEEEE),
+              color: AppPal.line,
               borderRadius: BorderRadius.circular(14),
             ),
             alignment: Alignment.center,
@@ -406,15 +406,15 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
   Widget _errorCard() {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppPal.card,
         borderRadius: BorderRadius.circular(24),
       ),
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
       child: Column(children: [
         const Icon(Icons.link_off_rounded, size: 56, color: Color(0xFFCCCCCC)),
         const SizedBox(height: 14),
-        const Text('The link did not work',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFF1A1A1A))),
+        Text('The link did not work',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppPal.text)),
         const SizedBox(height: 8),
         Text(
           _error ?? 'The invite code is wrong or has expired.',

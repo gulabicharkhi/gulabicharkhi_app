@@ -60,7 +60,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                           'The free plan allows ${SubscriptionService.freeTeams}. '
                           'Pick a plan to create more.'
                           '${_current != null ? '\nCurrent plan: ${_current!.name} (${_current!.maxTeams} teams)' : ''}',
-                          style: const TextStyle(fontSize: 13, height: 1.4, color: AppColors.textDark),
+                          style: TextStyle(fontSize: 13, height: 1.4, color: AppPal.text),
                         ),
                       ),
                     ],
@@ -95,8 +95,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         margin: const EdgeInsets.only(bottom: 12),
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.zero,
+          color: AppPal.card,
+          borderRadius: BorderRadius.all(Radius.circular(16)),
           border: Border.all(color: on ? AppColors.primaryPink : Colors.transparent, width: 2),
           boxShadow: [
             BoxShadow(
@@ -121,8 +121,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                       Row(
                         children: [
                           Text(p.name,
-                              style: const TextStyle(
-                                  fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.textDark)),
+                              style: TextStyle(
+                                  fontSize: 18, fontWeight: FontWeight.w900, color: AppPal.text)),
                           if (p.popular) ...[
                             const SizedBox(width: 8),
                             const MiniPill('MOST POPULAR', fg: Colors.white, bg: AppColors.primaryPink),
@@ -153,7 +153,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                     const Icon(Icons.check_circle_rounded, size: 16, color: Color(0xFF16A34A)),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(perk, style: const TextStyle(fontSize: 13, color: AppColors.textDark)),
+                      child: Text(perk, style: TextStyle(fontSize: 13, color: AppPal.text)),
                     ),
                   ],
                 ),

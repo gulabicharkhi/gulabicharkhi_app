@@ -14,7 +14,7 @@ class TeamSetupScreen extends StatelessWidget {
   final bool fromDashboard;
   const TeamSetupScreen({super.key, this.fromDashboard = false});
 
-  static const _bg = Color(0xFFFDE8F1);
+  static Color get _bg => AppPal.pageBg;
 
   void _finish(BuildContext context, {bool joined = false}) {
     if (fromDashboard) {
@@ -66,13 +66,13 @@ class TeamSetupScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 14),
-                    const Text(
+                    Text(
                       'Pick one — start your own crew or hop into\nsomeone else\'s.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14.5,
                         height: 1.35,
-                        color: Color(0xFF55505A),
+                        color: AppPal.textSub,
                       ),
                     ),
                     const SizedBox(height: 32),
@@ -104,10 +104,10 @@ class TeamSetupScreen extends StatelessWidget {
                       style: TextButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                       ),
-                      child: const Text(
+                      child: Text(
                         'Skip for now',
                         style: TextStyle(
-                          color: Color(0xFF6B6570),
+                          color: AppPal.textSub,
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
                         ),
@@ -146,7 +146,7 @@ class _ActionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final titleColor = filled ? Colors.white : const Color(0xFF111111);
-    final subColor = filled ? Colors.white.withValues(alpha: 0.88) : const Color(0xFF6B6570);
+    final subColor = filled ? Colors.white.withValues(alpha: 0.88) : AppPal.textSub;
 
     return Material(
       color: Colors.transparent,
@@ -159,8 +159,8 @@ class _ActionCard extends StatelessWidget {
                   end: Alignment.centerRight,
                 )
               : null,
-          color: filled ? null : Colors.white,
-          borderRadius: BorderRadius.zero,
+          color: filled ? null : AppPal.card,
+          borderRadius: BorderRadius.all(Radius.circular(16)),
           boxShadow: [
             BoxShadow(
               color: (filled ? AppColors.primaryPink : Colors.black)
@@ -171,7 +171,7 @@ class _ActionCard extends StatelessWidget {
           ],
         ),
         child: InkWell(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(12)),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
@@ -183,8 +183,8 @@ class _ActionCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: filled
                         ? Colors.white.withValues(alpha: 0.25)
-                        : const Color(0xFFF1E4FB),
-                    borderRadius: BorderRadius.zero,
+                        : AppPal.tintPurple,
+                    borderRadius: BorderRadius.all(Radius.circular(13)),
                   ),
                   child: Icon(
                     icon,

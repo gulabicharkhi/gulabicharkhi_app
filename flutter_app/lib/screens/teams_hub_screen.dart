@@ -130,7 +130,7 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
                           team: t,
                           onTap: () => _go(TeamDetailScreen(teamId: t['id'].toString())),
                           trailing: t['isCaptain'] == true
-                              ? const MiniPill('Captain', fg: AppColors.primaryPink, bg: Color(0xFFFCE4F1))
+                              ? MiniPill('Captain', fg: AppColors.primaryPink, bg: AppPal.tint)
                               : const Icon(Icons.chevron_right_rounded, color: AppColors.textGrey),
                         )),
                   if (_pending.isNotEmpty) ...[
@@ -176,7 +176,7 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.all(Radius.circular(14)),
             boxShadow: [
               BoxShadow(
                 color: colors.first.withValues(alpha: 0.28),
@@ -192,7 +192,7 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
                 height: 44,
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 child: Icon(icon, color: Colors.white, size: 24),
               ),

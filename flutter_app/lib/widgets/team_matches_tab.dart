@@ -89,13 +89,13 @@ class _TeamMatchesTabState extends State<TeamMatchesTab> {
     // Score color: W=green, L=red/pink, T=purple, no result=dark
     final Color scoreColor;
     if (result == 'W') {
-      scoreColor = const Color(0xFF15803D);
+      scoreColor = AppPal.green;
     } else if (result == 'L') {
       scoreColor = AppColors.primaryPink;
     } else if (result == 'T') {
       scoreColor = const Color(0xFF8E3FD6);
     } else {
-      scoreColor = AppColors.textDark;
+      scoreColor = AppPal.text;
     }
 
     final myCuts = m['myCuts'] ?? 0;
@@ -120,7 +120,7 @@ class _TeamMatchesTabState extends State<TeamMatchesTab> {
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(
                         color: MatchStyle.of(status).bg,
-                        borderRadius: BorderRadius.zero,
+                        borderRadius: BorderRadius.all(Radius.circular(8)),
                       ),
                       child: Text(
                         MatchStyle.of(status).label,
@@ -136,10 +136,10 @@ class _TeamMatchesTabState extends State<TeamMatchesTab> {
                       'vs $opp',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textDark,
+                        color: AppPal.text,
                       ),
                     ),
                     if (sub.isNotEmpty)

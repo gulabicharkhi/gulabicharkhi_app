@@ -114,7 +114,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -123,8 +123,8 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
             Text(
               '${team?['name'] ?? 'Your team'} is ready!',
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                  fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.textDark),
+              style: TextStyle(
+                  fontSize: 20, fontWeight: FontWeight.w800, color: AppPal.text),
             ),
             const SizedBox(height: 4),
             const Text(
@@ -136,8 +136,8 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
             Container(
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
               decoration: BoxDecoration(
-                color: const Color(0xFFFCEFF6),
-                borderRadius: BorderRadius.zero,
+                color: AppPal.tint,
+                borderRadius: BorderRadius.all(Radius.circular(12)),
                 border: Border.all(color: AppColors.primaryPink.withValues(alpha: 0.4)),
               ),
               child: Row(
@@ -283,8 +283,8 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('MAX MEMBERS: $_max',
-              style: const TextStyle(
-                  fontSize: 11.5, letterSpacing: 0.8, fontWeight: FontWeight.w800, color: Color(0xFF6B6570))),
+              style: TextStyle(
+                  fontSize: 11.5, letterSpacing: 0.8, fontWeight: FontWeight.w800, color: AppPal.textSub)),
           Row(
             children: [
               _stepBtn(Icons.remove_rounded, _max > min ? () => setState(() => _max--) : null),
@@ -314,8 +314,8 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
           width: 34,
           height: 34,
           decoration: BoxDecoration(
-            color: const Color(0xFFFCE4F1),
-            borderRadius: BorderRadius.zero,
+            color: AppPal.tint,
+            borderRadius: BorderRadius.all(Radius.circular(10)),
           ),
           child: Icon(icon,
               size: 18, color: onTap == null ? AppColors.textGrey : AppColors.primaryPink),
@@ -327,8 +327,8 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
         child: Text.rich(
           TextSpan(
             text: t.toUpperCase(),
-            style: const TextStyle(
-                fontSize: 11.5, letterSpacing: 0.8, fontWeight: FontWeight.w800, color: Color(0xFF6B6570)),
+            style: TextStyle(
+                fontSize: 11.5, letterSpacing: 0.8, fontWeight: FontWeight.w800, color: AppPal.textSub),
             children: required
                 ? const [TextSpan(text: ' *', style: TextStyle(color: AppColors.primaryPink))]
                 : null,
@@ -344,6 +344,6 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
   InputDecoration _dec(String hint) => InputDecoration(
         hintText: hint,
         counterText: '',
-        fillColor: Colors.white,
+        fillColor: AppPal.card,
       );
 }

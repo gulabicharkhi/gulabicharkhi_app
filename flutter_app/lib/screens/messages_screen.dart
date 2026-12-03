@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/hub_service.dart';
 import '../widgets/hub_widgets.dart';
+import '../utils/app_theme.dart';
 
 /// Menu > Direct Messages: conversation list + start a new chat
 class MessagesScreen extends StatefulWidget {
@@ -99,7 +100,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       if (unread > 0)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(color: Hub.pink, borderRadius: BorderRadius.zero),
+                          decoration: BoxDecoration(color: Hub.pink, borderRadius: BorderRadius.all(Radius.circular(8))),
                           child: Text('$unread', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
                         ),
                     ]),
@@ -307,8 +308,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
                     decoration: BoxDecoration(
                       gradient: mine ? const LinearGradient(colors: [Hub.pink, Hub.purple]) : null,
-                      color: mine ? null : Colors.white,
-                      borderRadius: BorderRadius.zero,
+                      color: mine ? null : AppPal.card,
+                      borderRadius: BorderRadius.all(Radius.circular(14)),
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                       Text((m['text'] ?? '').toString(), style: TextStyle(color: mine ? Colors.white : Hub.dark, fontSize: 14.5)),

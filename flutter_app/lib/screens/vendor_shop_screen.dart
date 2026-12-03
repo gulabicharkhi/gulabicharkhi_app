@@ -103,11 +103,11 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                     width: 40,
                     height: 40,
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.zero,
+                      color: AppPal.card,
+                      borderRadius: BorderRadius.all(Radius.circular(11)),
                     ),
-                    child: const Icon(Icons.arrow_back_ios_new_rounded,
-                        size: 18, color: AppColors.textDark),
+                    child: Icon(Icons.arrow_back_ios_new_rounded,
+                        size: 18, color: AppPal.text),
                   ),
                 ),
               ],
@@ -159,7 +159,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
               margin: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.zero,
+                borderRadius: BorderRadius.all(Radius.circular(12)),
               ),
               child: const Icon(Icons.arrow_back_ios_new_rounded,
                   size: 18, color: Colors.white),
@@ -213,7 +213,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                         width: 56,
                         height: 56,
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: AppPal.card,
                           shape: BoxShape.circle,
                           border:
                               Border.all(color: Colors.white, width: 2.5),
@@ -258,7 +258,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
         // ── Shop meta info ─────────────────────────────────────────────
         SliverToBoxAdapter(
           child: Container(
-            color: Colors.white,
+            color: AppPal.card,
             padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,9 +271,9 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                             .withValues(alpha: 0.8)),
                     const SizedBox(width: 4),
                     Text(city,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textMuted)),
+                            color: AppPal.muted)),
                     const SizedBox(width: 16),
                   ],
                   if (rating > 0) ...[
@@ -282,17 +282,17 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                     const SizedBox(width: 4),
                     Text(
                         '${rating.toStringAsFixed(1)} ($ratingCount reviews)',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 13,
-                            color: AppColors.textMuted)),
+                            color: AppPal.muted)),
                   ],
                 ]),
                 if (description.isNotEmpty) ...[
                   const SizedBox(height: 10),
                   Text(description,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 13.5,
-                          color: AppColors.textDark,
+                          color: AppPal.text,
                           height: 1.5)),
                 ],
               ],
@@ -325,15 +325,15 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                               Color(0xFFA64CF5)
                             ])
                           : null,
-                      color: sel ? null : Colors.white,
-                      borderRadius: BorderRadius.zero,
+                      color: sel ? null : AppPal.card,
+                      borderRadius: BorderRadius.all(Radius.circular(16)),
                     ),
                     child: Text(
                       _cats[i][1],
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: sel ? Colors.white : AppColors.textMuted,
+                        color: sel ? Colors.white : AppPal.muted,
                       ),
                     ),
                   ),

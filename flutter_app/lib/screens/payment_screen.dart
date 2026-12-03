@@ -97,15 +97,15 @@ class _PaymentScreenState extends State<PaymentScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 6),
             const Icon(Icons.check_circle_rounded, color: Color(0xFF16A34A), size: 64),
             const SizedBox(height: 12),
-            const Text('Payment successful',
-                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: AppColors.textDark)),
+            Text('Payment successful',
+                style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: AppPal.text)),
             const SizedBox(height: 6),
             Text(
               '${widget.plan.name} plan is active.\nYou can now create up to ${widget.plan.maxTeams} teams.',
@@ -174,13 +174,13 @@ class _PaymentScreenState extends State<PaymentScreen> {
                     style: TextStyle(
                         fontSize: bold ? 15 : 13.5,
                         fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
-                        color: AppColors.textDark)),
+                        color: AppPal.text)),
               ),
               Text(r,
                   style: TextStyle(
                       fontSize: bold ? 17 : 13.5,
                       fontWeight: bold ? FontWeight.w900 : FontWeight.w600,
-                      color: bold ? AppColors.primaryPink : AppColors.textDark)),
+                      color: bold ? AppColors.primaryPink : AppPal.text)),
             ],
           ),
         );
@@ -194,7 +194,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 height: 44,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(colors: kTeamHeaderColors),
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 child: const Icon(Icons.workspace_premium_rounded, color: Colors.white),
               ),
@@ -204,8 +204,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('${widget.plan.name} plan',
-                        style: const TextStyle(
-                            fontSize: 16, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                        style: TextStyle(
+                            fontSize: 16, fontWeight: FontWeight.w800, color: AppPal.text)),
                     Text('Up to ${widget.plan.maxTeams} teams • 1 month',
                         style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
                   ],
@@ -231,8 +231,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
         margin: const EdgeInsets.only(bottom: 8),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.zero,
+          color: AppPal.card,
+          borderRadius: BorderRadius.all(Radius.circular(12)),
           border: Border.all(color: on ? AppColors.primaryPink : Colors.transparent, width: 1.6),
         ),
         child: Row(
@@ -244,8 +244,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
-                      style: const TextStyle(
-                          fontSize: 14.5, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+                      style: TextStyle(
+                          fontSize: 14.5, fontWeight: FontWeight.w700, color: AppPal.text)),
                   Text(sub, style: const TextStyle(fontSize: 11.5, color: AppColors.textGrey)),
                 ],
               ),
@@ -261,26 +261,26 @@ class _PaymentScreenState extends State<PaymentScreen> {
   InputDecoration _dec(String hint) => InputDecoration(
         hintText: hint,
         filled: true,
-        fillColor: AppColors.fieldFill,
+        fillColor: AppPal.soft,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: const BorderSide(color: AppColors.fieldBorder),
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+          borderSide: BorderSide(color: AppPal.line),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.zero,
-          borderSide: const BorderSide(color: AppColors.fieldBorder),
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+          borderSide: BorderSide(color: AppPal.line),
         ),
       );
 
   Widget _methodForm() {
-    const style = TextStyle(fontSize: 14.5, color: AppColors.textDark);
+    final style = TextStyle(fontSize: 14.5, color: AppPal.text);
     switch (_method) {
       case 'upi':
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('UPI ID',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
+            Text('UPI ID',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppPal.muted)),
             const SizedBox(height: 6),
             TextField(
               controller: _upi,
@@ -339,8 +339,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text('Select your bank',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppColors.textMuted)),
+            Text('Select your bank',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppPal.muted)),
             const SizedBox(height: 6),
             DropdownButtonFormField<String>(
               value: _bank,

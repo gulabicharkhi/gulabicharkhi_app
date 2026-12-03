@@ -52,7 +52,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: res['success'] == true ? AppColors.textDark : AppColors.error,
+      backgroundColor: res['success'] == true ? AppPal.text : AppColors.error,
       content: Text((res['message'] ?? (res['success'] == true ? 'Registered' : 'Failed')).toString()),
     ));
     if (res['success'] == true) _load(silent: true);
@@ -69,9 +69,9 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
         padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: Container(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
-          decoration: const BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.zero,
+          decoration: BoxDecoration(
+            color: AppPal.card,
+            borderRadius: BorderRadius.all(Radius.circular(16)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -97,7 +97,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(colors: kTeamHeaderColors),
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: BorderRadius.all(Radius.circular(14)),
                   ),
                   child: const Text('Submit request',
                       style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 15)),
@@ -118,7 +118,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: res['success'] == true ? AppColors.textDark : AppColors.error,
+      backgroundColor: res['success'] == true ? AppPal.text : AppColors.error,
       content: Text((res['message'] ?? 'Done').toString()),
     ));
     if (res['success'] == true) _load(silent: true);
@@ -131,7 +131,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
       body: Stack(
         children: [
           DefaultTextStyle.merge(
-            style: const TextStyle(color: AppColors.textDark),
+            style: TextStyle(color: AppPal.text),
             child: Column(
             children: [
               const GradientHeader(
@@ -153,7 +153,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                               const SizedBox(height: 80),
                               Text(_error!,
                                   textAlign: TextAlign.center,
-                                  style: const TextStyle(color: AppColors.textMuted, fontSize: 14)),
+                                  style: TextStyle(color: AppPal.muted, fontSize: 14)),
                               TextButton(
                                   onPressed: _load,
                                   child: const Text('Retry', style: TextStyle(color: AppColors.primaryPink))),
@@ -186,8 +186,8 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                   margin: const EdgeInsets.symmetric(horizontal: 32),
                   padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
                   decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.zero,
+                    color: AppPal.card,
+                    borderRadius: BorderRadius.all(Radius.circular(16)),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.18),
@@ -207,17 +207,17 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
-                          borderRadius: BorderRadius.zero,
+                          borderRadius: BorderRadius.all(Radius.circular(14)),
                         ),
                         child: const Icon(Icons.rocket_launch_rounded,
                             color: Colors.white, size: 36),
                       ),
                       const SizedBox(height: 20),
-                      const Text('Coming Soon',
+                      Text('Coming Soon',
                           style: TextStyle(
                               fontSize: 26,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFF1A1A1A))),
+                              color: AppPal.text)),
                       const SizedBox(height: 10),
                       const Text(
                         'Associations',
@@ -240,8 +240,8 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFDE8F1),
-                          borderRadius: BorderRadius.zero,
+                          color: AppPal.tint,
+                          borderRadius: BorderRadius.all(Radius.circular(12)),
                         ),
                         child: const Text(
                           '🪁  Stay tuned!',
@@ -265,7 +265,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
   Widget _empty(String t) => Container(
         padding: const EdgeInsets.all(18),
         margin: const EdgeInsets.only(bottom: 8),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
+        decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -273,8 +273,8 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
             const SizedBox(width: 8),
             Flexible(
               child: Text(t,
-                  style: const TextStyle(
-                      color: AppColors.textMuted, fontSize: 13.5, fontWeight: FontWeight.w600)),
+                  style: TextStyle(
+                      color: AppPal.muted, fontSize: 13.5, fontWeight: FontWeight.w600)),
             ),
           ],
         ),
@@ -287,7 +287,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
       decoration: BoxDecoration(
         gradient: const LinearGradient(
             colors: [Color(0xFFA64CF5), Color(0xFFE93D95)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.all(Radius.circular(20)),
         boxShadow: [BoxShadow(color: AppColors.primaryPink.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))],
       ),
       child: Row(
@@ -295,7 +295,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
           Container(
             width: 52,
             height: 52,
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.zero),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.all(Radius.circular(15))),
             child: const Icon(Icons.verified_user_rounded, color: Colors.white, size: 28),
           ),
           const SizedBox(width: 14),
@@ -330,8 +330,8 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        color: AppPal.card,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4))],
       ),
       child: Row(
@@ -339,7 +339,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
           Container(
             width: 48,
             height: 48,
-            decoration: BoxDecoration(color: const Color(0xFFF3E8FF), borderRadius: BorderRadius.zero),
+            decoration: BoxDecoration(color: AppPal.tintPurple, borderRadius: BorderRadius.all(Radius.circular(13))),
             child: const Icon(Icons.account_balance_rounded, color: Color(0xFF7C3AED)),
           ),
           const SizedBox(width: 12),
@@ -350,12 +350,12 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                 Text((a['name'] ?? '').toString(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppPal.text)),
                 if (loc.isNotEmpty)
                   Text(loc, style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
                 const SizedBox(height: 3),
                 Text('${a['memberCount'] ?? 0} members • ${a['sanctionedEvents'] ?? 0} events',
-                    style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+                    style: TextStyle(fontSize: 11.5, color: AppPal.muted)),
               ],
             ),
           ),
@@ -363,7 +363,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
             onTap: () => _becomeMember(a),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(color: const Color(0xFFFCE4F1), borderRadius: BorderRadius.zero),
+              decoration: BoxDecoration(color: AppPal.tint, borderRadius: BorderRadius.all(Radius.circular(12))),
               child: const Text('Join',
                   style: TextStyle(color: AppColors.primaryPink, fontWeight: FontWeight.w800, fontSize: 12.5)),
             ),
@@ -386,13 +386,13 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
+      decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
       child: Row(
         children: [
           Container(
             width: 48,
             height: 52,
-            decoration: BoxDecoration(color: const Color(0xFFFCE4F1), borderRadius: BorderRadius.zero),
+            decoration: BoxDecoration(color: AppPal.tint, borderRadius: BorderRadius.all(Radius.circular(16))),
             child: const Icon(Icons.emoji_events_rounded, color: AppColors.primaryPink),
           ),
           const SizedBox(width: 12),
@@ -403,8 +403,8 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                 Text((t['title'] ?? '').toString(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                        fontSize: 14.5, fontWeight: FontWeight.w800, color: AppColors.textDark)),
+                    style: TextStyle(
+                        fontSize: 14.5, fontWeight: FontWeight.w800, color: AppPal.text)),
                 Text(
                   [MatchFmt.when(t['date']), (t['venue'] ?? '').toString()]
                       .where((e) => e.isNotEmpty)
@@ -418,13 +418,13 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.zero),
+                        color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.all(Radius.circular(8))),
                     child: Text(label,
                         style: TextStyle(color: color, fontSize: 10.5, fontWeight: FontWeight.w800)),
                   ),
                   const SizedBox(width: 8),
                   Text('${t['registeredCount'] ?? 0} teams',
-                      style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted)),
+                      style: TextStyle(fontSize: 11.5, color: AppPal.muted)),
                 ]),
               ],
             ),
@@ -436,7 +436,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(colors: kTeamHeaderColors),
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: BorderRadius.all(Radius.circular(14)),
                 ),
                 child: const Text('Register',
                     style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12)),
@@ -451,21 +451,21 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
     final content = (r['content'] ?? '').toString();
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.zero),
+      decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
       clipBehavior: Clip.antiAlias,
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           iconColor: AppColors.primaryPink,
-          textColor: AppColors.textDark,
-          collapsedTextColor: AppColors.textDark,
+          textColor: AppPal.text,
+          collapsedTextColor: AppPal.text,
           collapsedIconColor: AppColors.textGrey,
           tilePadding: const EdgeInsets.symmetric(horizontal: 14),
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
           leading: const Icon(Icons.menu_book_rounded, color: AppColors.primaryPurple, size: 20),
           title: Text((r['title'] ?? '').toString(),
-              style: const TextStyle(
-                  fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.textDark)),
+              style: TextStyle(
+                  fontSize: 14, fontWeight: FontWeight.w700, color: AppPal.text)),
           children: [
             Align(
               alignment: Alignment.centerLeft,

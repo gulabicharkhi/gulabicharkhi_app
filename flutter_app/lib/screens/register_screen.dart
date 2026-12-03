@@ -153,8 +153,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text('Already have an account? ',
-                          style: TextStyle(color: AppColors.textMuted, fontSize: 14)),
+                      Text('Already have an account? ',
+                          style: TextStyle(color: AppPal.muted, fontSize: 14)),
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => Navigator.maybePop(context),

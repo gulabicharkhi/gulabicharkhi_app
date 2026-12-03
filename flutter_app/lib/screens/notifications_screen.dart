@@ -4,6 +4,7 @@ import 'battle_arena_screen.dart';
 import 'match_detail_screen.dart';
 import 'messages_screen.dart';
 import 'tournament_hub_screen.dart';
+import '../utils/app_theme.dart';
 
 /// In-app notification list (bell icon on the dashboard).
 /// A challenge notification opens the match, where the opponent captain gets Accept / Decline.
@@ -107,7 +108,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget build(BuildContext context) {
     final hasUnread = _items.any((n) => n['read'] != true);
     return Scaffold(
-      backgroundColor: const Color(0xFFFDEBF4),
+      backgroundColor: AppPal.pageBg,
       appBar: AppBar(
         backgroundColor: _pink,
         foregroundColor: Colors.white,
@@ -172,8 +173,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: unread ? Colors.white : Colors.white.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.zero,
+                color: unread ? AppPal.card : Colors.white.withValues(alpha: 0.7),
+                borderRadius: BorderRadius.all(Radius.circular(12)),
                 border: unread ? Border.all(color: _pink.withValues(alpha: 0.35)) : null,
               ),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -193,10 +194,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         style: TextStyle(
                             fontSize: 14,
                             fontWeight: unread ? FontWeight.w900 : FontWeight.w700,
-                            color: const Color(0xFF1A1A1A))),
+                            color: AppPal.text)),
                     const SizedBox(height: 2),
                     Text((n['body'] ?? '').toString(),
-                        style: const TextStyle(fontSize: 12.5, color: Color(0xFF555555))),
+                        style: TextStyle(fontSize: 12.5, color: AppPal.textSub)),
                     const SizedBox(height: 4),
                     Text(_ago(n['createdAt']),
                         style: const TextStyle(fontSize: 11, color: Color(0xFF9E9E9E))),

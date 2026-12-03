@@ -42,8 +42,8 @@ class _ComingSoonOverlay extends StatelessWidget {
             margin: const EdgeInsets.symmetric(horizontal: 32),
             padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
             decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.zero,
+              color: AppPal.card,
+              borderRadius: BorderRadius.all(Radius.circular(16)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.18),
@@ -64,17 +64,17 @@ class _ComingSoonOverlay extends StatelessWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: BorderRadius.all(Radius.circular(14)),
                   ),
                   child: const Icon(Icons.rocket_launch_rounded,
                       color: Colors.white, size: 36),
                 ),
                 const SizedBox(height: 20),
-                const Text('Coming Soon',
+                Text('Coming Soon',
                     style: TextStyle(
                         fontSize: 26,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFF1A1A1A))),
+                        color: AppPal.text)),
                 const SizedBox(height: 10),
                 Text(
                   title,
@@ -97,8 +97,8 @@ class _ComingSoonOverlay extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFDE8F1),
-                    borderRadius: BorderRadius.zero,
+                    color: AppPal.tint,
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
                   ),
                   child: const Text(
                     '🪁  Stay tuned!',
@@ -156,7 +156,7 @@ class _ShopScreenState extends State<ShopScreen>
                       height: 40,
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.zero,
+                        borderRadius: BorderRadius.all(Radius.circular(11)),
                       ),
                       child: const Icon(Icons.inventory_2_outlined,
                           color: Colors.white, size: 21),
@@ -168,11 +168,11 @@ class _ShopScreenState extends State<ShopScreen>
               ),
               // Sub-tab bar
               Container(
-                color: Colors.white,
+                color: AppPal.card,
                 child: TabBar(
                   controller: _tabCtrl,
                   labelColor: AppColors.primaryPink,
-                  unselectedLabelColor: AppColors.textMuted,
+                  unselectedLabelColor: AppPal.muted,
                   indicatorColor: AppColors.primaryPink,
                   indicatorWeight: 2.5,
                   labelStyle: const TextStyle(
@@ -290,15 +290,15 @@ class _ProductsTabState extends State<_ProductsTab>
                         ? const LinearGradient(
                             colors: [Color(0xFFE93D95), Color(0xFFA64CF5)])
                         : null,
-                    color: sel ? null : Colors.white,
-                    borderRadius: BorderRadius.zero,
+                    color: sel ? null : AppPal.card,
+                    borderRadius: BorderRadius.all(Radius.circular(16)),
                   ),
                   child: Text(
                     _cats[i][1],
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: sel ? Colors.white : AppColors.textMuted,
+                      color: sel ? Colors.white : AppPal.muted,
                     ),
                   ),
                 ),
@@ -442,7 +442,7 @@ class _ShopsTabState extends State<_ShopsTab>
     if (_shops.isEmpty) {
       return ListView(
           padding: const EdgeInsets.all(30),
-          children: const [
+          children: [
             SizedBox(height: 100),
             Icon(Icons.storefront_outlined,
                 size: 56, color: Color(0xFFE0C8F0)),
@@ -452,7 +452,7 @@ class _ShopsTabState extends State<_ShopsTab>
                 style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
-                    color: AppColors.textDark)),
+                    color: AppPal.text)),
             SizedBox(height: 6),
             Text('Vendor shops will appear here once approved.',
                 textAlign: TextAlign.center,
@@ -510,8 +510,8 @@ class _ShopCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.only(bottom: 14),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.zero,
+          color: AppPal.card,
+          borderRadius: BorderRadius.all(Radius.circular(16)),
           boxShadow: [
             BoxShadow(
               color: _c(0).withValues(alpha: 0.08),
@@ -530,7 +530,7 @@ class _ShopCard extends StatelessWidget {
                 gradient:
                     LinearGradient(colors: [_c(0), _c(1)]),
                 borderRadius: const BorderRadius.vertical(
-                    top: Radius.zero),
+                    top: Radius.circular(18)),
               ),
               child: Stack(
                 clipBehavior: Clip.none,
@@ -538,7 +538,7 @@ class _ShopCard extends StatelessWidget {
                   if (shop['banner']?.toString().isNotEmpty == true)
                     ClipRRect(
                       borderRadius: const BorderRadius.vertical(
-                          top: Radius.zero),
+                          top: Radius.circular(18)),
                       child: Image.network(
                         shop['banner'].toString(),
                         width: double.infinity,
@@ -555,7 +555,7 @@ class _ShopCard extends StatelessWidget {
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: AppPal.card,
                         shape: BoxShape.circle,
                         border: Border.all(
                             color: Colors.white, width: 2),
@@ -584,7 +584,7 @@ class _ShopCard extends StatelessWidget {
                             horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.zero,
+                          borderRadius: BorderRadius.all(Radius.circular(8)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -593,10 +593,10 @@ class _ShopCard extends StatelessWidget {
                                 color: Color(0xFFFFB800), size: 14),
                             const SizedBox(width: 3),
                             Text(rating.toStringAsFixed(1),
-                                style: const TextStyle(
+                                style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
-                                    color: AppColors.textDark)),
+                                    color: AppPal.text)),
                           ],
                         ),
                       ),
@@ -615,14 +615,14 @@ class _ShopCard extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(name,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
-                                color: AppColors.textDark)),
+                                color: AppPal.text)),
                       ),
                       Icon(Icons.arrow_forward_ios_rounded,
                           size: 14,
-                          color: AppColors.textMuted
+                          color: AppPal.muted
                               .withValues(alpha: 0.7)),
                     ],
                   ),
@@ -644,9 +644,9 @@ class _ShopCard extends StatelessWidget {
                               .withValues(alpha: 0.7)),
                       const SizedBox(width: 3),
                       Text(city,
-                          style: const TextStyle(
+                          style: TextStyle(
                               fontSize: 12,
-                              color: AppColors.textMuted)),
+                              color: AppPal.muted)),
                       const SizedBox(width: 10),
                     ],
                     Icon(Icons.inventory_2_outlined,
@@ -655,9 +655,9 @@ class _ShopCard extends StatelessWidget {
                             .withValues(alpha: 0.7)),
                     const SizedBox(width: 3),
                     Text('$productCount products',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 12,
-                            color: AppColors.textMuted)),
+                            color: AppPal.muted)),
                   ]),
                   // Preview products row
                   if (previews.isNotEmpty) ...[
@@ -692,12 +692,12 @@ class _ShopCard extends StatelessWidget {
                                     pc0.withValues(alpha: 0.15),
                                     pc0.withValues(alpha: 0.08)
                                   ]),
-                              borderRadius: BorderRadius.zero,
+                              borderRadius: BorderRadius.all(Radius.circular(16)),
                             ),
                             child: img.isNotEmpty
                                 ? ClipRRect(
                                     borderRadius:
-                                        BorderRadius.zero,
+                                        BorderRadius.all(Radius.circular(16)),
                                     child: Image.network(img,
                                         fit: BoxFit.cover,
                                         errorBuilder: (_, __, ___) =>

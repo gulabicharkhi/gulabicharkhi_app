@@ -14,7 +14,7 @@ class AuthBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.bgPink,
+      backgroundColor: AppPal.pageBg,
       body: Stack(
         children: [
           // top-right pink glow
@@ -84,18 +84,18 @@ class AuthBackButton extends StatelessWidget {
       child: Align(
         alignment: Alignment.centerLeft,
         child: Material(
-          color: Colors.white,
+          color: AppPal.card,
           elevation: 0,
           shadowColor: Colors.black12,
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(16)),
           child: InkWell(
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.all(Radius.circular(12)),
             onTap: () => Navigator.maybePop(context),
             child: Container(
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.zero,
+                borderRadius: BorderRadius.all(Radius.circular(12)),
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.primaryPink.withValues(alpha: 0.10),
@@ -104,8 +104,8 @@ class AuthBackButton extends StatelessWidget {
                   ),
                 ],
               ),
-              child: const Icon(Icons.arrow_back_ios_new_rounded,
-                  size: 16, color: AppColors.textDark),
+              child: Icon(Icons.arrow_back_ios_new_rounded,
+                  size: 16, color: AppPal.text),
             ),
           ),
         ),
@@ -139,11 +139,11 @@ class AuthTitle extends StatelessWidget {
           children: [
             Text(
               '$first ',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 30,
                 fontWeight: FontWeight.w800,
                 letterSpacing: -0.8,
-                color: AppColors.textDark,
+                color: AppPal.text,
               ),
             ),
             ShaderMask(
@@ -167,11 +167,11 @@ class AuthTitle extends StatelessWidget {
         Text(
           subtitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14.5,
             height: 1.45,
             fontWeight: FontWeight.w400,
-            color: AppColors.textMuted,
+            color: AppPal.muted,
           ),
         ),
       ],
@@ -192,8 +192,8 @@ class AuthCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        color: AppPal.card,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
         border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
         boxShadow: [
           BoxShadow(
@@ -252,7 +252,7 @@ class _AuthFieldState extends State<AuthField> {
   bool _obscure = true;
 
   OutlineInputBorder _border(Color c, [double w = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.all(Radius.circular(14)),
         borderSide: BorderSide(color: c, width: w),
       );
 
@@ -265,10 +265,10 @@ class _AuthFieldState extends State<AuthField> {
           padding: const EdgeInsets.only(left: 2, bottom: 7),
           child: Text(
             widget.label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w600,
-              color: AppColors.textDark,
+              color: AppPal.text,
             ),
           ),
         ),
@@ -281,10 +281,10 @@ class _AuthFieldState extends State<AuthField> {
           obscureText: widget.isPassword && _obscure,
           onFieldSubmitted: widget.onSubmitted,
           cursorColor: AppColors.primaryPink,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w500,
-            color: AppColors.textDark,
+            color: AppPal.text,
           ),
           decoration: InputDecoration(
             hintText: widget.hint,
@@ -294,7 +294,7 @@ class _AuthFieldState extends State<AuthField> {
               color: Color(0xFFB4ABC0),
             ),
             filled: true,
-            fillColor: AppColors.fieldFill,
+            fillColor: AppPal.soft,
             contentPadding:
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             prefixIcon: widget.icon == null
@@ -313,8 +313,8 @@ class _AuthFieldState extends State<AuthField> {
                     ),
                   )
                 : null,
-            border: _border(AppColors.fieldBorder),
-            enabledBorder: _border(AppColors.fieldBorder),
+            border: _border(AppPal.line),
+            enabledBorder: _border(AppPal.line),
             focusedBorder: _border(AppColors.primaryPink, 1.6),
             errorBorder: _border(AppColors.error),
             focusedErrorBorder: _border(AppColors.error, 1.6),
@@ -345,7 +345,7 @@ class AuthBadge extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.all(Radius.circular(14)),
         boxShadow: [
           BoxShadow(
             color: AppColors.primaryPink.withValues(alpha: 0.35),

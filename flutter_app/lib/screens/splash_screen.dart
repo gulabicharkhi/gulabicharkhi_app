@@ -210,7 +210,7 @@ class _SplashScreenState extends State<SplashScreen> {
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.zero,
+                      borderRadius: BorderRadius.all(Radius.circular(12)),
                     ),
                     child: const Text('Skip',
                         style: TextStyle(
@@ -247,8 +247,8 @@ class _SplashScreenState extends State<SplashScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 22),
                     decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.zero,
+                      color: AppPal.card,
+                      borderRadius: BorderRadius.all(Radius.circular(16)),
                     ),
                     child: Image.asset(
                       'assets/images/logo.png',

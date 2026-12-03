@@ -62,9 +62,9 @@ class _WeatherSheetState extends State<WeatherSheet> {
     final maxH = MediaQuery.of(context).size.height * 0.88;
     return Container(
       constraints: BoxConstraints(maxHeight: maxH),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
+      decoration: BoxDecoration(
+        color: AppPal.card,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
       child: SafeArea(
         top: false,
@@ -155,11 +155,11 @@ class _WeatherSheetState extends State<WeatherSheet> {
                   children: [
                     Text(
                       '${w.temp.round()}°C',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 32,
                         height: 1.1,
                         fontWeight: FontWeight.w800,
-                        color: AppColors.textDark,
+                        color: AppPal.text,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -216,7 +216,7 @@ class _WeatherSheetState extends State<WeatherSheet> {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: w.kiteColor.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(16)),
           border: Border.all(color: w.kiteColor.withValues(alpha: 0.35)),
         ),
         child: Column(
@@ -241,11 +241,11 @@ class _WeatherSheetState extends State<WeatherSheet> {
             const SizedBox(height: 4),
             Text(
               w.kiteTip,
-              style: const TextStyle(fontSize: 12.5, color: AppColors.textDark, height: 1.35),
+              style: TextStyle(fontSize: 12.5, color: AppPal.text, height: 1.35),
             ),
             const SizedBox(height: 10),
             ClipRRect(
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.all(Radius.circular(6)),
               child: LinearProgressIndicator(
                 value: w.kiteScore,
                 minHeight: 7,
@@ -274,9 +274,9 @@ class _WeatherSheetState extends State<WeatherSheet> {
       // ---- Forecast ----
       if (w.daily.length > 1) ...[
         const SizedBox(height: 18),
-        const Text(
+        Text(
           'Next days',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textDark),
+          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppPal.text),
         ),
         const SizedBox(height: 8),
         for (final d in w.daily.skip(1)) _dayRow(d),
@@ -290,8 +290,8 @@ class _WeatherSheetState extends State<WeatherSheet> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8F3F8),
-          borderRadius: BorderRadius.zero,
+          color: AppPal.soft,
+          borderRadius: BorderRadius.all(Radius.circular(12)),
         ),
         child: Column(
           children: [
@@ -299,10 +299,10 @@ class _WeatherSheetState extends State<WeatherSheet> {
             const SizedBox(height: 4),
             Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.5,
                 fontWeight: FontWeight.w800,
-                color: AppColors.textDark,
+                color: AppPal.text,
               ),
             ),
             Text(label, style: const TextStyle(fontSize: 10.5, color: AppColors.textGrey)),
@@ -322,7 +322,7 @@ class _WeatherSheetState extends State<WeatherSheet> {
             width: 42,
             child: Text(
               names[d.date.weekday - 1],
-              style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textDark),
+              style: TextStyle(fontWeight: FontWeight.w700, color: AppPal.text),
             ),
           ),
           Icon(WeatherService.conditionIcon(d.code, true), size: 20, color: AppColors.primaryPink),
@@ -345,7 +345,7 @@ class _WeatherSheetState extends State<WeatherSheet> {
             child: Text(
               '${d.maxTemp.round()}° / ${d.minTemp.round()}°',
               textAlign: TextAlign.right,
-              style: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textDark),
+              style: TextStyle(fontWeight: FontWeight.w700, color: AppPal.text),
             ),
           ),
         ],

@@ -171,10 +171,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         'New to Gulabi Charkhi? ',
                         style: TextStyle(
-                            color: AppColors.textMuted,
+                            color: AppPal.muted,
                             fontSize: 14,
                             fontWeight: FontWeight.w400),
                       ),

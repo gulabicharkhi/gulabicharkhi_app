@@ -12,6 +12,7 @@ import '../services/battle_service.dart';
 import '../widgets/leaderboard_sheet.dart';
 import '../widgets/match_chat_sheet.dart';
 import 'score_center_screen.dart';
+import '../utils/app_theme.dart';
 
 /// Full detail screen of a match
 ///
@@ -180,8 +181,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         content: Text(msg),
         behavior: SnackBarBehavior.floating,
         backgroundColor:
-            error ? Colors.redAccent : const Color(0xFF1A1A1A),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+            error ? Colors.redAccent : AppPal.text,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
         margin: const EdgeInsets.all(14),
       ));
   }
@@ -207,11 +208,11 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     return await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
             title: Text(title,
                 style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
             content: Text(body,
-                style: const TextStyle(fontSize: 13.5, color: Color(0xFF555555))),
+                style: TextStyle(fontSize: 13.5, color: AppPal.textSub)),
             actions: [
               TextButton(
                   onPressed: () => Navigator.pop(ctx, false),
@@ -281,14 +282,14 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
         title: const Text('Claim Cut ✂️',
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
         content: Text(
           winnerId == _myId
               ? 'You cut an opponent kite? The other team will approve or reject it.'
               : '$winnerName cut an opponent kite? The other team will approve or reject it.',
-          style: const TextStyle(fontSize: 13.5, color: Color(0xFF555555)),
+          style: TextStyle(fontSize: 13.5, color: AppPal.textSub),
         ),
         actions: [
           TextButton(
@@ -365,7 +366,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       final h = hImg.height + gap + bImg.height + bottomPad;
       final recorder = ui.PictureRecorder();
       final canvas = Canvas(recorder);
-      canvas.drawRect(Rect.fromLTWH(0, 0, w, h), Paint()..color = const Color(0xFFFDEBF4));
+      canvas.drawRect(Rect.fromLTWH(0, 0, w, h), Paint()..color = AppPal.pageBg);
       canvas.drawImage(hImg, Offset.zero, Paint());
       canvas.drawImage(bImg, Offset((w - bImg.width) / 2, hImg.height + gap), Paint());
       final full = await recorder.endRecording().toImage(w.round(), h.round());
@@ -419,7 +420,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     final showPanel = isLive; // panel visible during live match for all, claim only for captains
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFDEBF4),
+      backgroundColor: AppPal.pageBg,
       body: RepaintBoundary(
         child: Stack(
         children: [
@@ -441,7 +442,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                     width: 48,
                     height: 48,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppPal.card,
                       shape: BoxShape.circle,
                       border: Border.all(color: const Color(0xFFE93D95), width: 1.6),
                       boxShadow: [
@@ -462,7 +463,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                         decoration: BoxDecoration(
                           color: const Color(0xFFEF4444),
-                          borderRadius: BorderRadius.zero,
+                          borderRadius: BorderRadius.all(Radius.circular(10)),
                           border: Border.all(color: Colors.white, width: 1.5),
                         ),
                         child: Text(_chatUnread > 9 ? '9+' : '$_chatUnread',
@@ -514,7 +515,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
-                      borderRadius: BorderRadius.zero,
+                      borderRadius: BorderRadius.all(Radius.circular(14)),
                       boxShadow: [
                         BoxShadow(
                           color: const Color(0xFFE93D95).withValues(alpha: 0.4),
@@ -588,8 +589,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
 
     return SafeArea(
       child: Container(
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: AppPal.card,
           borderRadius: BorderRadius.only(
             topLeft: Radius.circular(24),
             bottomLeft: Radius.circular(24),
@@ -642,21 +643,21 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                 margin: const EdgeInsets.fromLTRB(12, 10, 12, 0),
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF3CD),
-                  borderRadius: BorderRadius.zero,
+                  color: AppPal.amberBg,
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
                   border: Border.all(color: const Color(0xFFFBBF24), width: 1),
                 ),
                 child: Row(children: [
-                  const Icon(Icons.info_outline_rounded,
-                      size: 14, color: Color(0xFFB45309)),
+                  Icon(Icons.info_outline_rounded,
+                      size: 14, color: AppPal.amber),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(
                       isCaptain
                           ? 'Tap the player of your team who cut a kite. The other team will approve or reject.'
                           : 'Tap your own name when you cut a kite. The other team will approve or reject.',
-                      style: const TextStyle(
-                          fontSize: 11, color: Color(0xFFB45309)),
+                      style: TextStyle(
+                          fontSize: 11, color: AppPal.amber),
                     ),
                   ),
                 ]),
@@ -670,7 +671,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   _panelTeamSection(
                     teamName: myTeamName,
                     label: isViewer ? 'Team' : 'Your Team',
-                    labelColor: const Color(0xFF15803D),
+                    labelColor: AppPal.green,
                     players: myPlayers,
                     statsMap: statsMap,
                     isMyTeam: true,
@@ -685,7 +686,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   _panelTeamSection(
                     teamName: oppTeamName,
                     label: isViewer ? 'Team' : 'Opponent',
-                    labelColor: const Color(0xFFB91C1C),
+                    labelColor: AppPal.red,
                     players: oppTeamPlayers,
                     statsMap: statsMap,
                     isMyTeam: false,
@@ -723,7 +724,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 color: labelColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.zero,
+                borderRadius: BorderRadius.all(Radius.circular(8)),
               ),
               child: Text(label,
                   style: TextStyle(
@@ -733,10 +734,10 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             ),
             const SizedBox(width: 8),
             Text(teamName,
-                style: const TextStyle(
+                style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF1A1A1A))),
+                    color: AppPal.text)),
           ]),
           const SizedBox(height: 8),
           if (players.isEmpty)
@@ -799,13 +800,13 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
           decoration: BoxDecoration(
             color: canClaimFor
-                ? const Color(0xFFF0FDF4)
-                : const Color(0xFFFAFAFA),
-            borderRadius: BorderRadius.zero,
+                ? AppPal.greenBg
+                : AppPal.soft,
+            borderRadius: BorderRadius.all(Radius.circular(12)),
             border: Border.all(
               color: canClaimFor
                   ? const Color(0xFF86EFAC)
-                  : const Color(0xFFEEEEEE),
+                  : AppPal.line,
               width: 1,
             ),
           ),
@@ -817,8 +818,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: isMyTeam
-                      ? [const Color(0xFF15803D), const Color(0xFF16A34A)]
-                      : [const Color(0xFFB91C1C), const Color(0xFFDC2626)],
+                      ? [AppPal.green, const Color(0xFF16A34A)]
+                      : [AppPal.red, const Color(0xFFDC2626)],
                 ),
                 shape: BoxShape.circle,
               ),
@@ -839,12 +840,12 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   child: Text(name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF1A1A1A))),
+                          color: AppPal.text)),
                 ),
-                if (isTeamCaptain) _roleChip('C', const Color(0xFFB45309)),
+                if (isTeamCaptain) _roleChip('C', AppPal.amber),
                 if (isMe) _roleChip('YOU', _pink),
               ]),
             ),
@@ -853,41 +854,41 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF3CD),
-                    borderRadius: BorderRadius.zero,
+                    color: AppPal.amberBg,
+                    borderRadius: BorderRadius.all(Radius.circular(10)),
                   ),
                   child: Text('⏳$pending',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w900,
-                          color: Color(0xFFB45309))),
+                          color: AppPal.amber)),
                 ),
                 const SizedBox(width: 4),
             ],
             Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDCFCE7),
-                  borderRadius: BorderRadius.zero,
+                  color: AppPal.greenBg,
+                  borderRadius: BorderRadius.all(Radius.circular(10)),
                 ),
                 child: Text('${wins}W',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFF15803D))),
+                        color: AppPal.green)),
               ),
               const SizedBox(width: 4),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEE2E2),
-                  borderRadius: BorderRadius.zero,
+                  color: AppPal.redBg,
+                  borderRadius: BorderRadius.all(Radius.circular(10)),
                 ),
                 child: Text('${losses}L',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.w900,
-                        color: Color(0xFFB91C1C))),
+                        color: AppPal.red)),
               ),
             if (canClaimFor) ...[
               const SizedBox(width: 6),
@@ -905,7 +906,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(10)),
         ),
         child: Text(label,
             style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: color)),
@@ -954,9 +955,9 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
-        border: Border.all(color: const Color(0xFFFCE4F1)),
+        color: AppPal.card,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+        border: Border.all(color: AppPal.tint),
       ),
       child: Column(children: [
         Row(children: [
@@ -973,7 +974,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text('You are $role of ${_tname(team)}',
-                  style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: Color(0xFF1A1A1A))),
+                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w900, color: AppPal.text)),
               const SizedBox(height: 2),
               Text(hint, style: const TextStyle(fontSize: 11.5, color: Color(0xFF9E9E9E))),
             ]),
@@ -984,8 +985,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           Container(
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF5FA),
-              borderRadius: BorderRadius.zero,
+              color: AppPal.tint,
+              borderRadius: BorderRadius.all(Radius.circular(12)),
             ),
             child: Column(children: [
               const Text('MY SCORE',
@@ -996,10 +997,10 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                       color: _pink)),
               const SizedBox(height: 8),
               Row(children: [
-                tile('$w', 'KITES CUT', const Color(0xFF15803D)),
-                tile('$l', 'KITES LOST', const Color(0xFFB91C1C)),
+                tile('$w', 'KITES CUT', AppPal.green),
+                tile('$l', 'KITES LOST', AppPal.red),
                 tile('$claims', 'CLAIMS SENT', _purple),
-                tile('$pending', 'WAITING', const Color(0xFFB45309)),
+                tile('$pending', 'WAITING', AppPal.amber),
               ]),
               if (approved > 0 || rejected > 0) ...[
                 const SizedBox(height: 8),
@@ -1059,7 +1060,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           gradient: LinearGradient(
             colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
           ),
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
         ),
         padding: EdgeInsets.fromLTRB(14, topPad + 10, 14, 14),
         child: Row(children: [
@@ -1120,7 +1121,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           // ── Two captain photos, one per half ─────────────────────────
           Positioned.fill(
             child: ClipRRect(
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
               child: Stack(fit: StackFit.expand, children: [
                 Row(children: [
                   Expanded(child: _heroHalf(ch, leftCols)),
@@ -1217,7 +1218,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
                     color: const Color(0xAA0B1030),
-                    borderRadius: BorderRadius.zero,
+                    borderRadius: BorderRadius.all(Radius.circular(8)),
                     border: Border.all(color: Colors.white24),
                   ),
                   child: Text(
@@ -1265,7 +1266,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.55),
-                              borderRadius: BorderRadius.zero,
+                              borderRadius: BorderRadius.all(Radius.circular(8)),
                             ),
                             child: const Row(mainAxisSize: MainAxisSize.min, children: [
                               CircleAvatar(radius: 3, backgroundColor: Color(0xFFEF4444)),
@@ -1295,7 +1296,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.zero,
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
                         border: Border.all(color: Colors.white24),
                       ),
                       child: Text(isLive ? 'Live Score ›' : 'Scorecard ›',
@@ -1321,10 +1322,10 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
 
   Widget _heroPill(String label, Color color, {bool dot = false}) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.zero),
+        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.all(Radius.circular(8))),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (dot) ...[
-            const CircleAvatar(radius: 3.5, backgroundColor: Colors.white),
+            CircleAvatar(radius: 3.5, backgroundColor: AppPal.card),
             const SizedBox(width: 5),
           ],
           Text(label,
@@ -1444,7 +1445,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.25),
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(12)),
           border: Border.all(color: Colors.white70, width: 1.4),
         ),
         child: _avatar(t, 46),
@@ -1501,12 +1502,13 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       color: _pink,
       onRefresh: () => _load(silent: true),
       child: SingleChildScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
+        // Clamping = no iOS-style bounce, so the page can never be dragged down below the pinned header
+        physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
         child: RepaintBoundary(
           key: _bodyKey,
           child: Container(
-            color: const Color(0xFFFDEBF4),
+            color: AppPal.pageBg,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -1522,7 +1524,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                 color: m['targetReached'] == true
                     ? const Color(0xFF16A34A).withValues(alpha: 0.12)
                     : _pink.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.zero,
+                borderRadius: BorderRadius.all(Radius.circular(12)),
               ),
               child: Row(children: [
                 Icon(m['targetReached'] == true ? Icons.emoji_events_rounded : Icons.flag_rounded,
@@ -1598,7 +1600,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             _card(Column(children: [
               for (int i = 0; i < cuts.length; i++) ...[
                 if (i > 0)
-                  const Divider(height: 1, color: Color(0xFFF5EEF5)),
+                  Divider(height: 1, color: AppPal.line),
                 _cutRow(cuts[i], ch, op, m),
               ],
             ])),
@@ -1636,7 +1638,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             : const Color(0xFFD97706);
 
     Widget bar(int cuts, Color c) => ClipRRect(
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(6)),
           child: LinearProgressIndicator(
             value: (cuts / target).clamp(0.0, 1.0),
             minHeight: 7,
@@ -1647,8 +1649,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        color: AppPal.card,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
         boxShadow: [
           BoxShadow(
               color: Colors.black.withValues(alpha: 0.06),
@@ -1681,8 +1683,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             child: Container(
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
               decoration: BoxDecoration(
-                color: const Color(0xFFF8F3F8),
-                borderRadius: BorderRadius.zero,
+                color: AppPal.soft,
+                borderRadius: BorderRadius.all(Radius.circular(16)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -1714,8 +1716,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                           width: 34,
                           height: 34,
                           alignment: Alignment.center,
-                          decoration: const BoxDecoration(
-                              color: Colors.white, shape: BoxShape.circle),
+                          decoration: BoxDecoration(
+                              color: AppPal.card, shape: BoxShape.circle),
                           child: const Text('VS',
                               style: TextStyle(
                                   fontSize: 11.5,
@@ -1779,9 +1781,9 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-              decoration: const BoxDecoration(
-                color: Color(0xFFFAF5FF),
-                borderRadius: BorderRadius.zero,
+              decoration: BoxDecoration(
+                color: AppPal.soft,
+                borderRadius: BorderRadius.all(Radius.circular(16)),
               ),
               child: Row(children: [
                 const Icon(Icons.location_on_rounded,
@@ -1809,7 +1811,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
             color: const Color(0xFFE93D95).withValues(alpha: 0.08),
-            borderRadius: BorderRadius.zero,
+            borderRadius: BorderRadius.all(Radius.circular(12)),
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon, size: 16, color: const Color(0xFFE93D95)),
@@ -1836,10 +1838,10 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             textAlign: left ? TextAlign.left : TextAlign.right,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 13.5,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF1A1A1A))),
+                color: AppPal.text)),
         if (tag.isNotEmpty)
           Text('[${tag.toUpperCase()}]',
               style: const TextStyle(
@@ -1851,11 +1853,11 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               style: const TextStyle(fontSize: 10.5, color: Color(0xFF9E9E9E))),
         if (cuts != null)
           Text('$cuts',
-              style: const TextStyle(
+              style: TextStyle(
                   fontSize: 36,
                   height: 1.1,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFF1A1A1A))),
+                  color: AppPal.text)),
       ],
     );
   }
@@ -1877,7 +1879,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       decoration: BoxDecoration(
         gradient: const LinearGradient(
             colors: [Color(0xFFE93D95), Color(0xFFA64CF5)]),
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.all(Radius.circular(20)),
       ),
       child: Text(text,
           textAlign: TextAlign.center,
@@ -1967,7 +1969,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         Expanded(
           child: Text(
             '${_tname(m['challengerTeam'])}: ${chReady ? "Ready ✓" : "Waiting…"}',
-            style: const TextStyle(fontSize: 12.5, color: Color(0xFF1A1A1A)),
+            style: TextStyle(fontSize: 12.5, color: AppPal.text),
           ),
         ),
         _readyDot(opReady),
@@ -1976,7 +1978,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           child: Text(
             '${_tname(m['opponentTeam'])}: ${opReady ? "Ready ✓" : "Waiting…"}',
             textAlign: TextAlign.right,
-            style: const TextStyle(fontSize: 12.5, color: Color(0xFF1A1A1A)),
+            style: TextStyle(fontSize: 12.5, color: AppPal.text),
           ),
         ),
       ])));
@@ -2089,7 +2091,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       if (timeRows.isNotEmpty)
         _card(Column(children: [
           for (int i = 0; i < timeRows.length; i++) ...[
-            if (i > 0) const Divider(height: 1, color: Color(0xFFF5EEF5)),
+            if (i > 0) Divider(height: 1, color: AppPal.line),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 10),
               child: Row(children: [
@@ -2109,10 +2111,10 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                 Flexible(
                   child: Text(timeRows[i].value,
                       textAlign: TextAlign.right,
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontWeight: FontWeight.w700,
                           fontSize: 13,
-                          color: Color(0xFF1A1A1A))),
+                          color: AppPal.text)),
                 ),
               ]),
             ),
@@ -2138,7 +2140,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.zero,
+                borderRadius: BorderRadius.all(Radius.circular(10)),
               ),
               child: Text(label.toUpperCase(),
                   style: TextStyle(
@@ -2149,8 +2151,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               child: Text(name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                      fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFF1A1A1A))),
+                  style: TextStyle(
+                      fontSize: 14, fontWeight: FontWeight.w900, color: AppPal.text)),
             ),
             if (tag.isNotEmpty) ...[
               const SizedBox(width: 4),
@@ -2163,13 +2165,13 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           Wrap(spacing: 10, children: [
             if (captainName.isNotEmpty)
               Row(mainAxisSize: MainAxisSize.min, children: [
-                const Icon(Icons.shield_rounded, size: 12, color: Color(0xFFB45309)),
+                Icon(Icons.shield_rounded, size: 12, color: AppPal.amber),
                 const SizedBox(width: 3),
                 Text('Captain: $captainName',
-                    style: const TextStyle(
+                    style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFFB45309))),
+                        color: AppPal.amber)),
               ]),
             if (region.isNotEmpty)
               Row(mainAxisSize: MainAxisSize.min, children: [
@@ -2228,7 +2230,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                 teamKey == _mySide &&
                 (_iAmCaptain || pid == _myId);
             return InkWell(
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.all(Radius.circular(12)),
               onTap: (!canTap || _busy)
                   ? null
                   : () => _quickClaimCut(pid, pnm),
@@ -2240,12 +2242,12 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                       Flexible(
                         child: Text(pnm,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF1A1A1A))),
+                                color: AppPal.text)),
                       ),
-                      if (p['isCaptain'] == true) _roleChip('C', const Color(0xFFB45309)),
+                      if (p['isCaptain'] == true) _roleChip('C', AppPal.amber),
                       if (pid == _myId) _roleChip('YOU', _pink),
                       if (canTap) ...[
                         const SizedBox(width: 6),
@@ -2256,23 +2258,23 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   ),
                   if (pend > 0) ...[
                     Text('⏳$pend',
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFFB45309))),
+                            color: AppPal.amber)),
                     const SizedBox(width: 10),
                   ],
                   Text('${p['wins'] ?? 0}W',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF15803D))),
+                          color: AppPal.green)),
                   const SizedBox(width: 10),
                   Text('${p['losses'] ?? 0}L',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFFB91C1C))),
+                          color: AppPal.red)),
                 ]),
               ),
             );
@@ -2324,15 +2326,15 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     final losersText  = namesOf(c['losers']);
 
     final col = st == 'approved'
-        ? const Color(0xFF15803D)
+        ? AppPal.green
         : st == 'rejected'
-            ? const Color(0xFFB91C1C)
-            : const Color(0xFFB45309);
+            ? AppPal.red
+            : AppPal.amber;
     final bg = st == 'approved'
-        ? const Color(0xFFDCFCE7)
+        ? AppPal.greenBg
         : st == 'rejected'
-            ? const Color(0xFFFEE2E2)
-            : const Color(0xFFFFF3CD);
+            ? AppPal.redBg
+            : AppPal.amberBg;
 
     // Can I respond to this cut? -> opposing captain OR the defeated player (server decides)
     final canRespond = m['status'] == 'live' && st == 'pending' && c['canRespond'] == true;
@@ -2352,10 +2354,10 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                       : winnersText.isNotEmpty
                           ? '$winnersText cut a kite'
                           : '$team claimed a cut',
-                  style: const TextStyle(
+                  style: TextStyle(
                       fontSize: 13.5,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A1A1A))),
+                      color: AppPal.text)),
               Text(
                 [
                   team,
@@ -2372,7 +2374,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-                color: bg, borderRadius: BorderRadius.zero),
+                color: bg, borderRadius: BorderRadius.all(Radius.circular(8))),
             child: Text(
               st.isEmpty
                   ? ''
@@ -2393,7 +2395,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                     ? null
                     : () => _rejectCut((c['id'] ?? '').toString())),
             const SizedBox(width: 8),
-            _smallBtn('Approve ✓', const Color(0xFF15803D), true,
+            _smallBtn('Approve ✓', AppPal.green, true,
                 _busy
                     ? null
                     : () => _act(() => BattleService.respondCut(
@@ -2411,10 +2413,10 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   Widget _sectionHead(String label) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
         child: Text(label,
-            style: const TextStyle(
+            style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF1A1A1A))),
+                color: AppPal.text)),
       );
 
   Widget _card(Widget child) => Container(
@@ -2422,8 +2424,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.zero,
+          color: AppPal.card,
+          borderRadius: BorderRadius.all(Radius.circular(16)),
           boxShadow: [
             BoxShadow(
                 color: Colors.black.withValues(alpha: 0.04),
@@ -2449,13 +2451,13 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         : status == 'final'
             ? const Color(0xFF6366F1)
             : status == 'accepted'
-                ? const Color(0xFF15803D)
-                : const Color(0xFFB45309);
+                ? AppPal.green
+                : AppPal.amber;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
           color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.zero),
+          borderRadius: BorderRadius.all(Radius.circular(8))),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         CircleAvatar(radius: 3, backgroundColor: color),
         const SizedBox(width: 5),
@@ -2520,7 +2522,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   Widget _readyDot(bool ready) => CircleAvatar(
         radius: 5,
         backgroundColor:
-            ready ? const Color(0xFF15803D) : const Color(0xFFB45309),
+            ready ? AppPal.green : AppPal.amber,
       );
 
   Widget _bigBtn(String label, IconData icon, VoidCallback? onTap,
@@ -2538,7 +2540,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           side: BorderSide(color: color, width: 1.5),
           minimumSize: const Size(double.infinity, 50),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
         ),
       );
     }
@@ -2548,8 +2550,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             ? const LinearGradient(
                 colors: [Color(0xFFE93D95), Color(0xFFA64CF5)])
             : null,
-        color: onTap == null ? const Color(0xFFEEEEEE) : null,
-        borderRadius: BorderRadius.zero,
+        color: onTap == null ? AppPal.line : null,
+        borderRadius: BorderRadius.all(Radius.circular(14)),
       ),
       child: ElevatedButton.icon(
         onPressed: _busy ? null : onTap,
@@ -2564,7 +2566,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           shadowColor: Colors.transparent,
           minimumSize: const Size(double.infinity, 50),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+              RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
         ),
       ),
     );
@@ -2579,7 +2581,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         decoration: BoxDecoration(
           color: filled ? color : Colors.transparent,
           border: Border.all(color: color, width: 1.5),
-          borderRadius: BorderRadius.zero,
+          borderRadius: BorderRadius.all(Radius.circular(12)),
         ),
         child: Text(label,
             style: TextStyle(
@@ -2669,10 +2671,10 @@ class _BoutSheetState extends State<_BoutSheet> {
       Set<String> selected, Color accent) {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(title,
-          style: const TextStyle(
+          style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w900,
-              color: Color(0xFF1A1A1A))),
+              color: AppPal.text)),
       const SizedBox(height: 2),
       Text(sub,
           style: const TextStyle(fontSize: 12, color: Color(0xFF9E9E9E))),
@@ -2707,9 +2709,9 @@ class _BoutSheetState extends State<_BoutSheet> {
     return Container(
       constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.85),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
+      decoration: BoxDecoration(
+        color: AppPal.card,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
       padding: EdgeInsets.fromLTRB(
           20, 16, 20, MediaQuery.of(context).viewInsets.bottom + 20),
@@ -2727,11 +2729,11 @@ class _BoutSheetState extends State<_BoutSheet> {
                 ),
               ),
               const SizedBox(height: 14),
-              const Text('Kite Cut Claim ✂️',
+              Text('Kite Cut Claim ✂️',
                   style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF1A1A1A))),
+                      color: AppPal.text)),
               const SizedBox(height: 4),
               Text(
                   _locked
@@ -2744,24 +2746,24 @@ class _BoutSheetState extends State<_BoutSheet> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDCFCE7),
-                    borderRadius: BorderRadius.zero,
+                    color: AppPal.greenBg,
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
                   ),
                   child: Text(
                       '${widget.myTeamName} — cut by: ${(widget.lockedWinnerName ?? '').isEmpty ? 'You' : '${widget.lockedWinnerName} (you)'}',
-                      style: const TextStyle(
+                      style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w900,
-                          color: Color(0xFF15803D))),
+                          color: AppPal.green)),
                 )
               else
                 _group('${widget.myTeamName} — who cut the kite',
                     'Player(s) of our team who made the cut',
-                    widget.myPlayers, _winners, const Color(0xFF15803D)),
+                    widget.myPlayers, _winners, AppPal.green),
               const SizedBox(height: 16),
               _group('${widget.oppTeamName} — whose kite? (optional)',
                   'Optional: the opposing player whose kite was cut',
-                  widget.oppPlayers, _losers, const Color(0xFFB91C1C)),
+                  widget.oppPlayers, _losers, AppPal.red),
               const SizedBox(height: 20),
               GestureDetector(
                 onTap: _canSubmit
@@ -2776,8 +2778,8 @@ class _BoutSheetState extends State<_BoutSheet> {
                     gradient: _canSubmit
                         ? const LinearGradient(colors: [_pink, _purple])
                         : null,
-                    color: _canSubmit ? null : const Color(0xFFEEEEEE),
-                    borderRadius: BorderRadius.zero,
+                    color: _canSubmit ? null : AppPal.line,
+                    borderRadius: BorderRadius.all(Radius.circular(14)),
                   ),
                   alignment: Alignment.center,
                   child: Text('Send claim',
@@ -2826,9 +2828,9 @@ class _OpponentPickerSheet extends StatelessWidget {
     return Container(
       constraints: BoxConstraints(
           maxHeight: MediaQuery.of(context).size.height * 0.75),
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
+      decoration: BoxDecoration(
+        color: AppPal.card,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -2850,11 +2852,11 @@ class _OpponentPickerSheet extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              const Text('Who was defeated? ✂️',
+              Text('Who was defeated? ✂️',
                   style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF1A1A1A))),
+                      color: AppPal.text)),
               const SizedBox(height: 4),
               RichText(
                 text: TextSpan(
@@ -2863,15 +2865,15 @@ class _OpponentPickerSheet extends StatelessWidget {
                     const TextSpan(text: 'Select the '),
                     TextSpan(
                         text: oppTeamName,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFFB91C1C))),
+                            color: AppPal.red)),
                     const TextSpan(text: ' player whose kite was cut by '),
                     TextSpan(
                         text: winnerName,
-                        style: const TextStyle(
+                        style: TextStyle(
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF15803D))),
+                            color: AppPal.green)),
                     const TextSpan(text: '.'),
                   ],
                 ),
@@ -2901,8 +2903,8 @@ class _OpponentPickerSheet extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(
                         horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFF5F5),
-                      borderRadius: BorderRadius.zero,
+                      color: AppPal.redBg,
+                      borderRadius: BorderRadius.all(Radius.circular(12)),
                       border: Border.all(
                           color: const Color(0xFFFECACA), width: 1),
                     ),
@@ -2911,9 +2913,9 @@ class _OpponentPickerSheet extends StatelessWidget {
                       Container(
                         width: 36,
                         height: 36,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [Color(0xFFB91C1C), Color(0xFFDC2626)],
+                            colors: [AppPal.red, Color(0xFFDC2626)],
                           ),
                           shape: BoxShape.circle,
                         ),
@@ -2929,43 +2931,43 @@ class _OpponentPickerSheet extends StatelessWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(pname,
-                            style: const TextStyle(
+                            style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF1A1A1A))),
+                                color: AppPal.text)),
                       ),
                       if (hasStats) ...[
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFDCFCE7),
-                            borderRadius: BorderRadius.zero,
+                            color: AppPal.greenBg,
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
                           ),
                           child: Text('${wins}W',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w900,
-                                  color: Color(0xFF15803D))),
+                                  color: AppPal.green)),
                         ),
                         const SizedBox(width: 4),
                         Container(
                           padding: const EdgeInsets.symmetric(
                               horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFEE2E2),
-                            borderRadius: BorderRadius.zero,
+                            color: AppPal.redBg,
+                            borderRadius: BorderRadius.all(Radius.circular(8)),
                           ),
                           child: Text('${losses}L',
-                              style: const TextStyle(
+                              style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w900,
-                                  color: Color(0xFFB91C1C))),
+                                  color: AppPal.red)),
                         ),
                         const SizedBox(width: 6),
                       ],
-                      const Icon(Icons.chevron_right_rounded,
-                          color: Color(0xFFB91C1C), size: 20),
+                      Icon(Icons.chevron_right_rounded,
+                          color: AppPal.red, size: 20),
                     ]),
                   ),
                 );
@@ -3013,7 +3015,7 @@ class _RejectCutDialogState extends State<_RejectCutDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
       title: const Text('Reject the cut?',
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
       content: TextField(

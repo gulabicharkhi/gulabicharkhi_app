@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
 
-const kTeamPageBg = Color(0xFFFDEBF4);
+Color get kTeamPageBg => AppPal.pageBg;
 const kTeamHeaderColors = [Color(0xFFE93D95), Color(0xFFA64CF5)];
 
 /// Gradient header (back button + title + subtitle) - same on all team screens
@@ -31,7 +31,7 @@ class GradientHeader extends StatelessWidget {
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
-        borderRadius: BorderRadius.zero,
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
       ),
       child: Row(
         children: [
@@ -189,7 +189,7 @@ class MiniPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.zero),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.all(Radius.circular(8))),
       child: Text(
         text,
         style: TextStyle(color: fg, fontSize: 10.5, fontWeight: FontWeight.w800),
@@ -204,8 +204,8 @@ class StatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => full
-      ? const MiniPill('Full', fg: Color(0xFFB91C1C), bg: Color(0xFFFEE2E2))
-      : const MiniPill('Ready', fg: Color(0xFF15803D), bg: Color(0xFFDCFCE7));
+      ? MiniPill('Full', fg: AppPal.red, bg: AppPal.redBg)
+      : MiniPill('Ready', fg: AppPal.green, bg: AppPal.greenBg);
 }
 
 /// White rounded card
@@ -226,8 +226,8 @@ class WhiteCard extends StatelessWidget {
       margin: margin,
       padding: padding,
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        color: AppPal.card,
+        borderRadius: BorderRadius.all(Radius.circular(16)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -255,11 +255,11 @@ class SectionLabel extends StatelessWidget {
           Expanded(
             child: Text(
               text.toUpperCase(),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 11.5,
                 letterSpacing: 0.8,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF6B6570),
+                color: AppPal.textSub,
               ),
             ),
           ),
@@ -290,8 +290,8 @@ class PillTabs extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.zero,
+        color: AppPal.card,
+        borderRadius: BorderRadius.all(Radius.circular(12)),
       ),
       child: Row(
         children: List.generate(labels.length, (i) {
@@ -304,7 +304,7 @@ class PillTabs extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
                   color: on ? const Color(0xFFA64CF5) : Colors.transparent,
-                  borderRadius: BorderRadius.zero,
+                  borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 // FittedBox: icon + label shrink together instead of being cut ("Scoreb...")
                 child: FittedBox(
@@ -376,10 +376,10 @@ class TeamRow extends StatelessWidget {
                           name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontWeight: FontWeight.w800,
                             fontSize: 15,
-                            color: AppColors.textDark,
+                            color: AppPal.text,
                           ),
                         ),
                       ),
@@ -437,8 +437,8 @@ class SmallPinkButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: filled && !disabled ? AppColors.primaryPink : const Color(0xFFFCE4F1),
-          borderRadius: BorderRadius.zero,
+          color: filled && !disabled ? AppColors.primaryPink : AppPal.tint,
+          borderRadius: BorderRadius.all(Radius.circular(12)),
         ),
         child: Text(
           text,
@@ -470,15 +470,15 @@ class EmptyState extends StatelessWidget {
           Container(
             width: 52,
             height: 52,
-            decoration: const BoxDecoration(color: Color(0xFFF1E4FB), shape: BoxShape.circle),
+            decoration: BoxDecoration(color: AppPal.tintPurple, shape: BoxShape.circle),
             child: Icon(icon, color: const Color(0xFF8E3FD6), size: 26),
           ),
           const SizedBox(height: 12),
           Text(
             title,
             textAlign: TextAlign.center,
-            style: const TextStyle(
-                fontSize: 15, fontWeight: FontWeight.w800, color: AppColors.textDark),
+            style: TextStyle(
+                fontSize: 15, fontWeight: FontWeight.w800, color: AppPal.text),
           ),
           const SizedBox(height: 4),
           Text(
@@ -501,7 +501,7 @@ Future<bool> confirmDialog(
   final r = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
       content: Text(message),
       actions: [

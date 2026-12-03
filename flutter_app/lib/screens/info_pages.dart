@@ -4,6 +4,7 @@ import '../services/hub_service.dart';
 import '../services/page_content_service.dart';
 import '../widgets/hub_widgets.dart';
 import 'page_editor_screen.dart';
+import '../utils/app_theme.dart';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // Information pages of the Menu.
@@ -98,8 +99,8 @@ class _RuleList extends StatelessWidget {
       if (intro.isNotEmpty) ...[
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: Hub.pink.withValues(alpha: 0.08), borderRadius: BorderRadius.zero),
-          child: Text(intro, style: const TextStyle(fontSize: 13.5, height: 1.45, color: Hub.dark)),
+          decoration: BoxDecoration(color: Hub.pink.withValues(alpha: 0.08), borderRadius: BorderRadius.all(Radius.circular(16))),
+          child: Text(intro, style: TextStyle(fontSize: 13.5, height: 1.45, color: Hub.dark)),
         ),
         const SizedBox(height: 14),
       ],
@@ -113,7 +114,7 @@ class _RuleList extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(gradient: const LinearGradient(colors: [Hub.pink, Hub.purple]), borderRadius: BorderRadius.zero),
+                decoration: BoxDecoration(gradient: const LinearGradient(colors: [Hub.pink, Hub.purple]), borderRadius: BorderRadius.all(Radius.circular(10))),
                 child: Icon(PageIcons.byName(r['icon']), color: Colors.white, size: 19),
               ),
               const SizedBox(width: 10),
@@ -128,7 +129,7 @@ class _RuleList extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 6, right: 9),
                     child: Container(width: 6, height: 6, decoration: const BoxDecoration(color: Hub.pink, shape: BoxShape.circle)),
                   ),
-                  Expanded(child: Text(_s(p), style: const TextStyle(fontSize: 13.5, height: 1.4, color: Color(0xFF444455)))),
+                  Expanded(child: Text(_s(p), style: TextStyle(fontSize: 13.5, height: 1.4, color: AppPal.textSub))),
                 ]),
               ),
           ]),
@@ -314,13 +315,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(colors: [Hub.pink, Hub.purple], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                          borderRadius: BorderRadius.zero,
+                          borderRadius: BorderRadius.all(Radius.circular(14)),
                           boxShadow: [BoxShadow(color: Hub.pink.withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 10))],
                         ),
                         child: Text(_s(steps[i]['emoji']), style: const TextStyle(fontSize: 58)),
                       ),
                       const SizedBox(height: 34),
-                      Text(_s(steps[i]['title']), textAlign: TextAlign.center, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: Hub.dark)),
+                      Text(_s(steps[i]['title']), textAlign: TextAlign.center, style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: Hub.dark)),
                       const SizedBox(height: 12),
                       Text(_s(steps[i]['text']), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, height: 1.5, color: Color(0xFF666677))),
                     ]),
@@ -336,7 +337,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 width: i == _i ? 22 : 7,
                 height: 7,
-                decoration: BoxDecoration(color: i == _i ? Hub.pink : Hub.pink.withValues(alpha: 0.25), borderRadius: BorderRadius.zero),
+                decoration: BoxDecoration(color: i == _i ? Hub.pink : Hub.pink.withValues(alpha: 0.25), borderRadius: BorderRadius.all(Radius.circular(4))),
               ),
           ]),
           Padding(
@@ -467,7 +468,7 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
               Text(_s(_content['coverTitle']).isNotEmpty ? _s(_content['coverTitle']) : 'What is covered',
                   style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
               const SizedBox(height: 8),
-              Text(points.map((p) => '• $p').join('\n'), style: const TextStyle(fontSize: 13.5, height: 1.5, color: Color(0xFF444455))),
+              Text(points.map((p) => '• $p').join('\n'), style: TextStyle(fontSize: 13.5, height: 1.5, color: AppPal.textSub)),
             ]),
           ),
         const SizedBox(height: 16),

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/battle_service.dart';
+import '../utils/app_theme.dart';
 
 /// Live match chat: open to everyone (captains, players of both teams, other teams, viewers) in one room.
 /// New messages are fetched every ~2 seconds while the sheet is open.
@@ -164,9 +165,9 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
       padding: EdgeInsets.only(bottom: kb),
       child: Container(
         height: MediaQuery.of(context).size.height * 0.78,
-        decoration: const BoxDecoration(
-          color: Color(0xFFFDEBF4),
-          borderRadius: BorderRadius.zero,
+        decoration: BoxDecoration(
+          color: AppPal.pageBg,
+          borderRadius: BorderRadius.all(Radius.circular(16)),
         ),
         child: Column(children: [
           // header
@@ -174,7 +175,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
             padding: const EdgeInsets.fromLTRB(18, 10, 10, 12),
             decoration: const BoxDecoration(
               gradient: LinearGradient(colors: [_pink, _purple]),
-              borderRadius: BorderRadius.zero,
+              borderRadius: BorderRadius.all(Radius.circular(14)),
             ),
             child: Column(children: [
               Container(
@@ -285,9 +286,9 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
                 ],
                 if (cap) ...[
                   const SizedBox(width: 5),
-                  const Icon(Icons.shield_rounded, size: 12, color: Color(0xFFB45309)),
-                  const Text(' Captain',
-                      style: TextStyle(fontSize: 10.5, color: Color(0xFFB45309), fontWeight: FontWeight.w800)),
+                  Icon(Icons.shield_rounded, size: 12, color: AppPal.amber),
+                  Text(' Captain',
+                      style: TextStyle(fontSize: 10.5, color: AppPal.amber, fontWeight: FontWeight.w800)),
                 ],
               ]),
             ),
@@ -297,8 +298,8 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
               padding: const EdgeInsets.fromLTRB(13, 9, 13, 6),
               decoration: BoxDecoration(
                 gradient: mine ? const LinearGradient(colors: [_pink, _purple]) : null,
-                color: mine ? null : Colors.white,
-                borderRadius: BorderRadius.zero,
+                color: mine ? null : AppPal.card,
+                borderRadius: BorderRadius.all(Radius.circular(14)),
                 boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0, 2))],
               ),
               child: Column(
@@ -311,7 +312,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
                         style: TextStyle(
                             fontSize: 14.5,
                             height: 1.3,
-                            color: mine ? Colors.white : const Color(0xFF1A1A1A))),
+                            color: mine ? Colors.white : AppPal.text)),
                   ),
                   const SizedBox(height: 3),
                   Row(mainAxisSize: MainAxisSize.min, children: [
@@ -332,8 +333,8 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
       top: false,
       child: Container(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-        decoration: const BoxDecoration(
-          color: Colors.white,
+        decoration: BoxDecoration(
+          color: AppPal.card,
           boxShadow: [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))],
         ),
         child: _canSend
@@ -351,9 +352,9 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
                       hintText: 'Message the match…',
                       counterText: '',
                       filled: true,
-                      fillColor: const Color(0xFFF8F3F8),
+                      fillColor: AppPal.soft,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.zero, borderSide: BorderSide.none),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
                     ),
                   ),
                 ),
