@@ -25,8 +25,8 @@ class JoinTeamScreen extends StatefulWidget {
 
 class _JoinTeamScreenState extends State<JoinTeamScreen>
     with SingleTickerProviderStateMixin {
-  static const _pink   = Color(0xFFE93D95);
-  static const _purple = Color(0xFFA64CF5);
+  static const _pink   = Color(0xFFDD7BDF);
+  static const _purple = Color(0xFFB3BFFF);
 
   late final TabController _tabCtrl;
   bool _busy = false;
@@ -314,7 +314,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
       padding: EdgeInsets.fromLTRB(16, top + 12, 16, 18),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
+          colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
@@ -892,7 +892,7 @@ class _ScanTabView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (finding) {
-      return const Center(child: CircularProgressIndicator(color: Color(0xFFE93D95)));
+      return const Center(child: CircularProgressIndicator(color: Color(0xFFDD7BDF)));
     }
     if (!active) return Container(color: AppPal.text);
     return _ScannerBox(onScanned: onScanned, onUseCode: onUseCode);
@@ -909,8 +909,8 @@ class _ScannerBox extends StatefulWidget {
 }
 
 class _ScannerBoxState extends State<_ScannerBox> {
-  static const _pink   = Color(0xFFE93D95);
-  static const _purple = Color(0xFFA64CF5);
+  static const _pink   = Color(0xFFDD7BDF);
+  static const _purple = Color(0xFFB3BFFF);
 
   final _controller = MobileScannerController(
     detectionSpeed: DetectionSpeed.noDuplicates,
@@ -1010,7 +1010,7 @@ class _ScannerBoxState extends State<_ScannerBox> {
 class _QRFramePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    const color = Color(0xFFE93D95);
+    const color = Color(0xFFDD7BDF);
     final paint = Paint()
       ..color = color
       ..strokeWidth = 3.5

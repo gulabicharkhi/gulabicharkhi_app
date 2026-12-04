@@ -21,8 +21,8 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  static const _pink = Color(0xFFE93D95);
-  static const _purple = Color(0xFFA64CF5);
+  static const _pink = Color(0xFFDD7BDF);
+  static const _purple = Color(0xFFB3BFFF);
   static Color get _bg => AppPal.pageBg;
   static Color get _cardBg => AppPal.card;
 
@@ -344,7 +344,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: _load,
-                  style: ElevatedButton.styleFrom(backgroundColor: _pink, foregroundColor: Colors.white),
+                  style: ElevatedButton.styleFrom(backgroundColor: _pink, foregroundColor: Color(0xFF3B1F4F)),
                   child: const Text('Retry'),
                 ),
               ],
@@ -402,7 +402,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             height: topPad + bannerH,
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
+                colors: [Color(0xFFFFF58A), Color(0xFFFFBBE1), Color(0xFFDD7BDF)],
                 begin: Alignment.centerLeft,
                 end: Alignment.centerRight,
               ),
@@ -420,12 +420,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         color: Colors.white.withValues(alpha: 0.22),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+                      child: const Icon(Icons.arrow_back_rounded, color: Color(0xFF3B1F4F), size: 20),
                     ),
                   ),
                   const SizedBox(width: 12),
                   const Text('My Profile',
-                      style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                      style: TextStyle(color: Color(0xFF3B1F4F), fontSize: 17, fontWeight: FontWeight.w800)),
                 ],
               ),
             ),
@@ -504,7 +504,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _defaultAvatar(String name) {
     return Container(
-      color: const Color(0xFFE93D95),
+      color: const Color(0xFFDD7BDF),
       child: Icon(Icons.person_rounded, color: Colors.white.withValues(alpha: 0.9), size: 48),
     );
   }

@@ -4,8 +4,8 @@ import '../services/shop_service.dart';
 import '../widgets/team_widgets.dart';
 import '../widgets/shop_widgets.dart';
 
-const _pink = Color(0xFFE93D95);
-const _purple = Color(0xFFA64CF5);
+const _pink = Color(0xFFDD7BDF);
+const _purple = Color(0xFFB3BFFF);
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -27,7 +27,7 @@ class _St {
 _St _statusOf(String s) {
   switch (s) {
     case 'confirmed':
-      return _St('Confirmed', Color(0xFF7C3AED), AppPal.tintPurple);
+      return _St('Confirmed', Color(0xFFB3BFFF), AppPal.tintPurple);
     case 'shipped':
       return const _St('Shipped', Color(0xFF0369A1), Color(0xFFE0F2FE));
     case 'delivered':

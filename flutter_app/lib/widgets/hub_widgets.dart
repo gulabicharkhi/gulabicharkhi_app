@@ -4,8 +4,8 @@ import '../utils/app_theme.dart';
 
 /// Shared look for all the Menu pages (same gradient header as the rest of the app).
 class Hub {
-  static const pink = Color(0xFFE93D95);
-  static const purple = Color(0xFFA64CF5);
+  static const pink = Color(0xFFDD7BDF);
+  static const purple = Color(0xFFB3BFFF);
   static Color get bg => AppPal.pageBg;
   /// main text colour (dark ink in light mode, soft white in dark mode)
   static Color get dark => AppPal.text;
@@ -82,7 +82,7 @@ class HubScaffold extends StatelessWidget {
         Container(
           width: double.infinity,
           decoration: const BoxDecoration(
-            gradient: LinearGradient(colors: [Hub.pink, Hub.purple], begin: Alignment.topLeft, end: Alignment.bottomRight),
+            gradient: LinearGradient(colors: [Color(0xFFFFF58A), Color(0xFFFFBBE1), Color(0xFFDD7BDF)], begin: Alignment.topLeft, end: Alignment.bottomRight),
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
           ),
           padding: EdgeInsets.fromLTRB(14, top + 10, 14, bottom == null ? 18 : 6),
@@ -94,7 +94,7 @@ class HubScaffold extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.all(Radius.circular(11))),
-                  child: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                  child: const Icon(Icons.arrow_back_rounded, color: Color(0xFF3B1F4F)),
                 ),
               ),
               const SizedBox(width: 12),
@@ -103,9 +103,9 @@ class HubScaffold extends StatelessWidget {
                   Text(title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontSize: 19, fontWeight: FontWeight.w800)),
+                      style: const TextStyle(color: Color(0xFF3B1F4F), fontSize: 19, fontWeight: FontWeight.w800)),
                   if (subtitle != null)
-                    Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                    Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF6B4A7E), fontSize: 12)),
                 ]),
               ),
               ...actions,
@@ -132,7 +132,7 @@ class HubIconBtn extends StatelessWidget {
           height: 40,
           margin: const EdgeInsets.only(left: 8),
           decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.all(Radius.circular(11))),
-          child: Icon(icon, color: Colors.white, size: 21),
+          child: Icon(icon, color: Color(0xFF3B1F4F), size: 21),
         ),
       );
 }

@@ -8,8 +8,8 @@ import '../widgets/team_widgets.dart';
 import '../widgets/shop_widgets.dart';
 import 'orders_screen.dart';
 
-const _pink = Color(0xFFE93D95);
-const _purple = Color(0xFFA64CF5);
+const _pink = Color(0xFFDD7BDF);
+const _purple = Color(0xFFB3BFFF);
 
 /// Checkout: delivery address -> payment method -> place order.
 /// [lines] = [{product, qty}]. [fromCart] = true when it came from the cart (the cart is cleared after the order).

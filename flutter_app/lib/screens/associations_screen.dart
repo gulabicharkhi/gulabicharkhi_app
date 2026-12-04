@@ -203,7 +203,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                         width: 72, height: 72,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
+                            colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
@@ -246,7 +246,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                         child: const Text(
                           '🪁  Stay tuned!',
                           style: TextStyle(
-                              color: Color(0xFFE93D95),
+                              color: Color(0xFFDD7BDF),
                               fontWeight: FontWeight.w700,
                               fontSize: 13.5),
                         ),
@@ -286,7 +286,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-            colors: [Color(0xFFA64CF5), Color(0xFFE93D95)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+            colors: [Color(0xFFB3BFFF), Color(0xFFDD7BDF)], begin: Alignment.topLeft, end: Alignment.bottomRight),
         borderRadius: BorderRadius.all(Radius.circular(20)),
         boxShadow: [BoxShadow(color: AppColors.primaryPink.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))],
       ),
@@ -340,7 +340,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(color: AppPal.tintPurple, borderRadius: BorderRadius.all(Radius.circular(13))),
-            child: const Icon(Icons.account_balance_rounded, color: Color(0xFF7C3AED)),
+            child: const Icon(Icons.account_balance_rounded, color: Color(0xFFB3BFFF)),
           ),
           const SizedBox(width: 12),
           Expanded(

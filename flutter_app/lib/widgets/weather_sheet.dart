@@ -138,7 +138,7 @@ class _WeatherSheetState extends State<WeatherSheet> {
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
               gradient: LinearGradient(
-                colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
+                colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),

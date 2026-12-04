@@ -93,7 +93,7 @@ class _TeamMatchesTabState extends State<TeamMatchesTab> {
     } else if (result == 'L') {
       scoreColor = AppColors.primaryPink;
     } else if (result == 'T') {
-      scoreColor = const Color(0xFF8E3FD6);
+      scoreColor = const Color(0xFFB3BFFF);
     } else {
       scoreColor = AppPal.text;
     }

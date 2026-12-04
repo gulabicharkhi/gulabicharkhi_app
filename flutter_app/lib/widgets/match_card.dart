@@ -41,7 +41,7 @@ class MatchStyle {
       case 'live':
         return MatchStyle('LIVE', AppPal.red, AppPal.redBg, Color(0xFFEF4444));
       case 'final':
-        return const MatchStyle('FINAL', Color(0xFF3730A3), Color(0xFFE0E7FF), Color(0xFF6366F1));
+        return const MatchStyle('FINAL', Color(0xFF3730A3), Color(0xFFE0E7FF), Color(0xFFB3BFFF));
       default: // pending / accepted
         return MatchStyle('UPCOMING', AppPal.amber, AppPal.amberBg, Color(0xFFF59E0B));
     }

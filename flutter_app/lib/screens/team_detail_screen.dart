@@ -330,7 +330,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                           MiniPill(tag, fg: AppColors.primaryPink, bg: AppPal.tint),
                         t['isPublic'] == true
                             ? MiniPill('Public', fg: AppPal.green, bg: AppPal.greenBg)
-                            : MiniPill('Private', fg: Color(0xFF6B21A8), bg: AppPal.tintPurple),
+                            : MiniPill('Private', fg: Color(0xFF5F6FD8), bg: AppPal.tintPurple),
                         StatusPill(full: t['status'] == 'full'),
                       ],
                     ),
@@ -355,7 +355,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
               children: [
                 stat('${t['memberCount'] ?? 0}/${t['maxMembers'] ?? 0}', 'PLAYERS', AppPal.text),
                 vDivider(),
-                stat('${n(sb['played'])}', 'PLAYED', const Color(0xFF8E3FD6)),
+                stat('${n(sb['played'])}', 'PLAYED', const Color(0xFFB3BFFF)),
                 vDivider(),
                 stat('${n(sb['wins'])}', 'WINS', const Color(0xFF16A34A)),
                 vDivider(),
@@ -428,7 +428,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
       alignment: Alignment.center,
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(colors: [Color(0xFFA64CF5), Color(0xFF7B2FBE)]),
+        gradient: LinearGradient(colors: [Color(0xFFB3BFFF), Color(0xFFB3BFFF)]),
       ),
       child: ClipOval(
         child: SizedBox(
@@ -601,7 +601,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
             tile('$played', 'Played', AppPal.text),
             tile('${n('wins')}', 'Wins', const Color(0xFF16A34A)),
             tile('${n('losses')}', 'Losses', AppColors.primaryPink),
-            tile('${n('ties')}', 'Ties', const Color(0xFF8E3FD6)),
+            tile('${n('ties')}', 'Ties', const Color(0xFFB3BFFF)),
           ],
         ),
         Padding(
@@ -630,7 +630,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                     children: [
                       Text('$conceded',
                           style: const TextStyle(
-                              fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFF8E3FD6))),
+                              fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFFB3BFFF))),
                       const Text('conceded', style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
                     ],
                   ),
@@ -663,7 +663,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
               fg = AppColors.error;
             } else if (v == 'T') {
               bg = AppPal.tintPurple;
-              fg = const Color(0xFF8E3FD6);
+              fg = const Color(0xFFB3BFFF);
             }
             return Expanded(
               child: Container(

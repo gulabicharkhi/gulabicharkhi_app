@@ -23,7 +23,7 @@ class SampleData {
       'rating': 4.8,
       'reviews': 212,
       'tag': 'BEST SELLER',
-      'colors': ['#E93D95', '#A64CF5'],
+      'colors': ['#DD7BDF', '#B3BFFF'],
     },
     {
       'id': 'sample-p2',
@@ -35,7 +35,7 @@ class SampleData {
       'rating': 4.6,
       'reviews': 148,
       'tag': 'NEW',
-      'colors': ['#FF4081', '#7B2FBE'],
+      'colors': ['#DD7BDF', '#B3BFFF'],
     },
     {
       'id': 'sample-p3',
@@ -47,7 +47,7 @@ class SampleData {
       'rating': 4.7,
       'reviews': 96,
       'tag': 'COMBO',
-      'colors': ['#F59E0B', '#E93D95'],
+      'colors': ['#F59E0B', '#DD7BDF'],
     },
     {
       'id': 'sample-p4',
@@ -83,7 +83,7 @@ class SampleData {
       'rating': 4.9,
       'reviews': 58,
       'tag': 'TOP RATED',
-      'colors': ['#6366F1', '#A64CF5'],
+      'colors': ['#B3BFFF', '#B3BFFF'],
     },
   ];
 
@@ -95,7 +95,7 @@ class SampleData {
       'kind': 'manjha',
       'author': 'Gulabi Charkhi Team',
       'readMins': 4,
-      'colors': ['#E93D95', '#A64CF5'],
+      'colors': ['#DD7BDF', '#B3BFFF'],
       'excerpt': 'Not all manjha is equal. Here is how to pick the right thread for your style and the wind.',
       'content':
           'Choosing the right manjha is half the battle. Thicker cords are stronger but heavier, so they pull your kite down in light wind. Thin cords react faster and are perfect for quick cuts.\n\n'
@@ -110,7 +110,7 @@ class SampleData {
       'kind': 'kites',
       'author': 'Coach Rohit',
       'readMins': 3,
-      'colors': ['#FF4081', '#7B2FBE'],
+      'colors': ['#DD7BDF', '#B3BFFF'],
       'excerpt': 'Simple, practical moves that every Gulabi Charkhi captain should know.',
       'content':
           'Trick one: get height first. A kite above your opponent has the advantage, because the thread slides down onto theirs.\n\n'
@@ -141,7 +141,7 @@ class SampleData {
       'kind': 'season',
       'author': 'Gulabi Charkhi Team',
       'readMins': 5,
-      'colors': ['#F59E0B', '#E93D95'],
+      'colors': ['#F59E0B', '#DD7BDF'],
       'excerpt': 'Why the sky fills with colour every January and how the tradition began.',
       'content':
           'Every January the sky across India turns into a canvas of colour. Kite flying marks the sun beginning its journey northward, a festival known as Makar Sankranti, Uttarayan or Pongal depending on where you are.\n\n'

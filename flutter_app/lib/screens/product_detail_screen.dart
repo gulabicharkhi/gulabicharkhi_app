@@ -6,8 +6,8 @@ import '../widgets/shop_widgets.dart';
 import 'cart_screen.dart';
 import 'checkout_screen.dart';
 
-const _pink = Color(0xFFE93D95);
-const _purple = Color(0xFFA64CF5);
+const _pink = Color(0xFFDD7BDF);
+const _purple = Color(0xFFB3BFFF);
 
 void openProductPage(BuildContext context, Map<String, dynamic> product) {
   Navigator.push(context, MaterialPageRoute(builder: (_) => ProductDetailScreen(product: product)));
@@ -69,7 +69,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         duration: const Duration(seconds: 3),
         backgroundColor: AppPal.text,
         content: Text('${_p['name']} added to cart'),
-        action: SnackBarAction(label: 'VIEW CART', textColor: const Color(0xFFFF8AC8), onPressed: () => openCart(context)),
+        action: SnackBarAction(label: 'VIEW CART', textColor: const Color(0xFFDD7BDF), onPressed: () => openCart(context)),
       ));
   }
 
@@ -318,7 +318,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               width: 42,
               height: 42,
               decoration: BoxDecoration(color: AppPal.tintPurple, shape: BoxShape.circle),
-              child: Icon(i, size: 20, color: const Color(0xFF8E3FD6)),
+              child: Icon(i, size: 20, color: const Color(0xFFB3BFFF)),
             ),
             const SizedBox(height: 6),
             Text(t,

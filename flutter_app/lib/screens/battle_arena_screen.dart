@@ -19,8 +19,8 @@ class BattleArenaScreen extends StatefulWidget {
 }
 
 class _BattleArenaScreenState extends State<BattleArenaScreen> {
-  static const _pink   = Color(0xFFE93D95);
-  static const _purple = Color(0xFFA64CF5);
+  static const _pink   = Color(0xFFDD7BDF);
+  static const _purple = Color(0xFFB3BFFF);
 
   Map<String, dynamic>? _data;
   String? _error;
@@ -148,7 +148,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
           16, MediaQuery.of(context).padding.top + 10, 16, 18),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
+          colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
@@ -265,7 +265,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
           // ── INCOMING ─────────────────────────────────────────────────────
           if (incoming.isNotEmpty) ...[
             _sectionLabel(
-                '🔔 Incoming challenges', incoming.length, const Color(0xFF8E3FD6)),
+                '🔔 Incoming challenges', incoming.length, const Color(0xFFB3BFFF)),
             ...incoming.map(_incomingCard),
             const SizedBox(height: 6),
           ],
@@ -285,7 +285,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
           ],
 
           // ── READY TEAMS ──────────────────────────────────────────────────
-          _sectionLabel('🏹 Teams to challenge', ready.length, const Color(0xFFE93D95)),
+          _sectionLabel('🏹 Teams to challenge', ready.length, const Color(0xFFDD7BDF)),
           if (ready.isEmpty)
             _infoCard(Icons.sports_score_rounded, 'No team available',
                 'There is no other public team right now that can be challenged.'),
@@ -302,7 +302,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
     final when = _fmtWhen(b['scheduledAt'] ?? b['challengedAt']);
     return _card(
       team: ct,
-      topTag: _tag('INCOMING', const Color(0xFF8E3FD6)),
+      topTag: _tag('INCOMING', const Color(0xFFB3BFFF)),
       name: (ct['name'] ?? '').toString(),
       sub: 'Challenged you to a battle',
       info: when,
@@ -474,14 +474,14 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
                       if (venue != null && venue.isNotEmpty)
                         Row(children: [
                           const Icon(Icons.location_on_outlined,
-                              size: 11, color: Color(0xFFE93D95)),
+                              size: 11, color: Color(0xFFDD7BDF)),
                           const SizedBox(width: 3),
                           Expanded(
                             child: Text(venue,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                    fontSize: 11, color: Color(0xFFE93D95))),
+                                    fontSize: 11, color: Color(0xFFDD7BDF))),
                           ),
                         ]),
                       if (info != null && info.isNotEmpty)
@@ -528,10 +528,10 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
     final name = (t['name'] ?? '').toString();
     // gradient initials avatar
     final colors = [
-      [const Color(0xFFE93D95), const Color(0xFFA64CF5)],
+      [const Color(0xFFDD7BDF), const Color(0xFFB3BFFF)],
       [const Color(0xFF1FB5C9), const Color(0xFF0E8FA8)],
       [const Color(0xFF10B981), const Color(0xFF047857)],
-      [const Color(0xFF6366F1), const Color(0xFF4338CA)],
+      [const Color(0xFFB3BFFF), const Color(0xFF8E9CF0)],
     ];
     final idx  = name.isNotEmpty ? name.codeUnitAt(0) % colors.length : 0;
     final pair = colors[idx];
@@ -630,7 +630,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
         decoration: BoxDecoration(
           gradient: onTap != null
               ? const LinearGradient(
-                  colors: [Color(0xFFE93D95), Color(0xFFA64CF5)])
+                  colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)])
               : null,
           color: onTap == null ? AppPal.line : null,
           borderRadius: BorderRadius.all(Radius.circular(14)),
@@ -653,7 +653,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
   }
 
   Widget _outlineBtn(String label, IconData icon, VoidCallback? onTap,
-      {Color color = const Color(0xFFE93D95)}) {
+      {Color color = const Color(0xFFDD7BDF)}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -704,8 +704,8 @@ class _ChallengeSheet extends StatefulWidget {
 }
 
 class _ChallengeSheetState extends State<_ChallengeSheet> {
-  static const _pink   = Color(0xFFE93D95);
-  static const _purple = Color(0xFFA64CF5);
+  static const _pink   = Color(0xFFDD7BDF);
+  static const _purple = Color(0xFFB3BFFF);
 
   final TextEditingController _venueCtl = TextEditingController();
   final TextEditingController _areaCtl  = TextEditingController();

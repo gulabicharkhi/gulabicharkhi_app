@@ -315,7 +315,7 @@ class _StreamPlayerScreenState extends State<StreamPlayerScreen> with WidgetsBin
             const Text('Watch this stream in your browser / app', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(backgroundColor: Hub.pink, foregroundColor: Colors.white),
+              style: ElevatedButton.styleFrom(backgroundColor: Hub.pink, foregroundColor: Color(0xFF3B1F4F)),
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: _url));
                 Hub.toast(context, 'Link copied. Paste it in your browser.');

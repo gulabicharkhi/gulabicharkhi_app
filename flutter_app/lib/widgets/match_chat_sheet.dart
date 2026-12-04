@@ -24,8 +24,8 @@ class MatchChatSheet extends StatefulWidget {
 }
 
 class _MatchChatSheetState extends State<MatchChatSheet> {
-  static const _pink = Color(0xFFE93D95);
-  static const _purple = Color(0xFFA64CF5);
+  static const _pink = Color(0xFFDD7BDF);
+  static const _purple = Color(0xFFB3BFFF);
 
   final _input = TextEditingController();
   final _scroll = ScrollController();

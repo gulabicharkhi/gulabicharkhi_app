@@ -265,7 +265,7 @@ class _MatchesScreenState extends State<MatchesScreen>
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: on ? const Color(0xFFE93D95) : AppPal.soft,
+                      color: on ? const Color(0xFFDD7BDF) : AppPal.soft,
                       borderRadius: BorderRadius.all(Radius.circular(12)),
                       border: on ? null : Border.all(color: AppPal.line),
                     ),
@@ -273,7 +273,7 @@ class _MatchesScreenState extends State<MatchesScreen>
                         style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: on ? Colors.white : AppPal.text)),
+                            color: on ? Color(0xFF3B1F4F) : AppPal.text)),
                   ),
                 );
               }).toList(),
@@ -300,22 +300,22 @@ class _MatchesScreenState extends State<MatchesScreen>
           color: selected ? AppPal.tint : AppPal.soft,
           borderRadius: BorderRadius.all(Radius.circular(12)),
           border: Border.all(
-              color: selected ? const Color(0xFFE93D95) : AppPal.line,
+              color: selected ? const Color(0xFFDD7BDF) : AppPal.line,
               width: selected ? 1.5 : 1),
         ),
         child: Row(children: [
           Icon(icon, size: 18,
-              color: selected ? const Color(0xFFE93D95) : const Color(0xFF9E9E9E)),
+              color: selected ? const Color(0xFFDD7BDF) : const Color(0xFF9E9E9E)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(label,
                 style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: selected ? const Color(0xFFE93D95) : AppPal.text)),
+                    color: selected ? const Color(0xFFDD7BDF) : AppPal.text)),
           ),
           if (selected)
-            const Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFFE93D95)),
+            const Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFFDD7BDF)),
         ]),
       ),
     );
@@ -332,7 +332,7 @@ class _MatchesScreenState extends State<MatchesScreen>
         children: [
           Text('🔔 ${_incoming.length} challenge${_incoming.length > 1 ? "s" : ""} waiting for your reply',
               style: const TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF6B21A8))),
+                  fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFF5F6FD8))),
           const SizedBox(height: 8),
           ..._incoming.map((b) {
             final ct = BattleService.asMap(b['challengerTeam']) ?? const {};
@@ -372,7 +372,7 @@ class _MatchesScreenState extends State<MatchesScreen>
                 ElevatedButton(
                   onPressed: _incBusy ? null : () => _respondIncoming(b, accept: true),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFFE93D95),
+                    backgroundColor: const Color(0xFFDD7BDF),
                     foregroundColor: Colors.white,
                     visualDensity: VisualDensity.compact,
                   ),
@@ -429,7 +429,7 @@ class _MatchesScreenState extends State<MatchesScreen>
           16, MediaQuery.of(context).padding.top + 12, 16, 16),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
+          colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
@@ -534,9 +534,9 @@ class _MatchesScreenState extends State<MatchesScreen>
       color: AppPal.card,
       child: TabBar(
         controller: _tab,
-        labelColor: const Color(0xFFE93D95),
+        labelColor: const Color(0xFFDD7BDF),
         unselectedLabelColor: const Color(0xFF9E9E9E),
-        indicatorColor: const Color(0xFFE93D95),
+        indicatorColor: const Color(0xFFDD7BDF),
         indicatorWeight: 2.5,
         labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
         tabs: List.generate(3, (i) {
@@ -556,7 +556,7 @@ class _MatchesScreenState extends State<MatchesScreen>
                     decoration: BoxDecoration(
                       color: i == 1
                           ? const Color(0xFFEF4444)
-                          : const Color(0xFFE93D95),
+                          : const Color(0xFFDD7BDF),
                       borderRadius: BorderRadius.all(Radius.circular(10)),
                     ),
                     child: Text('$count',
@@ -578,7 +578,7 @@ class _MatchesScreenState extends State<MatchesScreen>
   Widget _body() {
     if (_loading) {
       return const Center(
-          child: CircularProgressIndicator(color: Color(0xFFE93D95)));
+          child: CircularProgressIndicator(color: Color(0xFFDD7BDF)));
     }
     if (_error != null) {
       return _centred(Column(
@@ -593,8 +593,8 @@ class _MatchesScreenState extends State<MatchesScreen>
           OutlinedButton(
             onPressed: _load,
             style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFFE93D95),
-              side: const BorderSide(color: Color(0xFFE93D95)),
+              foregroundColor: const Color(0xFFDD7BDF),
+              side: const BorderSide(color: Color(0xFFDD7BDF)),
             ),
             child: const Text('Retry'),
           ),
@@ -627,7 +627,7 @@ class _MatchesScreenState extends State<MatchesScreen>
             icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
             label: const Text('Start a Battle'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFE93D95),
+              backgroundColor: const Color(0xFFDD7BDF),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
             ),
@@ -637,7 +637,7 @@ class _MatchesScreenState extends State<MatchesScreen>
     }
 
     return RefreshIndicator(
-      color: const Color(0xFFE93D95),
+      color: const Color(0xFFDD7BDF),
       onRefresh: () => _load(),
       child: ListView.builder(
         padding: EdgeInsets.fromLTRB(16, 14, 16, widget.bottomPadding + 10),
@@ -654,9 +654,9 @@ class _MatchesScreenState extends State<MatchesScreen>
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Color(0xFFE93D95)))
+                              strokeWidth: 2, color: Color(0xFFDD7BDF)))
                       : const Text('Load more',
-                          style: TextStyle(color: Color(0xFFE93D95))),
+                          style: TextStyle(color: Color(0xFFDD7BDF))),
                 ),
               ),
             );

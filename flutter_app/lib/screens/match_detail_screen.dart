@@ -34,8 +34,8 @@ class MatchDetailScreen extends StatefulWidget {
 
 class _MatchDetailScreenState extends State<MatchDetailScreen>
     with SingleTickerProviderStateMixin {
-  static const _pink   = Color(0xFFE93D95);
-  static const _purple = Color(0xFFA64CF5);
+  static const _pink   = Color(0xFFDD7BDF);
+  static const _purple = Color(0xFFB3BFFF);
 
   Map<String, dynamic>? _m;
   String?  _error;
@@ -444,16 +444,16 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                     decoration: BoxDecoration(
                       color: AppPal.card,
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFFE93D95), width: 1.6),
+                      border: Border.all(color: const Color(0xFFDD7BDF), width: 1.6),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFE93D95).withValues(alpha: 0.35),
+                          color: const Color(0xFFDD7BDF).withValues(alpha: 0.35),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.forum_rounded, color: Color(0xFFE93D95), size: 23),
+                    child: const Icon(Icons.forum_rounded, color: Color(0xFFDD7BDF), size: 23),
                   ),
                   if (_chatUnread > 0)
                     Positioned(
@@ -511,14 +511,14 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                     height: 72,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
+                        colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
                       borderRadius: BorderRadius.all(Radius.circular(14)),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFFE93D95).withValues(alpha: 0.4),
+                          color: const Color(0xFFDD7BDF).withValues(alpha: 0.4),
                           blurRadius: 12,
                           offset: const Offset(0, 4),
                         ),
@@ -612,7 +612,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               padding: const EdgeInsets.fromLTRB(16, 18, 12, 14),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
+                  colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
                 ),
                 borderRadius: BorderRadius.only(
                   topLeft: Radius.circular(24),
@@ -1058,7 +1058,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         height: topPad + 70,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
+            colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
           ),
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
         ),
@@ -1109,7 +1109,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             ),
           )
         : isFinal
-            ? _heroPill('FINAL', const Color(0xFF6366F1))
+            ? _heroPill('FINAL', const Color(0xFFB3BFFF))
             : _heroPill('UPCOMING', const Color(0xFFF59E0B));
 
     return SizedBox(
@@ -1196,7 +1196,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                     const SizedBox(width: 6),
                     ShaderMask(
                       shaderCallback: (r) => const LinearGradient(
-                        colors: [Color(0xFFFFF3B0), Color(0xFFF59E0B)],
+                        colors: [Color(0xFFFFF58A), Color(0xFFF59E0B)],
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ).createShader(r),
@@ -1484,7 +1484,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             ElevatedButton(
               onPressed: _load,
               style: ElevatedButton.styleFrom(
-                  backgroundColor: _pink, foregroundColor: Colors.white),
+                  backgroundColor: _pink, foregroundColor: Color(0xFF3B1F4F)),
               child: const Text('Retry'),
             ),
           ]),
@@ -1634,7 +1634,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     final centreCol = status == 'live'
         ? const Color(0xFFEF4444)
         : status == 'final'
-            ? const Color(0xFF6366F1)
+            ? const Color(0xFFB3BFFF)
             : const Color(0xFFD97706);
 
     Widget bar(int cuts, Color c) => ClipRRect(
@@ -1722,7 +1722,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                               style: TextStyle(
                                   fontSize: 11.5,
                                   fontWeight: FontWeight.w900,
-                                  color: Color(0xFFA64CF5))),
+                                  color: Color(0xFFB3BFFF))),
                         ),
                         const SizedBox(height: 3),
                         const Text('CUTS',
@@ -1748,17 +1748,17 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                     style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFFE93D95))),
+                        color: Color(0xFFDD7BDF))),
                 const SizedBox(width: 8),
-                Expanded(child: bar(lCuts, const Color(0xFFE93D95))),
+                Expanded(child: bar(lCuts, const Color(0xFFDD7BDF))),
                 const SizedBox(width: 10),
-                Expanded(child: bar(rCuts, const Color(0xFFA64CF5))),
+                Expanded(child: bar(rCuts, const Color(0xFFB3BFFF))),
                 const SizedBox(width: 8),
                 Text('$rCuts/$target',
                     style: const TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFFA64CF5))),
+                        color: Color(0xFFB3BFFF))),
               ]),
             ),
           // ── quick links: player-wise scores + leaderboard ─────────────
@@ -1787,7 +1787,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               ),
               child: Row(children: [
                 const Icon(Icons.location_on_rounded,
-                    size: 14, color: Color(0xFFE93D95)),
+                    size: 14, color: Color(0xFFDD7BDF)),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
@@ -1795,7 +1795,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                     style: const TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF6B21A8)),
+                        color: Color(0xFF5F6FD8)),
                   ),
                 ),
               ]),
@@ -1810,15 +1810,15 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
-            color: const Color(0xFFE93D95).withValues(alpha: 0.08),
+            color: const Color(0xFFDD7BDF).withValues(alpha: 0.08),
             borderRadius: BorderRadius.all(Radius.circular(12)),
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 16, color: const Color(0xFFE93D95)),
+            Icon(icon, size: 16, color: const Color(0xFFDD7BDF)),
             const SizedBox(width: 6),
             Text(label,
                 style: const TextStyle(
-                    color: Color(0xFFE93D95),
+                    color: Color(0xFFDD7BDF),
                     fontWeight: FontWeight.w800,
                     fontSize: 12.5)),
           ]),
@@ -1878,7 +1878,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-            colors: [Color(0xFFE93D95), Color(0xFFA64CF5)]),
+            colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)]),
         borderRadius: BorderRadius.all(Radius.circular(20)),
       ),
       child: Text(text,
@@ -2082,9 +2082,9 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   color: Color(0xFF9E9E9E),
                   letterSpacing: 0.5)),
         ),
-        _teamInfoRow(ch, label: 'Challenger', color: const Color(0xFFE93D95)),
+        _teamInfoRow(ch, label: 'Challenger', color: const Color(0xFFDD7BDF)),
         const SizedBox(height: 10),
-        _teamInfoRow(op, label: 'Opponent',   color: const Color(0xFF6366F1)),
+        _teamInfoRow(op, label: 'Opponent',   color: const Color(0xFFB3BFFF)),
       ])),
 
       // ── Timeline ────────────────────────────────────────────────────
@@ -2252,7 +2252,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                       if (canTap) ...[
                         const SizedBox(width: 6),
                         const Icon(Icons.content_cut_rounded,
-                            size: 14, color: Color(0xFFE93D95)),
+                            size: 14, color: Color(0xFFDD7BDF)),
                       ],
                     ]),
                   ),
@@ -2449,7 +2449,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     final color = status == 'live'
         ? const Color(0xFFEF4444)
         : status == 'final'
-            ? const Color(0xFF6366F1)
+            ? const Color(0xFFB3BFFF)
             : status == 'accepted'
                 ? AppPal.green
                 : AppPal.amber;
@@ -2480,8 +2480,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     final logo = logoRaw.isNotEmpty ? logoRaw : photoRaw;
     final radius = BorderRadius.circular(size * 0.28);
     final cols = [
-      [const Color(0xFFE93D95), const Color(0xFFA64CF5)],
-      [const Color(0xFF6366F1), const Color(0xFF4338CA)],
+      [const Color(0xFFDD7BDF), const Color(0xFFB3BFFF)],
+      [const Color(0xFFB3BFFF), const Color(0xFF8E9CF0)],
       [const Color(0xFF10B981), const Color(0xFF047857)],
       [const Color(0xFFF59E0B), const Color(0xFFD97706)],
     ][name.isNotEmpty ? name.codeUnitAt(0) % 4 : 0];
@@ -2548,7 +2548,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       decoration: BoxDecoration(
         gradient: onTap != null
             ? const LinearGradient(
-                colors: [Color(0xFFE93D95), Color(0xFFA64CF5)])
+                colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)])
             : null,
         color: onTap == null ? AppPal.line : null,
         borderRadius: BorderRadius.all(Radius.circular(14)),
@@ -2651,8 +2651,8 @@ class _BoutSheet extends StatefulWidget {
 }
 
 class _BoutSheetState extends State<_BoutSheet> {
-  static const _pink   = Color(0xFFE93D95);
-  static const _purple = Color(0xFFA64CF5);
+  static const _pink   = Color(0xFFDD7BDF);
+  static const _purple = Color(0xFFB3BFFF);
 
   final Set<String> _winners = {};
   final Set<String> _losers  = {};

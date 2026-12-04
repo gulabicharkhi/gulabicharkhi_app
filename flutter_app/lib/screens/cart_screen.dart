@@ -6,8 +6,8 @@ import '../widgets/shop_widgets.dart';
 import 'product_detail_screen.dart';
 import 'checkout_screen.dart';
 
-const _pink = Color(0xFFE93D95);
-const _purple = Color(0xFFA64CF5);
+const _pink = Color(0xFFDD7BDF);
+const _purple = Color(0xFFB3BFFF);
 
 void openCart(BuildContext context) {
   Navigator.push(context, MaterialPageRoute(builder: (_) => const CartScreen()));
@@ -112,7 +112,7 @@ class CartScreen extends StatelessWidget {
                 width: 96,
                 height: 96,
                 decoration: BoxDecoration(color: AppPal.tintPurple, shape: BoxShape.circle),
-                child: const Icon(Icons.shopping_bag_outlined, size: 44, color: Color(0xFF8E3FD6)),
+                child: const Icon(Icons.shopping_bag_outlined, size: 44, color: Color(0xFFB3BFFF)),
               ),
               const SizedBox(height: 18),
               Text('Your cart is empty',

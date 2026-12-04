@@ -60,7 +60,7 @@ class _ComingSoonOverlay extends StatelessWidget {
                   height: 72,
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
+                      colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -103,7 +103,7 @@ class _ComingSoonOverlay extends StatelessWidget {
                   child: const Text(
                     '🪁  Stay tuned!',
                     style: TextStyle(
-                        color: Color(0xFFE93D95),
+                        color: Color(0xFFDD7BDF),
                         fontWeight: FontWeight.w700,
                         fontSize: 13.5),
                   ),
@@ -288,7 +288,7 @@ class _ProductsTabState extends State<_ProductsTab>
                   decoration: BoxDecoration(
                     gradient: sel
                         ? const LinearGradient(
-                            colors: [Color(0xFFE93D95), Color(0xFFA64CF5)])
+                            colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)])
                         : null,
                     color: sel ? null : AppPal.card,
                     borderRadius: BorderRadius.all(Radius.circular(16)),
@@ -298,7 +298,7 @@ class _ProductsTabState extends State<_ProductsTab>
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: sel ? Colors.white : AppPal.muted,
+                      color: sel ? Color(0xFF3B1F4F) : AppPal.muted,
                     ),
                   ),
                 ),
@@ -445,7 +445,7 @@ class _ShopsTabState extends State<_ShopsTab>
           children: [
             SizedBox(height: 100),
             Icon(Icons.storefront_outlined,
-                size: 56, color: Color(0xFFE0C8F0)),
+                size: 56, color: Color(0xFFFFBBE1)),
             SizedBox(height: 14),
             Text('No shops yet',
                 textAlign: TextAlign.center,
@@ -491,7 +491,7 @@ class _ShopCard extends StatelessWidget {
             colors[i].toString().replaceFirst('#', '0xFF')));
       } catch (_) {}
     }
-    return i == 0 ? const Color(0xFFE93D95) : const Color(0xFFA64CF5);
+    return i == 0 ? const Color(0xFFDD7BDF) : const Color(0xFFB3BFFF);
   }
 
   @override
@@ -675,7 +675,7 @@ class _ShopCard extends StatelessWidget {
                           final pc = (p['colors'] is List)
                               ? (p['colors'] as List)
                               : [];
-                          Color pc0 = const Color(0xFFE93D95);
+                          Color pc0 = const Color(0xFFDD7BDF);
                           if (pc.isNotEmpty) {
                             try {
                               pc0 = Color(int.parse(pc[0]

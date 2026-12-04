@@ -65,7 +65,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
             int.parse(colors[i].toString().replaceFirst('#', '0xFF')));
       } catch (_) {}
     }
-    return i == 0 ? const Color(0xFFE93D95) : const Color(0xFFA64CF5);
+    return i == 0 ? const Color(0xFFDD7BDF) : const Color(0xFFB3BFFF);
   }
 
   List<Map<String, dynamic>> get _filtered {
@@ -321,8 +321,8 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                     decoration: BoxDecoration(
                       gradient: sel
                           ? const LinearGradient(colors: [
-                              Color(0xFFE93D95),
-                              Color(0xFFA64CF5)
+                              Color(0xFFDD7BDF),
+                              Color(0xFFB3BFFF)
                             ])
                           : null,
                       color: sel ? null : AppPal.card,
@@ -333,7 +333,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: sel ? Colors.white : AppPal.muted,
+                        color: sel ? Color(0xFF3B1F4F) : AppPal.muted,
                       ),
                     ),
                   ),
@@ -350,7 +350,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                   padding: const EdgeInsets.only(top: 60),
                   child: Column(children: const [
                     Icon(Icons.inventory_2_outlined,
-                        size: 48, color: Color(0xFFE0C8F0)),
+                        size: 48, color: Color(0xFFFFBBE1)),
                     SizedBox(height: 10),
                     Text('No products here yet',
                         style: TextStyle(color: AppColors.textGrey)),

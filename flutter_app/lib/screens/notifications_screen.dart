@@ -16,7 +16,7 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  static const _pink = Color(0xFFE93D95);
+  static const _pink = Color(0xFFDD7BDF);
 
   List<Map<String, dynamic>> _items = [];
   bool _loading = true;

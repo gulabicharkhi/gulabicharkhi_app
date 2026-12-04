@@ -3,26 +3,35 @@ import '../services/app_settings.dart';
 
 class AppColors {
   // Primary Colors - from screenshots
-  static const Color bgPink = Color(0xFFFCE4EC);       // Light pink background
-  static const Color primaryPink = Color(0xFFE91E8C);  // Hot pink
-  static const Color primaryPurple = Color(0xFF7B2FBE); // Purple
-  static const Color accentPink = Color(0xFFFF4081);   // Accent pink
+  // Colour palette (Color Hunt): yellow FFF58A, pink FFBBE1, orchid DD7BDF, periwinkle B3BFFF
+  static const Color yellow = Color(0xFFFFF58A);
+  static const Color pastelPink = Color(0xFFFFBBE1);
+  static const Color orchid = Color(0xFFDD7BDF);
+  static const Color periwinkle = Color(0xFFB3BFFF);
+  /// text / icons that sit on top of the palette colours (deep plum, easy to read)
+  static const Color onBrand = Color(0xFF3B1F4F);
+  /// soft header gradient: yellow -> pink -> orchid
+  static const List<Color> headerGradient = [Color(0xFFFFF58A), Color(0xFFFFBBE1), Color(0xFFDD7BDF)];
+  static const Color bgPink = Color(0xFFFFFAE3);       // Light pink background
+  static const Color primaryPink = Color(0xFFDD7BDF);  // Hot pink
+  static const Color primaryPurple = Color(0xFFB3BFFF); // Purple
+  static const Color accentPink = Color(0xFFDD7BDF);   // Accent pink
   
   // Gradient colors
-  static const Color gradientStart = Color(0xFFE91E8C); // Pink
-  static const Color gradientEnd = Color(0xFF7B2FBE);   // Purple
+  static const Color gradientStart = Color(0xFFDD7BDF); // Pink
+  static const Color gradientEnd = Color(0xFFB3BFFF);   // Purple
   
   // Input field colors
   static const Color inputBg = Color(0xFFFFFFFF);
-  static const Color inputBorder = Color(0xFFF8BBD0);
+  static const Color inputBorder = Color(0xFFFFBBE1);
   
   // Text colors
   static const Color textDark = Color(0xFF1A1A2E);
   static const Color textGrey = Color(0xFF9E9E9E);
   static const Color textMuted = Color(0xFF7A7389);   // subtitles on auth screens
-  static const Color textPink = Color(0xFFE91E8C);
-  static const Color fieldFill = Color(0xFFFBF6FA);   // input fill inside white cards
-  static const Color fieldBorder = Color(0xFFF1DCEA);
+  static const Color textPink = Color(0xFFDD7BDF);
+  static const Color fieldFill = Color(0xFFFFF7FC);   // input fill inside white cards
+  static const Color fieldBorder = Color(0xFFFFD3EC);
   
   // Status colors
   static const Color success = Color(0xFF4CAF50);
@@ -38,12 +47,12 @@ class AppColors {
 class AppPal {
   static bool get dark => AppSettings.instance.isDark;
 
-  static Color get pageBg     => dark ? const Color(0xFF14111A) : const Color(0xFFFDEBF4);
+  static Color get pageBg     => dark ? const Color(0xFF14111A) : const Color(0xFFFFFAE3);
   static Color get card       => dark ? const Color(0xFF221D2B) : Colors.white;
-  static Color get soft       => dark ? const Color(0xFF2C2636) : const Color(0xFFF8F3F8);
-  static Color get tint       => dark ? const Color(0xFF3A2447) : const Color(0xFFFCE4F1);
-  static Color get tintPurple => dark ? const Color(0xFF2E2340) : const Color(0xFFF3E8FF);
-  static Color get line       => dark ? const Color(0xFF3A3345) : const Color(0xFFF1E7EE);
+  static Color get soft       => dark ? const Color(0xFF2C2636) : const Color(0xFFFFF4C2);
+  static Color get tint       => dark ? const Color(0xFF3A2447) : const Color(0xFFFFE0F2);
+  static Color get tintPurple => dark ? const Color(0xFF2E2340) : const Color(0xFFE6EBFF);
+  static Color get line       => dark ? const Color(0xFF3A3345) : const Color(0xFFFFE8A8);
 
   static Color get text       => dark ? const Color(0xFFF4EEF8) : const Color(0xFF1A1A1A);
   static Color get textSub    => dark ? const Color(0xFFC9C2D3) : const Color(0xFF55505A);
@@ -59,7 +68,7 @@ class AppPal {
   static ColorScheme picker(Color primary) => dark
       ? ColorScheme.dark(primary: primary, onPrimary: Colors.white, surface: const Color(0xFF221D2B))
       : ColorScheme.light(primary: primary, onPrimary: Colors.white, surface: Colors.white);
-  static Color get amberBg    => dark ? const Color(0xFF3A311A) : const Color(0xFFFFF3CD);
+  static Color get amberBg    => dark ? const Color(0xFF3A311A) : const Color(0xFFFFF58A);
 }
 
 class AppTheme {
@@ -76,10 +85,10 @@ class AppTheme {
       canvasColor: card,
       dialogBackgroundColor: card,
       fontFamily: 'Inter',
-      fontFamilyFallback: const ['Roboto', 'sans-serif'],
+      fontFamilyFallback: const ['sans-serif'],
       colorScheme: const ColorScheme.dark(
         primary: AppColors.primaryPink,
-        secondary: Color(0xFFA64CF5),
+        secondary: Color(0xFFB3BFFF),
         surface: card,
         error: AppColors.error,
       ),
@@ -87,11 +96,11 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryPink,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.onBrand,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
           minimumSize: const Size(double.infinity, 54),
           elevation: 0,
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
       ),
       bottomSheetTheme: const BottomSheetThemeData(backgroundColor: card),
@@ -115,9 +124,10 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       scaffoldBackgroundColor: AppColors.bgPink,
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primaryPink),
       // Inter (bundled in assets/fonts) with a sans-serif fallback
       fontFamily: 'Inter',
-      fontFamilyFallback: const ['Roboto', 'sans-serif'],
+      fontFamilyFallback: const ['sans-serif'],
       colorScheme: const ColorScheme.light(
         primary: AppColors.primaryPink,
         secondary: AppColors.primaryPurple,
@@ -150,11 +160,11 @@ class AppTheme {
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryPink,
-          foregroundColor: Colors.white,
+          foregroundColor: AppColors.onBrand,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
           minimumSize: const Size(double.infinity, 54),
           elevation: 0,
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
         ),
       ),
     );
@@ -204,7 +214,7 @@ class GradientButton extends StatelessWidget {
                   width: 24,
                   height: 24,
                   child: CircularProgressIndicator(
-                    color: Colors.white,
+                    color: AppColors.onBrand,
                     strokeWidth: 2.5,
                   ),
                 )
@@ -212,13 +222,13 @@ class GradientButton extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     if (icon != null) ...[
-                      Icon(icon, color: Colors.white, size: 20),
+                      Icon(icon, color: AppColors.onBrand, size: 20),
                       const SizedBox(width: 8),
                     ],
                     Text(
                       text,
                       style: const TextStyle(
-                        color: Colors.white,
+                        color: AppColors.onBrand,
                         fontSize: 16,
                         fontWeight: FontWeight.w600,
                         letterSpacing: 0.3,

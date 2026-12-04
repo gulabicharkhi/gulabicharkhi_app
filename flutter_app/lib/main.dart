@@ -189,8 +189,8 @@ class _InviteCodeLandingScreen extends StatefulWidget {
 }
 
 class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
-  static const _pink   = Color(0xFFE93D95);
-  static const _purple = Color(0xFFA64CF5);
+  static const _pink   = Color(0xFFDD7BDF);
+  static const _purple = Color(0xFFB3BFFF);
 
   bool _loading = true;
   bool _joining = false;
@@ -239,7 +239,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFFE93D95), Color(0xFFA64CF5)],
+            colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -293,7 +293,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
           width: 72, height: 72,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFFE93D95), Color(0xFFA64CF5)]),
+              colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)]),
             borderRadius: BorderRadius.circular(18),
           ),
           alignment: Alignment.center,

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
 
 Color get kTeamPageBg => AppPal.pageBg;
-const kTeamHeaderColors = [Color(0xFFE93D95), Color(0xFFA64CF5)];
+const kTeamHeaderColors = [Color(0xFFDD7BDF), Color(0xFFB3BFFF)];
 
 /// Gradient header (back button + title + subtitle) - same on all team screens
 class GradientHeader extends StatelessWidget {
@@ -121,9 +121,9 @@ class TeamAvatar extends StatelessWidget {
   static const _palettes = [
     [Color(0xFF1FB5C9), Color(0xFF0E8FA8)],
     [Color(0xFFF59E0B), Color(0xFFD97706)],
-    [Color(0xFFA855F7), Color(0xFF7B2FBE)],
+    [Color(0xFFA855F7), Color(0xFFB3BFFF)],
     [Color(0xFFEC4899), Color(0xFFBE185D)],
-    [Color(0xFF6366F1), Color(0xFF4338CA)],
+    [Color(0xFFB3BFFF), Color(0xFF8E9CF0)],
     [Color(0xFF10B981), Color(0xFF047857)],
   ];
 
@@ -303,7 +303,7 @@ class PillTabs extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
-                  color: on ? const Color(0xFFA64CF5) : Colors.transparent,
+                  color: on ? const Color(0xFFB3BFFF) : Colors.transparent,
                   borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 // FittedBox: icon + label shrink together instead of being cut ("Scoreb...")
@@ -314,7 +314,7 @@ class PillTabs extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(icons[i],
-                          size: 14, color: on ? Colors.white : const Color(0xFF8E3FD6)),
+                          size: 14, color: on ? Color(0xFF3B1F4F) : const Color(0xFFB3BFFF)),
                       const SizedBox(width: 4),
                       Text(
                         labels[i],
@@ -322,7 +322,7 @@ class PillTabs extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: on ? Colors.white : const Color(0xFF8E3FD6),
+                          color: on ? Colors.white : const Color(0xFFB3BFFF),
                         ),
                       ),
                     ],
@@ -471,7 +471,7 @@ class EmptyState extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(color: AppPal.tintPurple, shape: BoxShape.circle),
-            child: Icon(icon, color: const Color(0xFF8E3FD6), size: 26),
+            child: Icon(icon, color: const Color(0xFFB3BFFF), size: 26),
           ),
           const SizedBox(height: 12),
           Text(

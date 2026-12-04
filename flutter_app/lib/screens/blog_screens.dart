@@ -112,13 +112,13 @@ class _BlogListScreenState extends State<BlogListScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: sel ? const LinearGradient(colors: [Color(0xFFE93D95), Color(0xFFA64CF5)]) : null,
+                gradient: sel ? const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)]) : null,
                 color: sel ? null : AppPal.card,
                 borderRadius: BorderRadius.all(Radius.circular(14)),
               ),
               child: Text(cats[i],
                   style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700, color: sel ? Colors.white : AppPal.muted)),
+                      fontSize: 13, fontWeight: FontWeight.w700, color: sel ? Color(0xFF3B1F4F) : AppPal.muted)),
             ),
           );
         },
@@ -165,8 +165,8 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c1 = hexColor((_post['colors'] is List && (_post['colors'] as List).isNotEmpty) ? _post['colors'][0] : null, const Color(0xFFE93D95));
-    final c2 = hexColor((_post['colors'] is List && (_post['colors'] as List).length > 1) ? _post['colors'][1] : null, const Color(0xFFA64CF5));
+    final c1 = hexColor((_post['colors'] is List && (_post['colors'] as List).isNotEmpty) ? _post['colors'][0] : null, const Color(0xFFDD7BDF));
+    final c2 = hexColor((_post['colors'] is List && (_post['colors'] as List).length > 1) ? _post['colors'][1] : null, const Color(0xFFB3BFFF));
     final content = (_post['content'] ?? '').toString();
     final paras = content.split(RegExp(r'\n\s*\n')).where((s) => s.trim().isNotEmpty).toList();
 

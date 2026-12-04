@@ -15,8 +15,8 @@ int discountPct(Map<String, dynamic> p) {
   return (((mrp - price) / mrp) * 100).round();
 }
 
-const _kPink = Color(0xFFE93D95);
-const _kPurple = Color(0xFFA64CF5);
+const _kPink = Color(0xFFDD7BDF);
+const _kPurple = Color(0xFFB3BFFF);
 
 Color _pc1(Map<String, dynamic> p) =>
     hexColor((p['colors'] is List && (p['colors'] as List).isNotEmpty) ? p['colors'][0] : null, _kPink);

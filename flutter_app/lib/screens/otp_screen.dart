@@ -253,7 +253,7 @@ class _OtpScreenState extends State<OtpScreen>
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
                           colors: [
-                            Color(0xFF7B2FBE),
+                            Color(0xFFB3BFFF),
                             AppColors.gradientStart,
                           ],
                           begin: Alignment.topLeft,
@@ -430,7 +430,7 @@ class _OtpScreenState extends State<OtpScreen>
       decoration: BoxDecoration(
         color: AppPal.amberBg,
         borderRadius: BorderRadius.all(Radius.circular(16)),
-        border: Border.all(color: const Color(0xFFFFE082)),
+        border: Border.all(color: const Color(0xFFFFF58A)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

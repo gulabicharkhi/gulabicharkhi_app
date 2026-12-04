@@ -154,7 +154,7 @@ class _ActionCard extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: filled
               ? const LinearGradient(
-                  colors: [Color(0xFFEA3D97), Color(0xFFA64CF5)],
+                  colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                 )
@@ -188,7 +188,7 @@ class _ActionCard extends StatelessWidget {
                   ),
                   child: Icon(
                     icon,
-                    color: filled ? Colors.white : const Color(0xFF8E3FD6),
+                    color: filled ? Colors.white : const Color(0xFFB3BFFF),
                     size: 24,
                   ),
                 ),
@@ -215,7 +215,7 @@ class _ActionCard extends StatelessWidget {
                 ),
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: filled ? Colors.white : const Color(0xFF8E3FD6),
+                  color: filled ? Colors.white : const Color(0xFFB3BFFF),
                   size: 26,
                 ),
               ],
