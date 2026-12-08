@@ -62,7 +62,7 @@ class TeamSetupScreen extends StatelessWidget {
                         fontSize: 30,
                         height: 1.15,
                         fontWeight: FontWeight.w800,
-                        color: Colors.black,
+                        color: AppColors.ink,
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -145,7 +145,7 @@ class _ActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleColor = Colors.black;
+    final titleColor = AppColors.ink;
     final subColor = filled ? Colors.white.withValues(alpha: 0.85) : AppPal.textSub;
 
     return Material(
@@ -153,13 +153,13 @@ class _ActionCard extends StatelessWidget {
       child: Ink(
         decoration: BoxDecoration(
           gradient: filled
-              ? const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)])
+              ? const LinearGradient(colors: AppColors.softColors)
               : null,
           color: filled ? null : AppPal.card,
           borderRadius: const BorderRadius.all(Radius.circular(16)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black
+              color: AppColors.ink
                   .withValues(alpha: filled ? 0.28 : 0.06),
               blurRadius: filled ? 18 : 12,
               offset: const Offset(0, 6),
@@ -178,13 +178,13 @@ class _ActionCard extends StatelessWidget {
                   height: 46,
                   decoration: BoxDecoration(
                     color: filled
-                        ? Colors.black.withValues(alpha: 0.25)
+                        ? AppColors.ink.withValues(alpha: 0.25)
                         : AppPal.tintPurple,
                     borderRadius: const BorderRadius.all(Radius.circular(13)),
                   ),
                   child: Icon(
                     icon,
-                    color: filled ? Colors.black : Colors.black,
+                    color: filled ? AppColors.pink : AppColors.inkSoft,
                     size: 24,
                   ),
                 ),
@@ -211,7 +211,7 @@ class _ActionCard extends StatelessWidget {
                 ),
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: filled ? Colors.black : Colors.black,
+                  color: filled ? AppColors.pink : AppColors.inkSoft,
                   size: 26,
                 ),
               ],

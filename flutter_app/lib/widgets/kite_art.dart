@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../utils/app_theme.dart';
 import 'package:flutter/material.dart';
 
 /// Hex string ("#E93D95" / "E93D95") -> Color
@@ -24,7 +25,7 @@ class SmartImage extends StatelessWidget {
     super.key,
     this.url,
     this.kind = 'kites',
-    this.c1 = const Color(0xFFE0E0E0),
+    this.c1 = const AppColors.line,
     this.c2 = const Color(0xFFBDBDBD),
     this.fit = BoxFit.cover,
   });
@@ -52,7 +53,7 @@ class KiteArt extends StatelessWidget {
   const KiteArt({
     super.key,
     this.kind = 'kites',
-    this.c1 = const Color(0xFFE0E0E0),
+    this.c1 = const AppColors.line,
     this.c2 = const Color(0xFFBDBDBD),
   });
 
@@ -161,17 +162,17 @@ class _KitePainter extends CustomPainter {
         ..lineTo(bottom.dx, bottom.dy)
         ..lineTo(left.dx, left.dy)
         ..close(),
-      Colors.black.withValues(alpha: 0.5),
+      AppColors.ink.withValues(alpha: 0.5),
       6,
       false,
     );
 
     // 4 triangles = 2-tone sail
     final fills = [
-      Colors.black.withValues(alpha: 0.96),
-      Colors.black.withValues(alpha: 0.78),
-      Colors.black.withValues(alpha: 0.66),
-      Colors.black.withValues(alpha: 0.88),
+      AppColors.ink.withValues(alpha: 0.96),
+      AppColors.ink.withValues(alpha: 0.78),
+      AppColors.ink.withValues(alpha: 0.66),
+      AppColors.ink.withValues(alpha: 0.88),
     ];
     final centre = Offset(ctr.dx, ctr.dy - hh * 0.15);
     final tris = [
@@ -217,7 +218,7 @@ class _KitePainter extends CustomPainter {
 
     c.drawShadow(
       Path()..addRRect(RRect.fromRectAndRadius(body, Radius.circular(r * 0.12))),
-      Colors.black.withValues(alpha: 0.5),
+      AppColors.ink.withValues(alpha: 0.5),
       6,
       false,
     );

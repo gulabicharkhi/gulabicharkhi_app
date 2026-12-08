@@ -65,7 +65,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
             int.parse(colors[i].toString().replaceFirst('#', '0xFF')));
       } catch (_) {}
     }
-    return i == 0 ? Colors.black : Colors.black;
+    return i == 0 ? AppColors.pink : AppColors.lavender;
   }
 
   List<Map<String, dynamic>> get _filtered {
@@ -82,7 +82,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
       body: _loading
           ? const Center(
               child: CircularProgressIndicator(
-                  color: Colors.black))
+                  color: AppColors.ink))
           : _error != null && _shop == null
               ? _errorBody()
               : _shopBody(),
@@ -116,16 +116,16 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
           const Spacer(),
           Icon(Icons.store_mall_directory_outlined,
               size: 60,
-              color: Colors.black.withValues(alpha: 0.4)),
+              color: AppColors.ink.withValues(alpha: 0.4)),
           const SizedBox(height: 12),
           Text(_error!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.black)),
+              style: const TextStyle(color: AppColors.ink)),
           const SizedBox(height: 10),
           TextButton(
               onPressed: () => _load(),
               child: const Text('Retry',
-                  style: TextStyle(color: Colors.black))),
+                  style: TextStyle(color: AppColors.ink))),
           const Spacer(),
         ],
       ),
@@ -158,11 +158,11 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
             child: Container(
               margin: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.2),
+                color: Colors.white.withValues(alpha: 0.78),
                 borderRadius: const BorderRadius.all(Radius.circular(12)),
               ),
               child: const Icon(Icons.arrow_back_ios_new_rounded,
-                  size: 18, color: Colors.black),
+                  size: 18, color: AppColors.ink),
             ),
           ),
           actions: const [
@@ -216,7 +216,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                           color: AppPal.card,
                           shape: BoxShape.circle,
                           border:
-                              Border.all(color: Color(0xFFE0E0E0), width: 2.5),
+                              Border.all(color: AppColors.line, width: 2.5),
                         ),
                         child: logo.isNotEmpty
                             ? ClipOval(
@@ -235,14 +235,14 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                                 style: const TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w900,
-                                    color: Colors.black)),
+                                    color: AppColors.ink)),
                             if (tagline.isNotEmpty)
                               Text(tagline,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
                                   style: TextStyle(
                                       fontSize: 13,
-                                      color: Colors.black
+                                      color: AppColors.ink
                                           .withValues(alpha: 0.85))),
                           ],
                         ),
@@ -267,7 +267,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                   if (city.isNotEmpty) ...[
                     Icon(Icons.location_on_outlined,
                         size: 15,
-                        color: Colors.black
+                        color: AppColors.ink
                             .withValues(alpha: 0.8)),
                     const SizedBox(width: 4),
                     Text(city,
@@ -278,7 +278,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                   ],
                   if (rating > 0) ...[
                     const Icon(Icons.star_rounded,
-                        color: Colors.black, size: 16),
+                        color: AppColors.ink, size: 16),
                     const SizedBox(width: 4),
                     Text(
                         '${rating.toStringAsFixed(1)} ($ratingCount reviews)',
@@ -320,7 +320,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       gradient: sel
-                          ? const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)])
+                          ? const LinearGradient(colors: AppColors.softColors)
                           : null,
                       color: sel ? null : AppPal.card,
                       borderRadius: const BorderRadius.all(Radius.circular(16)),
@@ -330,7 +330,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: sel ? Colors.black : AppPal.muted,
+                        color: sel ? AppColors.ink : AppPal.muted,
                       ),
                     ),
                   ),
@@ -347,10 +347,10 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                   padding: EdgeInsets.only(top: 60),
                   child: Column(children: [
                     Icon(Icons.inventory_2_outlined,
-                        size: 48, color: Colors.black),
+                        size: 48, color: AppColors.ink),
                     SizedBox(height: 10),
                     Text('No products here yet',
-                        style: TextStyle(color: Colors.black)),
+                        style: TextStyle(color: AppColors.ink)),
                   ]),
                 ),
               )

@@ -21,8 +21,8 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  static const _pink = Color(0xFFDD7BDF);
-  static const _purple = Color(0xFFDD7BDF);
+  static const _pink = AppColors.pink;
+  static const _purple = AppColors.pink;
   static Color get _bg => AppPal.pageBg;
   static Color get _cardBg => AppPal.card;
 
@@ -170,7 +170,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               width: 40, height: 4,
               margin: const EdgeInsets.only(bottom: 10),
               decoration: BoxDecoration(
-                  color: Color(0xFFF2F2F2),
+                  color: Color(0xFFF7F2FF),
                   borderRadius: BorderRadius.circular(2)),
             ),
             const Padding(
@@ -179,19 +179,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900)),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_rounded, color: Colors.black),
+              leading: const Icon(Icons.photo_library_rounded, color: AppColors.ink),
               title: const Text('Choose from gallery'),
               onTap: () => Navigator.pop(ctx, 'gallery'),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_camera_rounded, color: Colors.black),
+              leading: const Icon(Icons.photo_camera_rounded, color: AppColors.ink),
               title: const Text('Take a photo'),
               onTap: () => Navigator.pop(ctx, 'camera'),
             ),
             if (hasPhoto)
               ListTile(
-                leading: const Icon(Icons.delete_outline_rounded, color: Colors.black),
-                title: const Text('Remove photo', style: TextStyle(color: Colors.black)),
+                leading: const Icon(Icons.delete_outline_rounded, color: AppColors.ink),
+                title: const Text('Remove photo', style: TextStyle(color: AppColors.ink)),
                 onTap: () => Navigator.pop(ctx, 'remove'),
               ),
           ]),
@@ -258,7 +258,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Logout', style: TextStyle(color: Colors.black)),
+            child: const Text('Logout', style: TextStyle(color: AppColors.ink)),
           ),
         ],
       ),
@@ -279,7 +279,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Clear all', style: TextStyle(color: Colors.black)),
+            child: const Text('Clear all', style: TextStyle(color: AppColors.ink)),
           ),
         ],
       ),
@@ -304,7 +304,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       lastDate: now,
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
-          colorScheme: AppPal.picker(const Color(0xFFDD7BDF)),
+          colorScheme: AppPal.picker(const AppColors.pink),
         ),
         child: child!,
       ),
@@ -320,7 +320,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Scaffold(
       backgroundColor: _bg,
       body: _loading
-          ? const Center(child: CircularProgressIndicator(color: Colors.black))
+          ? const Center(child: CircularProgressIndicator(color: AppColors.ink))
           : _error != null && _user == null
               ? _errorView()
               : _content(),
@@ -336,7 +336,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.error_outline_rounded, color: Colors.black, size: 48),
+                const Icon(Icons.error_outline_rounded, color: AppColors.ink, size: 48),
                 const SizedBox(height: 12),
                 Text(_error ?? 'Could not load profile',
                     textAlign: TextAlign.center,
@@ -344,7 +344,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: _load,
-                  style: ElevatedButton.styleFrom(backgroundColor: Color(0xFFDD7BDF), foregroundColor: Colors.black),
+                  style: ElevatedButton.styleFrom(backgroundColor: AppColors.button, foregroundColor: AppColors.ink),
                   child: const Text('Retry'),
                 ),
               ],
@@ -377,7 +377,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               const SizedBox(height: 14),
               const Center(
                 child: Text('Gulabi Charkhi · Kite Battle Arena',
-                    style: TextStyle(fontSize: 11.5, color: Colors.black, fontWeight: FontWeight.w600)),
+                    style: TextStyle(fontSize: 11.5, color: AppColors.ink, fontWeight: FontWeight.w600)),
               ),
             ],
           ),
@@ -401,7 +401,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             width: double.infinity,
             height: topPad + bannerH,
             decoration: const BoxDecoration(
-              gradient: LinearGradient(colors: [Colors.white, Colors.white]),
+              gradient: LinearGradient(colors: AppColors.headerGradient),
             ),
             child: Padding(
               padding: EdgeInsets.fromLTRB(16, topPad + 10, 16, 0),
@@ -413,15 +413,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.22),
+                        color: Colors.white.withValues(alpha: 0.78),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(Icons.arrow_back_rounded, color: Colors.black, size: 20),
+                      child: const Icon(Icons.arrow_back_rounded, color: AppColors.ink, size: 20),
                     ),
                   ),
                   const SizedBox(width: 12),
                   const Text('My Profile',
-                      style: TextStyle(color: Colors.black, fontSize: 17, fontWeight: FontWeight.w800)),
+                      style: TextStyle(color: AppColors.ink, fontSize: 17, fontWeight: FontWeight.w800)),
                 ],
               ),
             ),
@@ -444,10 +444,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           border: Border.all(color: AppPal.card, width: 4),
-                          color: Color(0xFFF2F2F2),
+                          color: Color(0xFFF7F2FF),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.12),
+                              color: AppColors.ink.withValues(alpha: 0.12),
                               blurRadius: 12,
                               offset: const Offset(0, 4),
                             ),
@@ -462,11 +462,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           width: 28,
                           height: 28,
                           decoration: BoxDecoration(
-                            color: Color(0xFFF2F2F2),
+                            color: Color(0xFFF7F2FF),
                             shape: BoxShape.circle,
-                            border: Border.all(color: Color(0xFFE0E0E0), width: 2),
+                            border: Border.all(color: AppColors.line, width: 2),
                           ),
-                          child: const Icon(Icons.camera_alt_rounded, color: Colors.black, size: 14),
+                          child: const Icon(Icons.camera_alt_rounded, color: AppColors.ink, size: 14),
                         ),
                       ),
                     ],
@@ -482,7 +482,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _avatarContent(String? photo, String name) {
     if (_uploadingPhoto) {
-      return const Center(child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2));
+      return const Center(child: CircularProgressIndicator(color: AppColors.ink, strokeWidth: 2));
     }
     if (photo == null || photo.isEmpty) return _defaultAvatar(name);
     if (photo.startsWith('http')) {
@@ -500,8 +500,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _defaultAvatar(String name) {
     return Container(
-      color: Color(0xFFF2F2F2),
-      child: Icon(Icons.person_rounded, color: Colors.black.withValues(alpha: 0.9), size: 48),
+      color: Color(0xFFF7F2FF),
+      child: Icon(Icons.person_rounded, color: AppColors.ink.withValues(alpha: 0.9), size: 48),
     );
   }
 
@@ -524,7 +524,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const Text(
                   'Welcome to Gulabi Charkhi! 🪁',
                   style: TextStyle(
-                    color: Colors.black,
+                    color: AppColors.ink,
                     fontWeight: FontWeight.w700,
                     fontSize: 13.5,
                   ),
@@ -561,7 +561,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             const SizedBox(height: 2),
             Text(label,
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 10.5, color: Colors.black, fontWeight: FontWeight.w700)),
+                style: const TextStyle(fontSize: 10.5, color: AppColors.ink, fontWeight: FontWeight.w700)),
           ]),
         );
 
@@ -575,8 +575,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Row(children: [
           tile('$cuts', 'KITES CUT', AppPal.green),
           tile('$lost', 'KITES LOST', AppPal.red),
-          tile('$bouts', 'BOUTS', Colors.black),
-          tile('$rate%', 'BOUT WIN %', Colors.black),
+          tile('$bouts', 'BOUTS', AppColors.ink),
+          tile('$rate%', 'BOUT WIN %', AppColors.ink),
         ]),
         Divider(height: 24, color: AppPal.line),
         Row(children: [
@@ -620,7 +620,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Text('${b['match'] ?? ''}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11.5, color: Colors.black)),
+                        style: const TextStyle(fontSize: 11.5, color: AppColors.ink)),
                   ]),
                 ),
               ]),
@@ -676,20 +676,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ),
           const SizedBox(height: 20),
           _saving
-              ? const Center(child: CircularProgressIndicator(color: Colors.black))
+              ? const Center(child: CircularProgressIndicator(color: AppColors.ink))
               : GestureDetector(
                   onTap: _save,
                   child: Container(
                     height: 50,
                     decoration: const BoxDecoration(
-                      gradient: LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
+                      gradient: LinearGradient(colors: AppColors.softColors),
                       borderRadius: BorderRadius.all(Radius.circular(14)),
                     ),
                     alignment: Alignment.center,
                     child: const Text(
                       'Update',
                       style: TextStyle(
-                        color: Colors.black,
+                        color: AppColors.ink,
                         fontWeight: FontWeight.w700,
                         fontSize: 15,
                       ),
@@ -717,7 +717,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           label,
           style: const TextStyle(
             fontSize: 12.5,
-            color: Colors.black,
+            color: AppColors.ink,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -730,18 +730,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
           onTap: onTap,
           style: TextStyle(
             fontSize: 15,
-            color: enabled ? AppPal.text : Colors.black,
+            color: enabled ? AppPal.text : AppColors.ink,
           ),
           decoration: InputDecoration(
             hintText: hint,
-            hintStyle: const TextStyle(color: Colors.black, fontSize: 14),
+            hintStyle: const TextStyle(color: AppColors.ink, fontSize: 14),
             isDense: true,
             contentPadding: const EdgeInsets.only(bottom: 8, top: 4),
             enabledBorder: UnderlineInputBorder(
               borderSide: BorderSide(color: AppPal.line),
             ),
             focusedBorder: const UnderlineInputBorder(
-              borderSide: BorderSide(color: Color(0xFFE0E0E0), width: 1.5),
+              borderSide: BorderSide(color: AppColors.line, width: 1.5),
             ),
             disabledBorder: UnderlineInputBorder(
               borderSide: BorderSide(color: AppPal.line),
@@ -778,7 +778,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                   Text(
                     '${_sessions.length} device${_sessions.length == 1 ? '' : 's'} logged in',
-                    style: const TextStyle(fontSize: 12, color: Colors.black),
+                    style: const TextStyle(fontSize: 12, color: AppColors.ink),
                   ),
                 ],
               ),
@@ -788,11 +788,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onTap: _clearSessions,
                 child: const Text(
                   'Clear all',
-                  style: TextStyle(color: Colors.black, fontWeight: FontWeight.w600, fontSize: 13),
+                  style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w600, fontSize: 13),
                 ),
               )
             else
-              const Icon(Icons.chevron_right_rounded, color: Colors.black),
+              const Icon(Icons.chevron_right_rounded, color: AppColors.ink),
           ],
         ),
       ),
@@ -810,18 +810,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
           height: 54,
           decoration: BoxDecoration(
             borderRadius: const BorderRadius.all(Radius.circular(14)),
-            border: Border.all(color: Color(0xFFE0E0E0), width: 1.2),
+            border: Border.all(color: AppColors.line, width: 1.2),
           ),
           alignment: Alignment.center,
           child: const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.logout_rounded, color: Colors.black, size: 20),
+              Icon(Icons.logout_rounded, color: AppColors.ink, size: 20),
               SizedBox(width: 10),
               Text(
                 'Logout',
                 style: TextStyle(
-                    color: Colors.black, fontWeight: FontWeight.w800, fontSize: 15),
+                    color: AppColors.ink, fontWeight: FontWeight.w800, fontSize: 15),
               ),
             ],
           ),

@@ -50,7 +50,7 @@ class _ScoreCenterScreenState extends State<ScoreCenterScreen> {
         emptyIcon: Icons.scoreboard_outlined,
         onRetry: _load,
         child: RefreshIndicator(
-          color: Colors.black,
+          color: AppColors.ink,
           onRefresh: _load,
           child: ListView.builder(
             padding: const EdgeInsets.all(16),
@@ -69,9 +69,9 @@ class _ScoreCenterScreenState extends State<ScoreCenterScreen> {
                   decoration: Hub.card(),
                   child: Column(children: [
                     Row(children: [
-                      if (live) const HubChip('● LIVE', Colors.black) else const HubChip('FINAL', Hub.grey),
+                      if (live) const HubChip('● LIVE', AppColors.ink) else const HubChip('FINAL', Hub.grey),
                       const SizedBox(width: 6),
-                      if (target > 0) HubChip('FIRST TO $target', Colors.black),
+                      if (target > 0) HubChip('FIRST TO $target', AppColors.ink),
                       const Spacer(),
                       Text(Hub.date(m['when']), style: const TextStyle(color: Hub.grey, fontSize: 11.5)),
                     ]),
@@ -154,7 +154,7 @@ class _ScoreMatchScreenState extends State<ScoreMatchScreen> {
   /// One team: header with team totals + a card for every player (even those with 0 cuts)
   List<Widget> _teamSection(String side, Map<String, dynamic> ch, Map<String, dynamic> op) {
     final t = side == 'challenger' ? ch : op;
-    final color = Colors.black;
+    final color = AppColors.ink;
     final list = _players.where((p) => p['team'] == side).toList();
     if (list.isEmpty) return const [];
     int sum(String k) => list.fold<int>(0, (a, p) => a + ((p[k] as num?)?.toInt() ?? 0));
@@ -184,8 +184,8 @@ class _ScoreMatchScreenState extends State<ScoreMatchScreen> {
     final rate = played ? cuts / bouts : 0.0;
     final tiers = HubService.asMap(p['tiers']);
     final badge = tiers['nine'] == true ? '9x' : tiers['seven'] == true ? '7x' : tiers['five'] == true ? '5x' : '';
-    const green = Colors.black;
-    const red = Colors.black;
+    const green = AppColors.ink;
+    const red = AppColors.ink;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(12),
@@ -220,7 +220,7 @@ class _ScoreMatchScreenState extends State<ScoreMatchScreen> {
           _stat('CUTS MADE', '$cuts', color: green),
           _stat('GOT CUT', '$lost', color: red),
           _stat('BOUTS', '$bouts'),
-          _stat('BEST STREAK', '$best', color: Color(0xFFF2F2F2)),
+          _stat('BEST STREAK', '$best', color: Color(0xFFF7F2FF)),
         ]),
         if (played) ...[
           const SizedBox(height: 10),
@@ -232,7 +232,7 @@ class _ScoreMatchScreenState extends State<ScoreMatchScreen> {
         if (badge.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 10),
-            child: Align(alignment: Alignment.centerLeft, child: HubChip('🔥 $badge STREAK', Colors.black)),
+            child: Align(alignment: Alignment.centerLeft, child: HubChip('🔥 $badge STREAK', AppColors.ink)),
           ),
       ]),
     );
@@ -260,8 +260,8 @@ class _ScoreMatchScreenState extends State<ScoreMatchScreen> {
         bottom: const TabBar(
           indicatorColor: Colors.white,
           indicatorWeight: 3,
-          labelColor: Colors.black,
-          unselectedLabelColor: Colors.black,
+          labelColor: AppColors.ink,
+          unselectedLabelColor: AppColors.ink,
           labelStyle: TextStyle(fontWeight: FontWeight.w800),
           dividerColor: Colors.transparent,
           tabs: [Tab(text: 'Player-wise'), Tab(text: 'Timeline')],
@@ -274,21 +274,21 @@ class _ScoreMatchScreenState extends State<ScoreMatchScreen> {
           child: TabBarView(children: [
             // ── Player-wise ──
             RefreshIndicator(
-              color: Colors.black,
+              color: AppColors.ink,
               onRefresh: _load,
               child: ListView(padding: const EdgeInsets.all(16), children: [
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: Hub.card(),
                   child: Column(children: [
-                    _progress((ch['name'] ?? '').toString(), chCuts, target, Colors.black),
-                    _progress((op['name'] ?? '').toString(), opCuts, target, Colors.black),
+                    _progress((ch['name'] ?? '').toString(), chCuts, target, AppColors.ink),
+                    _progress((op['name'] ?? '').toString(), opCuts, target, AppColors.ink),
                     if (_match['targetReached'] == true)
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(color: Color(0xFFF2F2F2).withValues(alpha: 0.1), borderRadius: const BorderRadius.all(Radius.circular(12))),
-                        child: const Text('🏆 Target reached', textAlign: TextAlign.center, style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
+                        decoration: BoxDecoration(color: Color(0xFFF7F2FF).withValues(alpha: 0.1), borderRadius: const BorderRadius.all(Radius.circular(12))),
+                        child: const Text('🏆 Target reached', textAlign: TextAlign.center, style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800)),
                       ),
                   ]),
                 ),
@@ -320,8 +320,8 @@ class _ScoreMatchScreenState extends State<ScoreMatchScreen> {
                             width: 34,
                             height: 34,
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.12), shape: BoxShape.circle),
-                            child: Text('${e['n']}', style: TextStyle(fontWeight: FontWeight.w900, color: chWon ? Colors.black : Colors.black)),
+                            decoration: BoxDecoration(color: AppColors.ink.withValues(alpha: 0.12), shape: BoxShape.circle),
+                            child: Text('${e['n']}', style: TextStyle(fontWeight: FontWeight.w900, color: chWon ? AppColors.pink : AppColors.inkSoft)),
                           ),
                           const SizedBox(width: 12),
                           Expanded(

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
 
 Color get kTeamPageBg => AppPal.pageBg;
-const kTeamHeaderColors = [Colors.black, Colors.black];
+const kTeamHeaderColors = [Color(0xFFFFB3D9), Color(0xFFC9B9FF)];
 
 /// Gradient header (back button + title + subtitle) - same on all team screens
 class GradientHeader extends StatelessWidget {
@@ -26,7 +26,7 @@ class GradientHeader extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(14, MediaQuery.of(context).padding.top + 10, 14, 18),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(colors: [Colors.white, Colors.white]),
+        gradient: LinearGradient(colors: AppColors.headerGradient),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
       ),
       child: Row(
@@ -38,10 +38,10 @@ class GradientHeader extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.22),
+                  color: Colors.white.withValues(alpha: 0.78),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.arrow_back_rounded, color: Colors.black, size: 20),
+                child: const Icon(Icons.arrow_back_rounded, color: AppColors.ink, size: 20),
               ),
             ),
             const SizedBox(width: 12),
@@ -55,7 +55,7 @@ class GradientHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Colors.black,
+                    color: AppColors.ink,
                     fontSize: 19,
                     fontWeight: FontWeight.w800,
                   ),
@@ -65,7 +65,7 @@ class GradientHeader extends StatelessWidget {
                     subtitle!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.black, fontSize: 12),
+                    style: const TextStyle(color: AppColors.ink, fontSize: 12),
                   ),
               ],
             ),
@@ -90,10 +90,10 @@ class HeaderIconButton extends StatelessWidget {
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: Colors.black.withValues(alpha: 0.22),
+          color: Colors.white.withValues(alpha: 0.78),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: Colors.black, size: 20),
+        child: Icon(icon, color: AppColors.ink, size: 20),
       ),
     );
   }
@@ -115,12 +115,12 @@ class TeamAvatar extends StatelessWidget {
   });
 
   static const _palettes = [
-    [Colors.black, Colors.black],
-    [Colors.black, Colors.black],
-    [Colors.black, Colors.black],
-    [Colors.black, Colors.black],
-    [Colors.black, Colors.black],
-    [Colors.black, Colors.black],
+    [Color(0xFFC9B9FF), Color(0xFFA9C4FF)],
+    [Color(0xFFFFC6A8), Color(0xFFFFA6D2)],
+    [Color(0xFFA8E6CF), Color(0xFFB7D7FF)],
+    [Color(0xFFFFD58A), Color(0xFFFFA6C9)],
+    [Color(0xFFD3B8FF), Color(0xFFFF9FD0)],
+    [Color(0xFFFFB3D9), Color(0xFFC9B9FF)],
   ];
 
   @override
@@ -165,7 +165,7 @@ class TeamAvatar extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          color: Colors.black,
+          color: AppColors.ink,
           fontWeight: FontWeight.w800,
           fontSize: size * (text.length > 2 ? 0.27 : 0.36),
         ),
@@ -223,14 +223,8 @@ class WhiteCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: AppPal.card,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 3),
-          ),
-        ],
+        borderRadius: const BorderRadius.all(Radius.circular(22)),
+        boxShadow: AppPal.shadow,
       ),
       child: child,
     );
@@ -299,7 +293,7 @@ class PillTabs extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
-                  color: on ? Color(0xFFDD7BDF) : Colors.transparent,
+                  color: on ? AppColors.pink : Colors.transparent,
                   borderRadius: const BorderRadius.all(Radius.circular(12)),
                 ),
                 // FittedBox: icon + label shrink together instead of being cut ("Scoreb...")
@@ -310,7 +304,7 @@ class PillTabs extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(icons[i],
-                          size: 14, color: on ? Colors.black : Colors.black),
+                          size: 14, color: on ? Colors.white : AppColors.inkSoft),
                       const SizedBox(width: 4),
                       Text(
                         labels[i],
@@ -318,7 +312,7 @@ class PillTabs extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: on ? Colors.black : Colors.black,
+                          color: on ? Colors.white : AppColors.inkSoft,
                         ),
                       ),
                     ],
@@ -387,23 +381,23 @@ class TeamRow extends StatelessWidget {
                   Row(
                     children: [
                       if (region.isNotEmpty) ...[
-                        const Icon(Icons.location_on_outlined, size: 13, color: Colors.black),
+                        const Icon(Icons.location_on_outlined, size: 13, color: AppColors.ink),
                         const SizedBox(width: 2),
                         Flexible(
                           child: Text(
                             region,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12, color: Colors.black),
+                            style: const TextStyle(fontSize: 12, color: AppColors.ink),
                           ),
                         ),
                         const SizedBox(width: 8),
                       ],
-                      const Icon(Icons.group_outlined, size: 13, color: Colors.black),
+                      const Icon(Icons.group_outlined, size: 13, color: AppColors.ink),
                       const SizedBox(width: 2),
                       Text(
                         '$count/$max',
-                        style: const TextStyle(fontSize: 12, color: Colors.black),
+                        style: const TextStyle(fontSize: 12, color: AppColors.ink),
                       ),
                     ],
                   ),
@@ -433,7 +427,7 @@ class SmallPinkButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: filled && !disabled ? Color(0xFFDD7BDF) : AppPal.tint,
+          color: filled && !disabled ? AppColors.pink : AppPal.tint,
           borderRadius: const BorderRadius.all(Radius.circular(12)),
         ),
         child: Text(
@@ -442,8 +436,8 @@ class SmallPinkButton extends StatelessWidget {
             fontSize: 12.5,
             fontWeight: FontWeight.w800,
             color: filled && !disabled
-                ? Colors.black
-                : (disabled ? Color(0xFFDD7BDF) : Color(0xFFDD7BDF)),
+                ? AppColors.ink
+                : (disabled ? AppColors.pink : AppColors.pink),
           ),
         ),
       ),
@@ -467,7 +461,7 @@ class EmptyState extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(color: AppPal.tintPurple, shape: BoxShape.circle),
-            child: Icon(icon, color: Colors.black, size: 26),
+            child: Icon(icon, color: AppColors.ink, size: 26),
           ),
           const SizedBox(height: 12),
           Text(
@@ -480,7 +474,7 @@ class EmptyState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12.5, color: Colors.black, height: 1.3),
+            style: const TextStyle(fontSize: 12.5, color: AppColors.ink, height: 1.3),
           ),
         ],
       ),
@@ -503,12 +497,12 @@ Future<bool> confirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Cancel', style: TextStyle(color: Colors.black)),
+          child: const Text('Cancel', style: TextStyle(color: AppColors.ink)),
         ),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(confirmText,
-              style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
+              style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800)),
         ),
       ],
     ),

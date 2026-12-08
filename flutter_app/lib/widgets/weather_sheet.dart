@@ -80,7 +80,7 @@ class _WeatherSheetState extends State<WeatherSheet> {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 14),
                   decoration: BoxDecoration(
-                    color: Colors.black12,
+                    color: AppColors.line,
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -97,19 +97,19 @@ class _WeatherSheetState extends State<WeatherSheet> {
 
   Widget _loadingView() => const Padding(
         padding: EdgeInsets.symmetric(vertical: 60),
-        child: Center(child: CircularProgressIndicator(color: Colors.black)),
+        child: Center(child: CircularProgressIndicator(color: AppColors.ink)),
       );
 
   Widget _errorView() => Padding(
         padding: const EdgeInsets.symmetric(vertical: 30),
         child: Column(
           children: [
-            Icon(Icons.cloud_off_rounded, size: 52, color: Colors.black.withValues(alpha: 0.5)),
+            Icon(Icons.cloud_off_rounded, size: 52, color: AppColors.ink.withValues(alpha: 0.5)),
             const SizedBox(height: 12),
             Text(
               _error ?? 'Could not load the weather.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.black, fontSize: 14),
+              style: const TextStyle(color: AppColors.ink, fontSize: 14),
             ),
             if (widget.city.trim().isNotEmpty) ...[
               const SizedBox(height: 16),
@@ -118,8 +118,8 @@ class _WeatherSheetState extends State<WeatherSheet> {
                 icon: const Icon(Icons.refresh_rounded, size: 18),
                 label: const Text('Retry'),
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: Color(0xFFDD7BDF),
-                  side: const BorderSide(color: Color(0xFFE0E0E0)),
+                  foregroundColor: AppColors.pink,
+                  side: const BorderSide(color: AppColors.line),
                 ),
               ),
             ],
@@ -137,9 +137,9 @@ class _WeatherSheetState extends State<WeatherSheet> {
             height: 64,
             decoration: const BoxDecoration(
               shape: BoxShape.circle,
-              gradient: LinearGradient(colors: [Colors.white, Colors.white]),
+              gradient: LinearGradient(colors: AppColors.headerGradient),
             ),
-            child: Icon(w.icon, color: Colors.black, size: 32),
+            child: Icon(w.icon, color: AppColors.ink, size: 32),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -169,7 +169,7 @@ class _WeatherSheetState extends State<WeatherSheet> {
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: Colors.black,
+                            color: AppColors.ink,
                           ),
                         ),
                       ),
@@ -178,14 +178,14 @@ class _WeatherSheetState extends State<WeatherSheet> {
                 ),
                 Row(
                   children: [
-                    const Icon(Icons.location_on_outlined, size: 13, color: Colors.black),
+                    const Icon(Icons.location_on_outlined, size: 13, color: AppColors.ink),
                     const SizedBox(width: 2),
                     Flexible(
                       child: Text(
                         w.place,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12.5, color: Colors.black),
+                        style: const TextStyle(fontSize: 12.5, color: AppColors.ink),
                       ),
                     ),
                   ],
@@ -199,9 +199,9 @@ class _WeatherSheetState extends State<WeatherSheet> {
                 ? const SizedBox(
                     width: 18,
                     height: 18,
-                    child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                    child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.ink),
                   )
-                : const Icon(Icons.refresh_rounded, color: Colors.black),
+                : const Icon(Icons.refresh_rounded, color: AppColors.ink),
           ),
         ],
       ),
@@ -245,7 +245,7 @@ class _WeatherSheetState extends State<WeatherSheet> {
               child: LinearProgressIndicator(
                 value: w.kiteScore,
                 minHeight: 7,
-                backgroundColor: Colors.black,
+                backgroundColor: AppColors.line,
                 valueColor: AlwaysStoppedAnimation(w.kiteColor),
               ),
             ),
@@ -291,7 +291,7 @@ class _WeatherSheetState extends State<WeatherSheet> {
         ),
         child: Column(
           children: [
-            Icon(icon, size: 18, color: Colors.black),
+            Icon(icon, size: 18, color: AppColors.ink),
             const SizedBox(height: 4),
             Text(
               value,
@@ -301,7 +301,7 @@ class _WeatherSheetState extends State<WeatherSheet> {
                 color: AppPal.text,
               ),
             ),
-            Text(label, style: const TextStyle(fontSize: 10.5, color: Colors.black)),
+            Text(label, style: const TextStyle(fontSize: 10.5, color: AppColors.ink)),
           ],
         ),
       ),
@@ -321,19 +321,19 @@ class _WeatherSheetState extends State<WeatherSheet> {
               style: TextStyle(fontWeight: FontWeight.w700, color: AppPal.text),
             ),
           ),
-          Icon(WeatherService.conditionIcon(d.code, true), size: 20, color: Colors.black),
+          Icon(WeatherService.conditionIcon(d.code, true), size: 20, color: AppColors.ink),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               WeatherService.conditionText(d.code),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12.5, color: Colors.black),
+              style: const TextStyle(fontSize: 12.5, color: AppColors.ink),
             ),
           ),
           Text(
             '${d.maxWind.round()} km/h',
-            style: const TextStyle(fontSize: 12, color: Colors.black),
+            style: const TextStyle(fontSize: 12, color: AppColors.ink),
           ),
           const SizedBox(width: 12),
           SizedBox(

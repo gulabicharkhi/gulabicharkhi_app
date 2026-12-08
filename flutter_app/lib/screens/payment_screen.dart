@@ -102,7 +102,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             const SizedBox(height: 6),
-            const Icon(Icons.check_circle_rounded, color: Colors.black, size: 64),
+            const Icon(Icons.check_circle_rounded, color: AppColors.ink, size: 64),
             const SizedBox(height: 12),
             Text('Payment successful',
                 style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: AppPal.text)),
@@ -110,7 +110,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
             Text(
               '${widget.plan.name} plan is active.\nYou can now create up to ${widget.plan.maxTeams} teams.',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 13.5, height: 1.4, color: Colors.black),
+              style: const TextStyle(fontSize: 13.5, height: 1.4, color: AppColors.ink),
             ),
           ],
         ),
@@ -118,7 +118,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
           TextButton(
             onPressed: () => Navigator.pop(ctx),
             child: const Text('Create my team',
-                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
+                style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800)),
           ),
         ],
       ),
@@ -180,7 +180,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   style: TextStyle(
                       fontSize: bold ? 17 : 13.5,
                       fontWeight: bold ? FontWeight.w900 : FontWeight.w600,
-                      color: bold ? Colors.black : AppPal.text)),
+                      color: bold ? AppColors.ink : AppPal.text)),
             ],
           ),
         );
@@ -193,10 +193,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 width: 44,
                 height: 44,
                 decoration: const BoxDecoration(
-                  gradient: LinearGradient(colors: [Colors.white, Colors.white]),
+                  gradient: LinearGradient(colors: AppColors.headerGradient),
                   borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
-                child: const Icon(Icons.workspace_premium_rounded, color: Colors.black),
+                child: const Icon(Icons.workspace_premium_rounded, color: AppColors.ink),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -207,7 +207,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                         style: TextStyle(
                             fontSize: 16, fontWeight: FontWeight.w800, color: AppPal.text)),
                     Text('Up to ${widget.plan.maxTeams} teams • 1 month',
-                        style: const TextStyle(fontSize: 12, color: Colors.black)),
+                        style: const TextStyle(fontSize: 12, color: AppColors.ink)),
                   ],
                 ),
               ),
@@ -233,11 +233,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
         decoration: BoxDecoration(
           color: AppPal.card,
           borderRadius: const BorderRadius.all(Radius.circular(12)),
-          border: Border.all(color: on ? Color(0xFFE0E0E0) : Colors.transparent, width: 1.6),
+          border: Border.all(color: on ? AppColors.pink : Colors.transparent, width: 1.6),
         ),
         child: Row(
           children: [
-            Icon(icon, color: on ? Colors.black : Colors.black),
+            Icon(icon, color: on ? AppColors.pink : AppColors.inkSoft),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -246,12 +246,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   Text(title,
                       style: TextStyle(
                           fontSize: 14.5, fontWeight: FontWeight.w700, color: AppPal.text)),
-                  Text(sub, style: const TextStyle(fontSize: 11.5, color: Colors.black)),
+                  Text(sub, style: const TextStyle(fontSize: 11.5, color: AppColors.ink)),
                 ],
               ),
             ),
             Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                color: on ? Colors.black : Colors.black, size: 20),
+                color: on ? AppColors.pink : AppColors.inkSoft, size: 20),
           ],
         ),
       ),

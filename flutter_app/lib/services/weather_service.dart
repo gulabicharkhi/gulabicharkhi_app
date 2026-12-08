@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../utils/app_theme.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -109,13 +110,13 @@ class WeatherInfo {
   Color get kiteColor {
     switch (kiteLevel) {
       case KiteLevel.great:
-        return Colors.black;
+        return AppColors.ink;
       case KiteLevel.okay:
-        return Colors.black;
+        return AppColors.ink;
       case KiteLevel.poor:
-        return Colors.black;
+        return AppColors.ink;
       case KiteLevel.danger:
-        return Colors.black;
+        return AppColors.ink;
     }
   }
 }

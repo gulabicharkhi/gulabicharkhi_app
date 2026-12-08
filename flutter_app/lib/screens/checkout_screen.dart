@@ -8,8 +8,8 @@ import '../widgets/team_widgets.dart';
 import '../widgets/shop_widgets.dart';
 import 'orders_screen.dart';
 
-const _pink = Color(0xFFDD7BDF);
-const _purple = Color(0xFFDD7BDF);
+const _pink = AppColors.pink;
+const _purple = AppColors.pink;
 
 /// Checkout: delivery address -> payment method -> place order.
 /// [lines] = [{product, qty}]. [fromCart] = true when it came from the cart (the cart is cleared after the order).
@@ -196,7 +196,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       icon: Icons.stars_rounded,
                       child: SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        activeThumbColor: Color(0xFFDD7BDF),
+                        activeThumbColor: AppColors.pink,
                         title: Text('Use ${ReferralConfig.redeemable(_points, _subtotal)} points',
                             style: const TextStyle(fontWeight: FontWeight.w800)),
                         subtitle: Text(
@@ -216,8 +216,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       const Divider(height: 22),
                       _row('Subtotal', rupee(_subtotal)),
                       _row('Delivery', _ship == 0 ? 'FREE' : rupee(_ship),
-                          color: _ship == 0 ? Colors.black : null),
-                      if (_redeem > 0) _row('Points discount', '- ${rupee(_redeem)}', color: Color(0xFFF2F2F2)),
+                          color: _ship == 0 ? AppColors.ink : null),
+                      if (_redeem > 0) _row('Points discount', '- ${rupee(_redeem)}', color: Color(0xFFF7F2FF)),
                       const Divider(height: 22),
                       _row('Total', rupee(_total), bold: true),
                     ]),
@@ -230,7 +230,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
             decoration: BoxDecoration(
               color: AppPal.card,
-              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 14, offset: const Offset(0, -4))],
+              boxShadow: [BoxShadow(color: AppColors.ink.withValues(alpha: 0.06), blurRadius: 14, offset: const Offset(0, -4))],
             ),
             child: GestureDetector(
               onTap: _placing ? null : _place,
@@ -238,15 +238,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 height: 54,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
+                  gradient: const LinearGradient(colors: AppColors.softColors),
                   borderRadius: const BorderRadius.all(Radius.circular(14)),
-                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5))],
+                  boxShadow: [BoxShadow(color: AppColors.ink.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5))],
                 ),
                 child: _placing
                     ? const SizedBox(
-                        width: 24, height: 24, child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2.6))
+                        width: 24, height: 24, child: CircularProgressIndicator(color: AppColors.ink, strokeWidth: 2.6))
                     : Text(_method == 'cod' ? 'Place order · ${rupee(_total)}' : 'Pay & place order · ${rupee(_total)}',
-                        style: const TextStyle(color: Colors.black, fontSize: 16, fontWeight: FontWeight.w800)),
+                        style: const TextStyle(color: AppColors.ink, fontSize: 16, fontWeight: FontWeight.w800)),
               ),
             ),
           ),
@@ -260,7 +260,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(16))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Icon(icon, size: 19, color: Colors.black),
+            Icon(icon, size: 19, color: AppColors.ink),
             const SizedBox(width: 8),
             Text(title, style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: AppPal.text)),
           ]),
@@ -289,8 +289,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           style: const TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600),
           decoration: InputDecoration(
             labelText: label,
-            labelStyle: const TextStyle(fontSize: 13.5, color: Colors.black),
-            prefixIcon: icon == null ? null : Icon(icon, size: 19, color: Colors.black),
+            labelStyle: const TextStyle(fontSize: 13.5, color: AppColors.ink),
+            prefixIcon: icon == null ? null : Icon(icon, size: 19, color: AppColors.ink),
             filled: true,
             fillColor: AppPal.soft,
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -298,11 +298,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             enabledBorder: OutlineInputBorder(
                 borderRadius: const BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: AppPal.line)),
             focusedBorder: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: Color(0xFFE0E0E0), width: 1.5)),
+                borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: AppColors.line, width: 1.5)),
             errorBorder: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: Color(0xFFE0E0E0))),
+                borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: AppColors.line)),
             focusedErrorBorder: const OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: Color(0xFFE0E0E0), width: 1.5)),
+                borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: AppColors.line, width: 1.5)),
           ),
         ),
       );
@@ -317,19 +317,19 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         decoration: BoxDecoration(
           color: sel ? AppPal.tint : AppPal.soft,
           borderRadius: const BorderRadius.all(Radius.circular(12)),
-          border: Border.all(color: sel ? Color(0xFFE0E0E0) : AppPal.line, width: sel ? 1.6 : 1),
+          border: Border.all(color: sel ? AppColors.pink : AppPal.line, width: sel ? 1.6 : 1),
         ),
         child: Row(children: [
-          Icon(icon, color: sel ? Colors.black : AppPal.muted),
+          Icon(icon, color: sel ? AppColors.ink : AppPal.muted),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppPal.text)),
-              Text(sub, style: const TextStyle(fontSize: 11.5, color: Colors.black)),
+              Text(sub, style: const TextStyle(fontSize: 11.5, color: AppColors.ink)),
             ]),
           ),
           Icon(sel ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-              color: sel ? Colors.black : Colors.black),
+              color: sel ? AppColors.pink : AppColors.inkSoft),
         ]),
       ),
     );
@@ -353,7 +353,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppPal.text)),
         ),
         const SizedBox(width: 8),
-        Text('x$qty', style: const TextStyle(color: Colors.black, fontSize: 12.5)),
+        Text('x$qty', style: const TextStyle(color: AppColors.ink, fontSize: 12.5)),
         const SizedBox(width: 10),
         Text(rupee((p['price'] as num? ?? 0) * qty), style: const TextStyle(fontWeight: FontWeight.w800)),
       ]),

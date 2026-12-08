@@ -183,7 +183,7 @@ class _SplashScreenState extends State<SplashScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: AppColors.ink,
         body: Stack(
           fit: StackFit.expand,
           children: [
@@ -209,7 +209,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.45),
+                      color: AppColors.ink.withValues(alpha: 0.45),
                       borderRadius: const BorderRadius.all(Radius.circular(12)),
                     ),
                     child: const Text('Skip',
@@ -232,7 +232,7 @@ class _SplashScreenState extends State<SplashScreen> {
       width: size.width,
       height: size.height,
       decoration: const BoxDecoration(
-        gradient: LinearGradient(colors: [Colors.white, Colors.white]),
+        gradient: LinearGradient(colors: AppColors.headerGradient),
       ),
       child: _videoFailed
           ? Center(
@@ -250,13 +250,13 @@ class _SplashScreenState extends State<SplashScreen> {
                       height: 72,
                       fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) =>
-                          const GulabiLogo(size: 60, color: Colors.black),
+                          const GulabiLogo(size: 60, color: AppColors.pink),
                     ),
                   ),
                   const SizedBox(height: 24),
                   const Text('Gulabi Charkhi',
                       style: TextStyle(
-                          color: Colors.black,
+                          color: AppColors.ink,
                           fontSize: 28,
                           fontWeight: FontWeight.w900)),
                   if (kDebugMode && _videoError.isNotEmpty)
@@ -264,7 +264,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
                       child: Text(_videoError,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.black, fontSize: 11)),
+                          style: const TextStyle(color: AppColors.ink, fontSize: 11)),
                     ),
                 ],
               ),
@@ -286,7 +286,7 @@ class AuthLogoImage extends StatelessWidget {
       height: height,
       fit: BoxFit.contain,
       errorBuilder: (_, __, ___) =>
-          GulabiLogo(size: height * 0.8, color: Colors.black),
+          GulabiLogo(size: height * 0.8, color: AppColors.pink),
     );
   }
 }

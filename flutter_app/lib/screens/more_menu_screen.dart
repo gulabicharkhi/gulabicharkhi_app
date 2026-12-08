@@ -97,8 +97,8 @@ class _MoreMenuScreenState extends State<MoreMenuScreen> {
                       Container(
                         width: 42,
                         height: 42,
-                        decoration: const BoxDecoration(gradient: LinearGradient(colors: [Colors.white, Colors.white]), borderRadius: BorderRadius.all(Radius.circular(12))),
-                        child: Icon(g.items[i].icon, color: Colors.black, size: 22),
+                        decoration: const BoxDecoration(gradient: LinearGradient(colors: AppColors.headerGradient), borderRadius: BorderRadius.all(Radius.circular(12))),
+                        child: Icon(g.items[i].icon, color: AppColors.ink, size: 22),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -111,8 +111,8 @@ class _MoreMenuScreenState extends State<MoreMenuScreen> {
                         Container(
                           margin: const EdgeInsets.only(right: 6),
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: const BoxDecoration(color: Color(0xFFF2F2F2), borderRadius: BorderRadius.all(Radius.circular(8))),
-                          child: Text(_unread > 9 ? '9+' : '$_unread', style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.w900)),
+                          decoration: const BoxDecoration(color: Color(0xFFF7F2FF), borderRadius: BorderRadius.all(Radius.circular(8))),
+                          child: Text(_unread > 9 ? '9+' : '$_unread', style: const TextStyle(color: AppColors.ink, fontSize: 11, fontWeight: FontWeight.w900)),
                         ),
                       const Icon(Icons.chevron_right_rounded, color: Hub.grey),
                     ]),

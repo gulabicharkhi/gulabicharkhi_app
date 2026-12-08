@@ -6,8 +6,8 @@ import '../widgets/shop_widgets.dart';
 import 'cart_screen.dart';
 import 'checkout_screen.dart';
 
-const _pink = Color(0xFFDD7BDF);
-const _purple = Color(0xFFDD7BDF);
+const _pink = AppColors.pink;
+const _purple = AppColors.pink;
 
 void openProductPage(BuildContext context, Map<String, dynamic> product) {
   Navigator.push(context, MaterialPageRoute(builder: (_) => ProductDetailScreen(product: product)));
@@ -69,7 +69,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
         duration: const Duration(seconds: 3),
         backgroundColor: AppPal.text,
         content: Text('${_p['name']} added to cart'),
-        action: SnackBarAction(label: 'VIEW CART', textColor: Colors.black, onPressed: () => openCart(context)),
+        action: SnackBarAction(label: 'VIEW CART', textColor: AppColors.ink, onPressed: () => openCart(context)),
       ));
   }
 
@@ -113,7 +113,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           Positioned(
                             left: 16,
                             bottom: 40,
-                            child: _badge('$off% OFF', Colors.black),
+                            child: _badge('$off% OFF', AppColors.ink),
                           ),
                         if (tag.isNotEmpty)
                           Positioned(right: 16, bottom: 40, child: _badge(tag, Colors.white.withValues(alpha: 0.85))),
@@ -132,7 +132,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                           children: [
                             Text((p['category'] ?? '').toString().toUpperCase(),
                                 style: const TextStyle(
-                                    fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w800, color: Colors.black)),
+                                    fontSize: 11, letterSpacing: 1, fontWeight: FontWeight.w800, color: AppColors.ink)),
                             const SizedBox(height: 4),
                             Text((p['name'] ?? '').toString(),
                                 style: TextStyle(
@@ -143,7 +143,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                               children: [
                                 Text(rupee(price),
                                     style: const TextStyle(
-                                        fontSize: 27, fontWeight: FontWeight.w900, color: Colors.black)),
+                                        fontSize: 27, fontWeight: FontWeight.w900, color: AppColors.ink)),
                                 const SizedBox(width: 10),
                                 if (mrp > price)
                                   Padding(
@@ -151,7 +151,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                     child: Text(rupee(mrp),
                                         style: const TextStyle(
                                             fontSize: 14,
-                                            color: Colors.black,
+                                            color: AppColors.ink,
                                             decoration: TextDecoration.lineThrough)),
                                   ),
                                 const Spacer(),
@@ -161,12 +161,12 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                                     decoration: BoxDecoration(
                                         color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(8))),
                                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                                      const Icon(Icons.star_rounded, color: Colors.black, size: 18),
+                                      const Icon(Icons.star_rounded, color: AppColors.ink, size: 18),
                                       const SizedBox(width: 3),
                                       Text(rating.toStringAsFixed(1),
                                           style: const TextStyle(fontWeight: FontWeight.w800)),
                                       Text(' (${p['reviews'] ?? 0})',
-                                          style: const TextStyle(color: Colors.black, fontSize: 12)),
+                                          style: const TextStyle(color: AppColors.ink, fontSize: 12)),
                                     ]),
                                   ),
                               ],
@@ -244,8 +244,8 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
                         child: Container(
                           width: 40,
                           height: 40,
-                          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), shape: BoxShape.circle),
-                          child: const Icon(Icons.arrow_back_rounded, color: Colors.black),
+                          decoration: BoxDecoration(color: AppColors.ink.withValues(alpha: 0.35), shape: BoxShape.circle),
+                          child: const Icon(Icons.arrow_back_rounded, color: AppColors.ink),
                         ),
                       ),
                       const Spacer(),
@@ -265,19 +265,19 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
   Widget _badge(String t, Color bg) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         decoration: BoxDecoration(color: bg, borderRadius: const BorderRadius.all(Radius.circular(8))),
-        child: Text(t, style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.w800)),
+        child: Text(t, style: const TextStyle(color: AppColors.ink, fontSize: 11, fontWeight: FontWeight.w800)),
       );
 
   Widget _stockLine() {
     final s = _stock;
     if (s == null) return const SizedBox.shrink();
     if (s <= 0) {
-      return const _StatusLine(Icons.cancel_rounded, 'Out of stock', Colors.black);
+      return const _StatusLine(Icons.cancel_rounded, 'Out of stock', AppColors.ink);
     }
     if (s <= 10) {
-      return _StatusLine(Icons.local_fire_department_rounded, 'Hurry! Only $s left in stock', Colors.black);
+      return _StatusLine(Icons.local_fire_department_rounded, 'Hurry! Only $s left in stock', AppColors.ink);
     }
-    return const _StatusLine(Icons.check_circle_rounded, 'In stock', Colors.black);
+    return const _StatusLine(Icons.check_circle_rounded, 'In stock', AppColors.ink);
   }
 
   Widget _qtyRow() {
@@ -307,7 +307,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
           decoration: BoxDecoration(
               color: onTap == null ? AppPal.line : AppPal.tint,
               borderRadius: const BorderRadius.all(Radius.circular(10))),
-          child: Icon(i, size: 18, color: onTap == null ? Colors.black : Colors.black),
+          child: Icon(i, size: 18, color: onTap == null ? AppColors.muted : AppColors.ink),
         ),
       );
 
@@ -318,7 +318,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               width: 42,
               height: 42,
               decoration: BoxDecoration(color: AppPal.tintPurple, shape: BoxShape.circle),
-              child: Icon(i, size: 20, color: Colors.black),
+              child: Icon(i, size: 20, color: AppColors.ink),
             ),
             const SizedBox(height: 6),
             Text(t,
@@ -343,7 +343,7 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
       padding: EdgeInsets.fromLTRB(16, 12, 16, 12 + MediaQuery.of(context).padding.bottom),
       decoration: BoxDecoration(
         color: AppPal.card,
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.06), blurRadius: 14, offset: const Offset(0, -4))],
+        boxShadow: [BoxShadow(color: AppColors.ink.withValues(alpha: 0.06), blurRadius: 14, offset: const Offset(0, -4))],
       ),
       child: Row(children: [
         Expanded(
@@ -355,14 +355,14 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               decoration: BoxDecoration(
                 color: AppPal.card,
                 borderRadius: const BorderRadius.all(Radius.circular(14)),
-                border: Border.all(color: disabled ? Color(0xFFE0E0E0) : Color(0xFFE0E0E0), width: 1.6),
+                border: Border.all(color: disabled ? AppColors.line : AppColors.line, width: 1.6),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Icon(Icons.add_shopping_cart_rounded, size: 19, color: disabled ? Colors.black : Colors.black),
+                Icon(Icons.add_shopping_cart_rounded, size: 19, color: disabled ? AppColors.muted : AppColors.ink),
                 const SizedBox(width: 6),
                 Text('Add to cart',
                     style: TextStyle(
-                        fontSize: 14.5, fontWeight: FontWeight.w800, color: disabled ? Colors.black : Colors.black)),
+                        fontSize: 14.5, fontWeight: FontWeight.w800, color: disabled ? AppColors.muted : AppColors.ink)),
               ]),
             ),
           ),
@@ -375,16 +375,16 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
               height: 52,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: disabled ? null : const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
+                gradient: disabled ? null : const LinearGradient(colors: AppColors.softColors),
                 color: disabled ? AppPal.line : null,
                 borderRadius: const BorderRadius.all(Radius.circular(14)),
                 boxShadow: disabled
                     ? null
-                    : [BoxShadow(color: Colors.black.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5))],
+                    : [BoxShadow(color: AppColors.ink.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5))],
               ),
               child: Text(disabled ? 'Out of stock' : 'Buy now',
                   style: TextStyle(
-                      fontSize: 15.5, fontWeight: FontWeight.w800, color: disabled ? Colors.black : Colors.black)),
+                      fontSize: 15.5, fontWeight: FontWeight.w800, color: disabled ? AppColors.muted : AppColors.ink)),
             ),
           ),
         ),
@@ -423,8 +423,8 @@ class _DarkCartButton extends StatelessWidget {
             Container(
               width: 40,
               height: 40,
-              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.35), shape: BoxShape.circle),
-              child: const Icon(Icons.shopping_bag_outlined, color: Colors.black, size: 21),
+              decoration: BoxDecoration(color: AppColors.ink.withValues(alpha: 0.35), shape: BoxShape.circle),
+              child: const Icon(Icons.shopping_bag_outlined, color: AppColors.ink, size: 21),
             ),
             if (Cart.count > 0)
               Positioned(
@@ -432,9 +432,9 @@ class _DarkCartButton extends StatelessWidget {
                 top: -3,
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                  decoration: const BoxDecoration(color: Color(0xFFF2F2F2), borderRadius: BorderRadius.all(Radius.circular(10))),
+                  decoration: const BoxDecoration(color: Color(0xFFF7F2FF), borderRadius: BorderRadius.all(Radius.circular(10))),
                   child: Text('${Cart.count}',
-                      style: const TextStyle(color: Colors.black, fontSize: 9.5, fontWeight: FontWeight.w900)),
+                      style: const TextStyle(color: AppColors.ink, fontSize: 9.5, fontWeight: FontWeight.w900)),
                 ),
               ),
           ],

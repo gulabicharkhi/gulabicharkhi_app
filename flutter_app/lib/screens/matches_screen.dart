@@ -166,7 +166,7 @@ class _MatchesScreenState extends State<MatchesScreen>
                 TextButton(
                     onPressed: () => Navigator.pop(ctx, true),
                     child: const Text('Decline',
-                        style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800))),
+                        style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800))),
               ],
             ),
           ) ??
@@ -206,7 +206,7 @@ class _MatchesScreenState extends State<MatchesScreen>
               child: Container(
                 width: 40, height: 4,
                 decoration: BoxDecoration(
-                    color: Color(0xFFF2F2F2),
+                    color: Color(0xFFF7F2FF),
                     borderRadius: BorderRadius.circular(2)),
               ),
             ),
@@ -247,7 +247,7 @@ class _MatchesScreenState extends State<MatchesScreen>
                 style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: Colors.black)),
+                    color: AppColors.ink)),
             const SizedBox(height: 10),
 
             // Grid of cities
@@ -265,7 +265,7 @@ class _MatchesScreenState extends State<MatchesScreen>
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
-                      color: on ? Color(0xFFDD7BDF) : AppPal.soft,
+                      color: on ? AppColors.pink : AppPal.soft,
                       borderRadius: const BorderRadius.all(Radius.circular(12)),
                       border: on ? null : Border.all(color: AppPal.line),
                     ),
@@ -273,7 +273,7 @@ class _MatchesScreenState extends State<MatchesScreen>
                         style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: on ? Colors.black : AppPal.text)),
+                            color: on ? AppColors.ink : AppPal.text)),
                   ),
                 );
               }).toList(),
@@ -300,22 +300,22 @@ class _MatchesScreenState extends State<MatchesScreen>
           color: selected ? AppPal.tint : AppPal.soft,
           borderRadius: const BorderRadius.all(Radius.circular(12)),
           border: Border.all(
-              color: selected ? Color(0xFFE0E0E0) : AppPal.line,
+              color: selected ? AppColors.pink : AppPal.line,
               width: selected ? 1.5 : 1),
         ),
         child: Row(children: [
           Icon(icon, size: 18,
-              color: selected ? Colors.black : Colors.black),
+              color: selected ? AppColors.pink : AppColors.inkSoft),
           const SizedBox(width: 10),
           Expanded(
             child: Text(label,
                 style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w700,
-                    color: selected ? Colors.black : AppPal.text)),
+                    color: selected ? AppColors.ink : AppPal.text)),
           ),
           if (selected)
-            const Icon(Icons.check_circle_rounded, size: 18, color: Colors.black),
+            const Icon(Icons.check_circle_rounded, size: 18, color: AppColors.ink),
         ]),
       ),
     );
@@ -332,7 +332,7 @@ class _MatchesScreenState extends State<MatchesScreen>
         children: [
           Text('🔔 ${_incoming.length} challenge${_incoming.length > 1 ? "s" : ""} waiting for your reply',
               style: const TextStyle(
-                  fontSize: 13, fontWeight: FontWeight.w900, color: Colors.black)),
+                  fontSize: 13, fontWeight: FontWeight.w900, color: AppColors.ink)),
           const SizedBox(height: 8),
           ..._incoming.map((b) {
             final ct = BattleService.asMap(b['challengerTeam']) ?? const {};
@@ -355,15 +355,15 @@ class _MatchesScreenState extends State<MatchesScreen>
                           style: TextStyle(
                               fontSize: 14, fontWeight: FontWeight.w800, color: AppPal.text)),
                       const Text('challenged your team',
-                          style: TextStyle(fontSize: 11.5, color: Colors.black)),
+                          style: TextStyle(fontSize: 11.5, color: AppColors.ink)),
                     ]),
                   ),
                 ),
                 OutlinedButton(
                   onPressed: _incBusy ? null : () => _respondIncoming(b, accept: false),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: Color(0xFFDD7BDF),
-                    side: const BorderSide(color: Color(0xFFE0E0E0)),
+                    foregroundColor: AppColors.pink,
+                    side: const BorderSide(color: AppColors.line),
                     visualDensity: VisualDensity.compact,
                   ),
                   child: const Text('Decline'),
@@ -372,8 +372,8 @@ class _MatchesScreenState extends State<MatchesScreen>
                 ElevatedButton(
                   onPressed: _incBusy ? null : () => _respondIncoming(b, accept: true),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFFDD7BDF),
-                    foregroundColor: Colors.black,
+                    backgroundColor: AppColors.button,
+                    foregroundColor: AppColors.ink,
                     visualDensity: VisualDensity.compact,
                   ),
                   child: const Text('Accept ✓'),
@@ -428,7 +428,7 @@ class _MatchesScreenState extends State<MatchesScreen>
       padding: EdgeInsets.fromLTRB(
           16, MediaQuery.of(context).padding.top + 12, 16, 16),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(colors: [Colors.white, Colors.white]),
+        gradient: LinearGradient(colors: AppColors.headerGradient),
       ),
       child: Row(
         children: [
@@ -438,7 +438,7 @@ class _MatchesScreenState extends State<MatchesScreen>
               children: [
                 const Text('Matches 🪁',
                     style: TextStyle(
-                        color: Colors.black,
+                        color: AppColors.ink,
                         fontSize: 22,
                         fontWeight: FontWeight.w900)),
                 // City dropdown trigger
@@ -448,15 +448,15 @@ class _MatchesScreenState extends State<MatchesScreen>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(Icons.location_on_rounded,
-                          color: Colors.black, size: 13),
+                          color: AppColors.ink, size: 13),
                       const SizedBox(width: 3),
                       Text(
                         _cityDisplayLabel,
-                        style: const TextStyle(color: Colors.black, fontSize: 13),
+                        style: const TextStyle(color: AppColors.ink, fontSize: 13),
                       ),
                       const SizedBox(width: 4),
                       const Icon(Icons.keyboard_arrow_down_rounded,
-                          color: Colors.black, size: 16),
+                          color: AppColors.ink, size: 16),
                     ],
                   ),
                 ),
@@ -470,7 +470,7 @@ class _MatchesScreenState extends State<MatchesScreen>
               margin: const EdgeInsets.only(right: 8),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: const BoxDecoration(
-                color: Color(0xFFF2F2F2),
+                color: Color(0xFFF7F2FF),
                 borderRadius: BorderRadius.all(Radius.circular(8)),
               ),
               child: Row(
@@ -480,7 +480,7 @@ class _MatchesScreenState extends State<MatchesScreen>
                   const SizedBox(width: 5),
                   Text('${_counts['live']} LIVE',
                       style: const TextStyle(
-                          color: Colors.black,
+                          color: AppColors.ink,
                           fontSize: 11,
                           fontWeight: FontWeight.w900)),
                 ],
@@ -495,11 +495,11 @@ class _MatchesScreenState extends State<MatchesScreen>
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.22),
+                  color: Colors.white.withValues(alpha: 0.78),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(Icons.add_circle_outline_rounded,
-                    color: Colors.black, size: 24),
+                    color: AppColors.ink, size: 24),
               ),
               if (_incoming.isNotEmpty)
                 Positioned(
@@ -508,13 +508,13 @@ class _MatchesScreenState extends State<MatchesScreen>
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(
-                      color: Color(0xFFF2F2F2),
+                      color: Color(0xFFF7F2FF),
                       borderRadius: const BorderRadius.all(Radius.circular(10)),
-                      border: Border.all(color: Color(0xFFE0E0E0), width: 1.5),
+                      border: Border.all(color: AppColors.line, width: 1.5),
                     ),
                     child: Text('${_incoming.length}',
                         style: const TextStyle(
-                            color: Colors.black, fontSize: 10, fontWeight: FontWeight.w900)),
+                            color: AppColors.ink, fontSize: 10, fontWeight: FontWeight.w900)),
                   ),
                 ),
             ]),
@@ -530,9 +530,9 @@ class _MatchesScreenState extends State<MatchesScreen>
       color: AppPal.card,
       child: TabBar(
         controller: _tab,
-        labelColor: Colors.black,
-        unselectedLabelColor: Colors.black,
-        indicatorColor: Colors.black,
+        labelColor: AppColors.ink,
+        unselectedLabelColor: AppColors.ink,
+        indicatorColor: AppColors.ink,
         indicatorWeight: 2.5,
         labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800),
         tabs: List.generate(3, (i) {
@@ -550,13 +550,13 @@ class _MatchesScreenState extends State<MatchesScreen>
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(
-                      color: Color(0xFFF2F2F2),
+                      color: Color(0xFFF7F2FF),
                       borderRadius: const BorderRadius.all(Radius.circular(10)),
                     ),
                     child: Text('$count',
                         style: const TextStyle(
                             fontSize: 9,
-                            color: Colors.black,
+                            color: AppColors.ink,
                             fontWeight: FontWeight.w900)),
                   ),
                 ],
@@ -572,23 +572,23 @@ class _MatchesScreenState extends State<MatchesScreen>
   Widget _body() {
     if (_loading) {
       return const Center(
-          child: CircularProgressIndicator(color: Colors.black));
+          child: CircularProgressIndicator(color: AppColors.ink));
     }
     if (_error != null) {
       return _centred(Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.wifi_off_rounded, size: 56, color: Colors.black),
+          const Icon(Icons.wifi_off_rounded, size: 56, color: AppColors.ink),
           const SizedBox(height: 10),
           Text(_error!,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.black)),
+              style: const TextStyle(color: AppColors.ink)),
           const SizedBox(height: 14),
           OutlinedButton(
             onPressed: _load,
             style: OutlinedButton.styleFrom(
-              foregroundColor: Color(0xFFDD7BDF),
-              side: const BorderSide(color: Color(0xFFE0E0E0)),
+              foregroundColor: AppColors.pink,
+              side: const BorderSide(color: AppColors.line),
             ),
             child: const Text('Retry'),
           ),
@@ -602,7 +602,7 @@ class _MatchesScreenState extends State<MatchesScreen>
       return _centred(Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Icon(Icons.sports_score_rounded, size: 60, color: Colors.black),
+          const Icon(Icons.sports_score_rounded, size: 60, color: AppColors.ink),
           const SizedBox(height: 12),
           Text(
             'No ${_labels[_tab.index].toLowerCase()} matches',
@@ -613,7 +613,7 @@ class _MatchesScreenState extends State<MatchesScreen>
           Text(
             emptyMsg,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 13, color: Colors.black),
+            style: const TextStyle(fontSize: 13, color: AppColors.ink),
           ),
           const SizedBox(height: 18),
           ElevatedButton.icon(
@@ -621,8 +621,8 @@ class _MatchesScreenState extends State<MatchesScreen>
             icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
             label: const Text('Start a Battle'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Color(0xFFDD7BDF),
-              foregroundColor: Colors.black,
+              backgroundColor: AppColors.button,
+              foregroundColor: AppColors.ink,
               shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
             ),
           ),
@@ -631,7 +631,7 @@ class _MatchesScreenState extends State<MatchesScreen>
     }
 
     return RefreshIndicator(
-      color: Colors.black,
+      color: AppColors.ink,
       onRefresh: () => _load(),
       child: ListView.builder(
         padding: EdgeInsets.fromLTRB(16, 14, 16, widget.bottomPadding + 10),
@@ -648,9 +648,9 @@ class _MatchesScreenState extends State<MatchesScreen>
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
-                              strokeWidth: 2, color: Colors.black))
+                              strokeWidth: 2, color: AppColors.ink))
                       : const Text('Load more',
-                          style: TextStyle(color: Colors.black)),
+                          style: TextStyle(color: AppColors.ink)),
                 ),
               ),
             );

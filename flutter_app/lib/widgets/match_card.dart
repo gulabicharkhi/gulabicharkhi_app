@@ -39,11 +39,11 @@ class MatchStyle {
   static MatchStyle of(String status) {
     switch (status) {
       case 'live':
-        return MatchStyle('LIVE', AppPal.red, AppPal.redBg, Colors.black);
+        return MatchStyle('LIVE', AppPal.red, AppPal.redBg, AppPal.red);
       case 'final':
-        return const MatchStyle('FINAL', Colors.black, Colors.black, Colors.black);
+        return const MatchStyle('FINAL', AppColors.inkSoft, Color(0xFFEEE9FF), AppColors.muted);
       default: // pending / accepted
-        return MatchStyle('UPCOMING', AppPal.amber, AppPal.amberBg, Colors.black);
+        return MatchStyle('UPCOMING', AppPal.amber, AppPal.amberBg, AppPal.amber);
     }
   }
 }
@@ -122,7 +122,7 @@ class MatchCard extends StatelessWidget {
           borderRadius: const BorderRadius.all(Radius.circular(16)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: AppColors.ink.withValues(alpha: 0.05),
               blurRadius: 14,
               offset: const Offset(0, 4),
             ),
@@ -137,7 +137,7 @@ class MatchCard extends StatelessWidget {
                 MatchStatusPill(status),
                 const Spacer(),
                 if (dist is num) ...[
-                  const Icon(Icons.location_on_rounded, size: 14, color: Colors.black),
+                  const Icon(Icons.location_on_rounded, size: 14, color: AppColors.ink),
                   const SizedBox(width: 2),
                   Text(
                     '$dist km',
@@ -165,7 +165,7 @@ class MatchCard extends StatelessWidget {
               area.isNotEmpty ? area : 'Location not set',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12.5, color: Colors.black),
+              style: const TextStyle(fontSize: 12.5, color: AppColors.ink),
             ),
             const SizedBox(height: 10),
             Container(
@@ -176,7 +176,7 @@ class MatchCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Expanded(child: _teamScore(a, scoreA, Colors.black, left: true)),
+                  Expanded(child: _teamScore(a, scoreA, AppColors.ink, left: true)),
                   Column(
                     children: [
                       Container(
@@ -189,15 +189,15 @@ class MatchCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w800,
-                            color: Colors.black,
+                            color: AppColors.ink,
                           ),
                         ),
                       ),
                       const SizedBox(height: 3),
-                      const Text('CUTS', style: TextStyle(fontSize: 9.5, color: Colors.black)),
+                      const Text('CUTS', style: TextStyle(fontSize: 9.5, color: AppColors.ink)),
                     ],
                   ),
-                  Expanded(child: _teamScore(b, scoreB, Colors.black, left: false)),
+                  Expanded(child: _teamScore(b, scoreB, AppColors.ink, left: false)),
                 ],
               ),
             ),
@@ -205,11 +205,11 @@ class MatchCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _action(Icons.schedule_rounded, timeLabel, Colors.black, null),
+                _action(Icons.schedule_rounded, timeLabel, AppColors.ink, null),
                 _action(
                   showScore ? Icons.scoreboard_rounded : Icons.info_outline_rounded,
                   showScore ? 'Scores' : 'Details',
-                  Colors.black,
+                  AppColors.ink,
                   showScore && (match['id'] ?? '').toString().isNotEmpty
                       ? () => Navigator.push(
                             context,
@@ -219,7 +219,7 @@ class MatchCard extends StatelessWidget {
                           )
                       : onTap,
                 ),
-                _action(Icons.bar_chart_rounded, 'Leaderboard', Colors.black, onLeaderboard),
+                _action(Icons.bar_chart_rounded, 'Leaderboard', AppColors.ink, onLeaderboard),
               ],
             ),
           ],
@@ -234,7 +234,7 @@ class MatchCard extends StatelessWidget {
         name.isEmpty ? 'Team' : name,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 12, color: Colors.black),
+        style: const TextStyle(fontSize: 12, color: AppColors.ink),
       ),
     );
     return Column(

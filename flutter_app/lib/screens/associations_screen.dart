@@ -81,7 +81,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                   style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800)),
               const SizedBox(height: 4),
               const Text('You get a Federation ID once the association approves you.',
-                  style: TextStyle(fontSize: 12.5, color: Colors.black)),
+                  style: TextStyle(fontSize: 12.5, color: AppColors.ink)),
               const SizedBox(height: 16),
               TextField(controller: name, decoration: const InputDecoration(hintText: 'Full name')),
               const SizedBox(height: 10),
@@ -96,11 +96,11 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                   height: 50,
                   alignment: Alignment.center,
                   decoration: const BoxDecoration(
-                    gradient: LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
+                    gradient: LinearGradient(colors: AppColors.softColors),
                     borderRadius: BorderRadius.all(Radius.circular(14)),
                   ),
                   child: const Text('Submit request',
-                      style: TextStyle(color: Colors.black, fontWeight: FontWeight.w700, fontSize: 15)),
+                      style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w700, fontSize: 15)),
                 ),
               ),
             ],
@@ -141,12 +141,12 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
               ),
               Expanded(
                 child: RefreshIndicator(
-                  color: Colors.black,
+                  color: AppColors.ink,
                   onRefresh: () => _load(silent: true),
                   child: _loading
                       ? ListView(children: const [
                           SizedBox(height: 160),
-                          Center(child: CircularProgressIndicator(color: Colors.black)),
+                          Center(child: CircularProgressIndicator(color: AppColors.ink)),
                         ])
                       : _error != null && _assocs.isEmpty
                           ? ListView(padding: const EdgeInsets.all(30), children: [
@@ -156,7 +156,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                                   style: TextStyle(color: AppPal.muted, fontSize: 14)),
                               TextButton(
                                   onPressed: _load,
-                                  child: const Text('Retry', style: TextStyle(color: Colors.black))),
+                                  child: const Text('Retry', style: TextStyle(color: AppColors.ink))),
                             ])
                           : ListView(
                               padding: EdgeInsets.fromLTRB(16, 8, 16, widget.bottomPadding),
@@ -190,7 +190,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                     borderRadius: const BorderRadius.all(Radius.circular(16)),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.18),
+                        color: AppColors.ink.withValues(alpha: 0.18),
                         blurRadius: 30,
                         offset: const Offset(0, 8),
                       ),
@@ -202,11 +202,11 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                       Container(
                         width: 72, height: 72,
                         decoration: const BoxDecoration(
-                          gradient: LinearGradient(colors: [Colors.white, Colors.white]),
+                          gradient: LinearGradient(colors: AppColors.headerGradient),
                           borderRadius: BorderRadius.all(Radius.circular(14)),
                         ),
                         child: const Icon(Icons.rocket_launch_rounded,
-                            color: Colors.black, size: 36),
+                            color: AppColors.ink, size: 36),
                       ),
                       const SizedBox(height: 20),
                       Text('Coming Soon',
@@ -221,7 +221,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                         style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: Colors.black),
+                            color: AppColors.ink),
                       ),
                       const SizedBox(height: 8),
                       const Text(
@@ -229,7 +229,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                         textAlign: TextAlign.center,
                         style: TextStyle(
                             fontSize: 13.5,
-                            color: Colors.black,
+                            color: AppColors.ink,
                             height: 1.4),
                       ),
                       const SizedBox(height: 20),
@@ -242,7 +242,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                         child: const Text(
                           '🪁  Stay tuned!',
                           style: TextStyle(
-                              color: Colors.black,
+                              color: AppColors.ink,
                               fontWeight: FontWeight.w700,
                               fontSize: 13.5),
                         ),
@@ -265,7 +265,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.info_outline_rounded, size: 18, color: Colors.black),
+            const Icon(Icons.info_outline_rounded, size: 18, color: AppColors.ink),
             const SizedBox(width: 8),
             Flexible(
               child: Text(t,
@@ -281,17 +281,17 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Colors.white, Colors.white]),
+        gradient: const LinearGradient(colors: AppColors.headerGradient),
         borderRadius: const BorderRadius.all(Radius.circular(20)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))],
+        boxShadow: [BoxShadow(color: AppColors.ink.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))],
       ),
       child: Row(
         children: [
           Container(
             width: 52,
             height: 52,
-            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.22), borderRadius: const BorderRadius.all(Radius.circular(15))),
-            child: const Icon(Icons.verified_user_rounded, color: Colors.black, size: 28),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.78), borderRadius: const BorderRadius.all(Radius.circular(15))),
+            child: const Icon(Icons.verified_user_rounded, color: AppColors.ink, size: 28),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -299,17 +299,17 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Text('YOUR STANDING',
-                    style: TextStyle(color: Colors.black, fontSize: 10.5, letterSpacing: 1, fontWeight: FontWeight.w700)),
+                    style: TextStyle(color: AppColors.ink, fontSize: 10.5, letterSpacing: 1, fontWeight: FontWeight.w700)),
                 const SizedBox(height: 2),
                 Text((_standing['name'] ?? 'Player').toString(),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.w800)),
+                    style: const TextStyle(color: AppColors.ink, fontSize: 18, fontWeight: FontWeight.w800)),
                 Text(
                   registered
                       ? 'Federation ID: ${_standing['federationId']}'
                       : 'Not registered with a federation yet',
-                  style: const TextStyle(color: Colors.black, fontSize: 12),
+                  style: const TextStyle(color: AppColors.ink, fontSize: 12),
                 ),
               ],
             ),
@@ -327,7 +327,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
       decoration: BoxDecoration(
         color: AppPal.card,
         borderRadius: const BorderRadius.all(Radius.circular(16)),
-        boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4))],
+        boxShadow: [BoxShadow(color: AppColors.ink.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4))],
       ),
       child: Row(
         children: [
@@ -335,7 +335,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
             width: 48,
             height: 48,
             decoration: BoxDecoration(color: AppPal.tintPurple, borderRadius: const BorderRadius.all(Radius.circular(13))),
-            child: const Icon(Icons.account_balance_rounded, color: Colors.black),
+            child: const Icon(Icons.account_balance_rounded, color: AppColors.ink),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -347,7 +347,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: AppPal.text)),
                 if (loc.isNotEmpty)
-                  Text(loc, style: const TextStyle(fontSize: 12, color: Colors.black)),
+                  Text(loc, style: const TextStyle(fontSize: 12, color: AppColors.ink)),
                 const SizedBox(height: 3),
                 Text('${a['memberCount'] ?? 0} members • ${a['sanctionedEvents'] ?? 0} events',
                     style: TextStyle(fontSize: 11.5, color: AppPal.muted)),
@@ -360,7 +360,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               decoration: BoxDecoration(color: AppPal.tint, borderRadius: const BorderRadius.all(Radius.circular(12))),
               child: const Text('Join',
-                  style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800, fontSize: 12.5)),
+                  style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800, fontSize: 12.5)),
             ),
           ),
         ],
@@ -377,7 +377,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
       'waitlist': 'Waitlist',
       'closed': 'Closed',
     }[status] ?? status;
-    final color = open ? Colors.black : Colors.black;
+    final color = open ? AppPal.green : AppColors.muted;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
@@ -388,7 +388,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
             width: 48,
             height: 52,
             decoration: BoxDecoration(color: AppPal.tint, borderRadius: const BorderRadius.all(Radius.circular(16))),
-            child: const Icon(Icons.emoji_events_rounded, color: Colors.black),
+            child: const Icon(Icons.emoji_events_rounded, color: AppColors.ink),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -406,7 +406,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                       .join(' • '),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: Colors.black),
+                  style: const TextStyle(fontSize: 12, color: AppColors.ink),
                 ),
                 const SizedBox(height: 4),
                 Row(children: [
@@ -430,11 +430,11 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: const BoxDecoration(
-                  gradient: LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
+                  gradient: LinearGradient(colors: AppColors.softColors),
                   borderRadius: BorderRadius.all(Radius.circular(14)),
                 ),
                 child: const Text('Register',
-                    style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800, fontSize: 12)),
+                    style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800, fontSize: 12)),
               ),
             ),
         ],
@@ -451,13 +451,13 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
-          iconColor: Colors.black,
+          iconColor: AppColors.ink,
           textColor: AppPal.text,
           collapsedTextColor: AppPal.text,
-          collapsedIconColor: Colors.black,
+          collapsedIconColor: AppColors.ink,
           tilePadding: const EdgeInsets.symmetric(horizontal: 14),
           childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-          leading: const Icon(Icons.menu_book_rounded, color: Colors.black, size: 20),
+          leading: const Icon(Icons.menu_book_rounded, color: AppColors.ink, size: 20),
           title: Text((r['title'] ?? '').toString(),
               style: TextStyle(
                   fontSize: 14, fontWeight: FontWeight.w700, color: AppPal.text)),
@@ -466,7 +466,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
               alignment: Alignment.centerLeft,
               child: Text(
                 content.isEmpty ? 'Rules will be published by the association soon.' : content,
-                style: const TextStyle(fontSize: 13.5, height: 1.5, color: Colors.black),
+                style: const TextStyle(fontSize: 13.5, height: 1.5, color: AppColors.ink),
               ),
             ),
           ],

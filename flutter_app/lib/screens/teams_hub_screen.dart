@@ -6,6 +6,7 @@ import '../widgets/team_widgets.dart';
 import 'create_team_screen.dart';
 import 'join_team_screen.dart';
 import 'subscription_screen.dart';
+import 'notifications_screen.dart';
 import 'team_detail_screen.dart';
 
 /// "Teams" screen: Join / Create cards + MY TEAMS list.
@@ -75,80 +76,182 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: kTeamPageBg,
-      body: Column(
-        children: [
-          GradientHeader(
+    final content = Column(
+      children: [
+        if (widget.showBack)
+          const GradientHeader(
             title: 'Teams',
             subtitle: 'Form your kite battle squad',
-            showBack: widget.showBack,
-          ),
-          Expanded(
-            child: RefreshIndicator(
-              color: Colors.black,
-              onRefresh: () => _load(silent: true),
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(16, 6, 16, widget.bottomPadding),
-                children: [
-                  const SectionLabel('Get started'),
-                  _actionCard(
-                    filled: false,
-                    icon: Icons.person_add_alt_1_rounded,
-                    title: 'Join a Team',
-                    subtitle: 'Browse, scan a QR, or enter an invite code',
-                    colors: const [Colors.black, Colors.black],
-                    onTap: () => _go(const JoinTeamScreen()),
-                  ),
-                  const SizedBox(height: 10),
-                  _actionCard(
-                    filled: true,
-                    icon: Icons.add_circle_outline_rounded,
-                    title: 'Create your Team',
-                    subtitle: 'Start your own squad (more teams with a plan)',
-                    colors: const [Colors.black, Colors.black],
-                    onTap: _createTeam,
-                  ),
-                  SectionLabel('My teams',
-                      trailing: Text('${_teams.length} ${_teams.length == 1 ? 'team' : 'teams'}',
-                          style: const TextStyle(fontSize: 12, color: Colors.black))),
-                  if (_loading)
-                    const Padding(
-                      padding: EdgeInsets.all(28),
-                      child: Center(child: CircularProgressIndicator(color: Colors.black)),
-                    )
-                  else if (_teams.isEmpty)
-                    const WhiteCard(
-                      child: EmptyState(
-                        icon: Icons.groups_outlined,
-                        title: 'No teams yet',
-                        message: 'Join an existing team or create your own to start battling.',
+            showBack: true,
+          )
+        else
+          _topRow(),
+        Expanded(
+          child: RefreshIndicator(
+            color: AppColors.pink,
+            onRefresh: () => _load(silent: true),
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, widget.bottomPadding),
+              children: [
+                if (!widget.showBack) _titleBlock(),
+                _actionCard(
+                  tile: const Color(0xFFEDE7FF),
+                  icon: Icons.person_add_alt_1_rounded,
+                  iconColor: const Color(0xFF4B1FA8),
+                  title: 'Join a Team',
+                  subtitle: 'Browse, scan a QR, or enter an invite code',
+                  onTap: () => _go(const JoinTeamScreen()),
+                ),
+                const SizedBox(height: 14),
+                _actionCard(
+                  tile: const Color(0xFFFFE3F1),
+                  icon: Icons.workspace_premium_rounded,
+                  iconColor: const Color(0xFF8A1FA8),
+                  title: 'Create your Team',
+                  subtitle: 'Start your own squad (more teams with a plan)',
+                  onTap: _createTeam,
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(2, 26, 2, 12),
+                  child: Row(
+                    children: [
+                      const Expanded(
+                        child: Text('My Teams',
+                            style: TextStyle(
+                                fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.ink)),
                       ),
-                    )
-                  else
-                    ..._teams.map((t) => TeamRow(
-                          team: t,
-                          onTap: () => _go(TeamDetailScreen(teamId: t['id'].toString())),
-                          trailing: t['isCaptain'] == true
-                              ? MiniPill('Captain', fg: Colors.black, bg: AppPal.tint)
-                              : const Icon(Icons.chevron_right_rounded, color: Colors.black),
-                        )),
-                  if (_pending.isNotEmpty) ...[
-                    const SectionLabel('Pending requests'),
-                    ..._pending.map((t) => TeamRow(
-                          team: t,
-                          onTap: () => _go(TeamDetailScreen(teamId: t['id'].toString())),
-                          trailing: SmallPinkButton(
-                            text: 'Cancel',
-                            onTap: () async {
-                              await TeamService.cancelRequest(t['id'].toString());
-                              _load(silent: true);
-                            },
-                          ),
-                        )),
-                  ],
+                      Text('${_teams.length} ${_teams.length == 1 ? 'team' : 'teams'}',
+                          style: const TextStyle(fontSize: 14, color: AppColors.muted)),
+                    ],
+                  ),
+                ),
+                if (_loading)
+                  const Padding(
+                    padding: EdgeInsets.all(28),
+                    child: Center(child: CircularProgressIndicator(color: AppColors.pink)),
+                  )
+                else if (_teams.isEmpty)
+                  _emptyCard()
+                else
+                  ..._teams.map((t) => TeamRow(
+                        team: t,
+                        onTap: () => _go(TeamDetailScreen(teamId: t['id'].toString())),
+                        trailing: t['isCaptain'] == true
+                            ? MiniPill('Captain', fg: AppColors.pink, bg: AppPal.tint)
+                            : const Icon(Icons.chevron_right_rounded, color: AppColors.ink),
+                      )),
+                if (_pending.isNotEmpty) ...[
+                  const SectionLabel('Pending requests'),
+                  ..._pending.map((t) => TeamRow(
+                        team: t,
+                        onTap: () => _go(TeamDetailScreen(teamId: t['id'].toString())),
+                        trailing: SmallPinkButton(
+                          text: 'Cancel',
+                          onTap: () async {
+                            await TeamService.cancelRequest(t['id'].toString());
+                            _load(silent: true);
+                          },
+                        ),
+                      )),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+
+    if (widget.showBack) {
+      return Scaffold(
+        backgroundColor: AppColors.cream,
+        body: PastelBackground(kite: false, child: content),
+      );
+    }
+    // inside the dashboard the pastel background is already drawn behind this tab
+    return Scaffold(backgroundColor: Colors.transparent, body: content);
+  }
+
+  /// logo tile + app name + bell  (same top row as Home)
+  Widget _topRow() {
+    final top = MediaQuery.of(context).padding.top;
+    return Directionality(
+      textDirection: TextDirection.ltr,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, top + 12, 20, 0),
+        child: Row(
+          children: [
+            Container(
+              width: 54,
+              height: 54,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: const BorderRadius.all(Radius.circular(18)),
+                boxShadow: AppPal.shadow,
+              ),
+              child: const GulabiLogo(size: 24),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Gulabi Charkhi',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                          color: AppColors.ink, fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: -0.3)),
+                  Text('Kite Battle Arena',
+                      style: TextStyle(color: AppColors.ink, fontSize: 12, fontWeight: FontWeight.w500)),
                 ],
               ),
+            ),
+            GestureDetector(
+              onTap: () => Navigator.push(
+                  context, MaterialPageRoute(builder: (_) => const NotificationsScreen())),
+              child: Container(
+                width: 46,
+                height: 46,
+                decoration: const BoxDecoration(color: Color(0xFFE9E1FF), shape: BoxShape.circle),
+                child: const Icon(Icons.notifications_none_rounded, color: AppColors.ink, size: 23),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// "Teams / Form your kite battle squad" with the kite on the right
+  Widget _titleBlock() {
+    return SizedBox(
+      height: 190,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          const Positioned(right: -20, top: 70, child: CloudMark(width: 170)),
+          const Positioned(right: 0, top: 8, child: KiteMark(width: 112)),
+          Padding(
+            padding: const EdgeInsets.only(top: 36, right: 120),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Teams',
+                    style: TextStyle(
+                        fontSize: 44, height: 1.1, fontWeight: FontWeight.w500, color: AppColors.ink)),
+                const SizedBox(height: 4),
+                const Text('Form your kite battle squad',
+                    style: TextStyle(fontSize: 15, color: AppColors.muted, fontWeight: FontWeight.w500)),
+                const SizedBox(height: 10),
+                Container(
+                  width: 60,
+                  height: 3,
+                  decoration: const BoxDecoration(
+                    color: AppColors.pink,
+                    borderRadius: BorderRadius.all(Radius.circular(2)),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -157,63 +260,106 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
   }
 
   Widget _actionCard({
-    required bool filled,
+    required Color tile,
     required IconData icon,
+    required Color iconColor,
     required String title,
     required String subtitle,
-    required List<Color> colors,
     required VoidCallback onTap,
   }) {
-    return Opacity(
-      opacity: 1,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: colors,
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-            ),
-            borderRadius: const BorderRadius.all(Radius.circular(14)),
-            boxShadow: [
-              BoxShadow(
-                color: colors.first.withValues(alpha: 0.28),
-                blurRadius: 14,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.25),
-                  borderRadius: const BorderRadius.all(Radius.circular(12)),
-                ),
-                child: Icon(icon, color: Colors.black, size: 24),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(title,
-                        style: const TextStyle(
-                            color: Colors.black, fontSize: 16.5, fontWeight: FontWeight.w800)),
-                    const SizedBox(height: 2),
-                    Text(subtitle,
-                        style: TextStyle(color: Colors.black.withValues(alpha: 0.9), fontSize: 12)),
-                  ],
-                ),
-              ),
-              const Icon(Icons.arrow_forward_rounded, color: Colors.black, size: 20),
-            ],
-          ),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.92),
+          borderRadius: const BorderRadius.all(Radius.circular(28)),
+          boxShadow: AppPal.shadow,
         ),
+        child: Row(
+          children: [
+            Container(
+              width: 74,
+              height: 74,
+              decoration: BoxDecoration(color: tile, borderRadius: const BorderRadius.all(Radius.circular(22))),
+              child: Icon(icon, color: iconColor, size: 34),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: const TextStyle(
+                          color: AppColors.ink, fontSize: 19, fontWeight: FontWeight.w600)),
+                  const SizedBox(height: 4),
+                  Text(subtitle,
+                      style: const TextStyle(color: AppColors.muted, fontSize: 13.5, height: 1.3)),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              width: 46,
+              height: 46,
+              decoration: const BoxDecoration(color: Color(0xFFFFE3F1), shape: BoxShape.circle),
+              child: const Icon(Icons.arrow_forward_rounded, color: Color(0xFF8A1FA8), size: 22),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _emptyCard() {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.9),
+        borderRadius: const BorderRadius.all(Radius.circular(30)),
+        boxShadow: AppPal.shadow,
+      ),
+      child: Column(
+        children: [
+          SizedBox(
+            height: 150,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                const Positioned(left: 4, bottom: 8, child: CloudMark(width: 150)),
+                const Positioned(right: 0, bottom: 20, child: CloudMark(width: 120)),
+                const Positioned(top: 4, child: KiteMark(width: 96)),
+              ],
+            ),
+          ),
+          const Text('No teams yet!',
+              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.ink)),
+          const SizedBox(height: 6),
+          const Text('Join or create a team to start\nyour kite battle journey.',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 15.5, height: 1.4, color: AppColors.muted)),
+          const SizedBox(height: 18),
+          GestureDetector(
+            onTap: () => _go(const JoinTeamScreen()),
+            child: Container(
+              height: 54,
+              padding: const EdgeInsets.symmetric(horizontal: 34),
+              decoration: const BoxDecoration(
+                gradient: AppColors.softGradient,
+                borderRadius: BorderRadius.all(Radius.circular(27)),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.groups_rounded, color: AppColors.ink, size: 22),
+                  SizedBox(width: 10),
+                  Text('Explore Teams',
+                      style: TextStyle(color: AppColors.ink, fontSize: 16.5, fontWeight: FontWeight.w600)),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

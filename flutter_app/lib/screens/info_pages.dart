@@ -81,7 +81,7 @@ class _ContentPageState extends State<_ContentPage> {
         error: _error,
         empty: false,
         onRetry: _load,
-        child: RefreshIndicator(color: Colors.black, onRefresh: _load, child: widget.builder(_data)),
+        child: RefreshIndicator(color: AppColors.ink, onRefresh: _load, child: widget.builder(_data)),
       ),
     );
   }
@@ -99,7 +99,7 @@ class _RuleList extends StatelessWidget {
       if (intro.isNotEmpty) ...[
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.08), borderRadius: const BorderRadius.all(Radius.circular(16))),
+          decoration: BoxDecoration(color: AppColors.ink.withValues(alpha: 0.08), borderRadius: const BorderRadius.all(Radius.circular(16))),
           child: Text(intro, style: TextStyle(fontSize: 13.5, height: 1.45, color: Hub.dark)),
         ),
         const SizedBox(height: 14),
@@ -114,8 +114,8 @@ class _RuleList extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: const BoxDecoration(gradient: LinearGradient(colors: [Colors.white, Colors.white]), borderRadius: BorderRadius.all(Radius.circular(10))),
-                child: Icon(PageIcons.byName(r['icon']), color: Colors.black, size: 19),
+                decoration: const BoxDecoration(gradient: LinearGradient(colors: AppColors.headerGradient), borderRadius: BorderRadius.all(Radius.circular(10))),
+                child: Icon(PageIcons.byName(r['icon']), color: AppColors.ink, size: 19),
               ),
               const SizedBox(width: 10),
               Expanded(child: Text(_s(r['title']), style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5))),
@@ -127,7 +127,7 @@ class _RuleList extends StatelessWidget {
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 6, right: 9),
-                    child: Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFFF2F2F2), shape: BoxShape.circle)),
+                    child: Container(width: 6, height: 6, decoration: const BoxDecoration(color: Color(0xFFF7F2FF), shape: BoxShape.circle)),
                   ),
                   Expanded(child: Text(_s(p), style: TextStyle(fontSize: 13.5, height: 1.4, color: AppPal.textSub))),
                 ]),
@@ -292,8 +292,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             if (_admin && !widget.firstTime)
               TextButton.icon(
                 onPressed: _edit,
-                icon: const Icon(Icons.edit_rounded, size: 18, color: Colors.black),
-                label: const Text('Edit', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
+                icon: const Icon(Icons.edit_rounded, size: 18, color: AppColors.ink),
+                label: const Text('Edit', style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800)),
               ),
             const Spacer(),
             TextButton(onPressed: _finish, child: const Text('Skip', style: TextStyle(color: Hub.grey, fontWeight: FontWeight.w700))),
@@ -314,16 +314,16 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         height: 130,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(colors: [Colors.white, Colors.white]),
+                          gradient: const LinearGradient(colors: AppColors.headerGradient),
                           borderRadius: const BorderRadius.all(Radius.circular(14)),
-                          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 10))],
+                          boxShadow: [BoxShadow(color: AppColors.ink.withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 10))],
                         ),
                         child: Text(_s(steps[i]['emoji']), style: const TextStyle(fontSize: 58)),
                       ),
                       const SizedBox(height: 34),
                       Text(_s(steps[i]['title']), textAlign: TextAlign.center, style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: Hub.dark)),
                       const SizedBox(height: 12),
-                      Text(_s(steps[i]['text']), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, height: 1.5, color: Colors.black)),
+                      Text(_s(steps[i]['text']), textAlign: TextAlign.center, style: const TextStyle(fontSize: 15, height: 1.5, color: AppColors.ink)),
                     ]),
                   ),
                 ),
@@ -337,7 +337,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 width: i == _i ? 22 : 7,
                 height: 7,
-                decoration: BoxDecoration(color: i == _i ? Colors.black : Colors.black.withValues(alpha: 0.25), borderRadius: const BorderRadius.all(Radius.circular(4))),
+                decoration: BoxDecoration(color: i == _i ? AppColors.pink : AppColors.lavender, borderRadius: const BorderRadius.all(Radius.circular(4))),
               ),
           ]),
           Padding(
@@ -439,13 +439,13 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
   Color _statusColor(String s) {
     switch (s) {
       case 'approved':
-        return Colors.black;
+        return AppColors.ink;
       case 'rejected':
-        return Colors.black;
+        return AppColors.ink;
       case 'in_review':
-        return Colors.black;
+        return AppColors.ink;
       default:
-        return Colors.black;
+        return AppColors.ink;
     }
   }
 
@@ -489,7 +489,7 @@ class _InsuranceScreenState extends State<InsuranceScreen> {
         const Text('MY CLAIMS', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Hub.grey, letterSpacing: 1)),
         const SizedBox(height: 8),
         if (_loading)
-          const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator(color: Colors.black)))
+          const Center(child: Padding(padding: EdgeInsets.all(16), child: CircularProgressIndicator(color: AppColors.ink)))
         else if (_claims.isEmpty)
           const Padding(padding: EdgeInsets.all(12), child: Text('No claims yet.', style: TextStyle(color: Hub.grey)))
         else

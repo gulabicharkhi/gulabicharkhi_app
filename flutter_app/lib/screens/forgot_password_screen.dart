@@ -84,6 +84,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                           accent: 'password?',
                           subtitle:
                               'Enter your registered email.\nWe will send you a 6-digit OTP.',
+                          divider: false,
                         ),
                         const SizedBox(height: 28),
                         AuthCard(
@@ -114,7 +115,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                         TextButton.icon(
                           onPressed: () => Navigator.pop(context),
                           style: TextButton.styleFrom(
-                              foregroundColor: Color(0xFFDD7BDF)),
+                              foregroundColor: AppColors.ink),
                           icon: const Icon(Icons.arrow_back_rounded, size: 18),
                           label: const Text(
                             'Back to login',

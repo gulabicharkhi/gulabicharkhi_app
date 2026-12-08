@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
 
-/// Shared building blocks for Login / Register / Forgot / Reset screens.
-/// Font: Inter (set globally in AppTheme). Logo: assets/images/logo.png
+/// Shared building blocks for Login / Register / Forgot / Reset / OTP screens.
+/// Look: cream page, pink + lavender circles, a kite at the top-right,
+/// big indigo title with a pink accent word, white pill fields (no card).
 
 // ─────────────────────────────────────────────────────────────────────────
-// Background: soft pink with two blurred colour blobs
+// Background: cream + pastel circles + dotted grid + kite
 // ─────────────────────────────────────────────────────────────────────────
 class AuthBackground extends StatelessWidget {
   final Widget child;
@@ -14,61 +15,24 @@ class AuthBackground extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppPal.pageBg,
-      body: Stack(
-        children: [
-          // top-right pink glow
-          Positioned(
-            top: -120,
-            right: -90,
-            child: _blob(300, Colors.black.withValues(alpha: 0.28)),
-          ),
-          // top-left purple glow
-          Positioned(
-            top: -80,
-            left: -130,
-            child: _blob(280, Colors.black.withValues(alpha: 0.22)),
-          ),
-          // bottom glow
-          Positioned(
-            bottom: -140,
-            right: -60,
-            child: _blob(300, Colors.black.withValues(alpha: 0.14)),
-          ),
-          SafeArea(child: child),
-        ],
+      backgroundColor: AppColors.cream,
+      body: PastelBackground(
+        kite: true,
+        child: SafeArea(child: child),
       ),
     );
   }
-
-  Widget _blob(double size, Color color) => IgnorePointer(
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            gradient: RadialGradient(colors: [color, color.withValues(alpha: 0)]),
-          ),
-        ),
-      );
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// Logo (the user's logo image; falls back to the drawn G logo)
+// Logo: pink "G" with a thread line on both sides
 // ─────────────────────────────────────────────────────────────────────────
 class AuthLogo extends StatelessWidget {
   final double height;
   const AuthLogo({super.key, this.height = 56});
 
   @override
-  Widget build(BuildContext context) {
-    return Image.asset(
-      'assets/images/logo.png',
-      height: height,
-      fit: BoxFit.contain,
-      errorBuilder: (_, __, ___) => GulabiLogo(size: height * 0.8),
-    );
-  }
+  Widget build(BuildContext context) => GulabiLogo(size: height * 0.9);
 }
 
 // ─────────────────────────────────────────────────────────────────────────
@@ -80,33 +44,20 @@ class AuthBackButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(left: 20, top: 8),
+      padding: const EdgeInsets.only(left: 18, top: 10),
       child: Align(
         alignment: Alignment.centerLeft,
-        child: Material(
-          color: AppPal.card,
-          elevation: 0,
-          shadowColor: Colors.black12,
-          borderRadius: const BorderRadius.all(Radius.circular(16)),
-          child: InkWell(
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
-            onTap: () => Navigator.maybePop(context),
-            child: Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(Radius.circular(12)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.10),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Icon(Icons.arrow_back_ios_new_rounded,
-                  size: 16, color: AppPal.text),
+        child: GestureDetector(
+          onTap: () => Navigator.maybePop(context),
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.92),
+              borderRadius: const BorderRadius.all(Radius.circular(15)),
+              boxShadow: AppPal.shadow,
             ),
+            child: const Icon(Icons.arrow_back_ios_new_rounded, size: 17, color: AppColors.ink),
           ),
         ),
       ),
@@ -115,104 +66,90 @@ class AuthBackButton extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// Title with a gradient accent word + subtitle
+// Title: indigo word + pink accent word, subtitle, optional ornament line
 // ─────────────────────────────────────────────────────────────────────────
 class AuthTitle extends StatelessWidget {
   final String first;
   final String accent;
   final String subtitle;
+  final bool divider;
   const AuthTitle({
     super.key,
     required this.first,
     required this.accent,
     required this.subtitle,
+    this.divider = true,
   });
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [
-            Text(
-              '$first ',
-              style: TextStyle(
-                fontSize: 30,
-                fontWeight: FontWeight.w800,
-                letterSpacing: -0.8,
-                color: AppPal.text,
-              ),
-            ),
-            ShaderMask(
-              blendMode: BlendMode.srcIn,
-              shaderCallback: (r) => const LinearGradient(colors: [Colors.white, Colors.white]).createShader(r),
-              child: Text(
-                accent,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text(
+                '$first ',
                 style: const TextStyle(
-                  fontSize: 30,
+                  fontSize: 38,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.8,
-                  color: Colors.black,
+                  color: AppColors.ink,
                 ),
               ),
-            ),
-          ],
+              ShaderMask(
+                blendMode: BlendMode.srcIn,
+                shaderCallback: (r) => AppColors.textGradient.createShader(r),
+                child: Text(
+                  accent,
+                  style: const TextStyle(
+                    fontSize: 38,
+                    fontWeight: FontWeight.w800,
+                    letterSpacing: -0.8,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         Text(
           subtitle,
           textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: 14.5,
-            height: 1.45,
-            fontWeight: FontWeight.w400,
-            color: AppPal.muted,
+          style: const TextStyle(
+            fontSize: 16,
+            height: 1.5,
+            fontWeight: FontWeight.w500,
+            color: AppColors.ink,
           ),
         ),
+        if (divider) ...[
+          const SizedBox(height: 16),
+          const OrnamentDivider(width: 290),
+        ],
       ],
     );
   }
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// White rounded card that holds the form
+// Form holder (the new design has no card - the fields sit on the page)
 // ─────────────────────────────────────────────────────────────────────────
 class AuthCard extends StatelessWidget {
   final Widget child;
   const AuthCard({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
-      decoration: BoxDecoration(
-        color: AppPal.card,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        border: Border.all(color: Color(0xFFE0E0E0).withValues(alpha: 0.9)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.10),
-            blurRadius: 32,
-            offset: const Offset(0, 14),
-          ),
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
+  Widget build(BuildContext context) => SizedBox(width: double.infinity, child: child);
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-// Text field with label above, optional leading icon and show/hide toggle
+// Text field: label above, white pill, leading icon, show/hide toggle
 // ─────────────────────────────────────────────────────────────────────────
 class AuthField extends StatefulWidget {
   final String label;
@@ -250,7 +187,7 @@ class _AuthFieldState extends State<AuthField> {
   bool _obscure = true;
 
   OutlineInputBorder _border(Color c, [double w = 1]) => OutlineInputBorder(
-        borderRadius: const BorderRadius.all(Radius.circular(14)),
+        borderRadius: const BorderRadius.all(Radius.circular(24)),
         borderSide: BorderSide(color: c, width: w),
       );
 
@@ -260,65 +197,68 @@ class _AuthFieldState extends State<AuthField> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 2, bottom: 7),
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
             widget.label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: AppPal.text,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
             ),
           ),
         ),
-        TextFormField(
-          controller: widget.controller,
-          keyboardType: widget.keyboardType,
-          textInputAction: widget.textInputAction,
-          textCapitalization: widget.textCapitalization,
-          autofillHints: widget.autofillHints,
-          obscureText: widget.isPassword && _obscure,
-          onFieldSubmitted: widget.onSubmitted,
-          cursorColor: Colors.black,
-          style: TextStyle(
-            fontSize: 15,
-            fontWeight: FontWeight.w500,
-            color: AppPal.text,
+        Container(
+          decoration: BoxDecoration(
+            borderRadius: const BorderRadius.all(Radius.circular(24)),
+            boxShadow: AppPal.shadow,
           ),
-          decoration: InputDecoration(
-            hintText: widget.hint,
-            hintStyle: const TextStyle(
-              fontSize: 14.5,
-              fontWeight: FontWeight.w400,
-              color: Colors.black,
+          child: TextFormField(
+            controller: widget.controller,
+            keyboardType: widget.keyboardType,
+            textInputAction: widget.textInputAction,
+            textCapitalization: widget.textCapitalization,
+            autofillHints: widget.autofillHints,
+            obscureText: widget.isPassword && _obscure,
+            onFieldSubmitted: widget.onSubmitted,
+            cursorColor: AppColors.pink,
+            style: const TextStyle(
+              fontSize: 15.5,
+              fontWeight: FontWeight.w500,
+              color: AppColors.ink,
             ),
-            filled: true,
-            fillColor: AppPal.soft,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-            prefixIcon: widget.icon == null
-                ? null
-                : Icon(widget.icon, size: 20, color: Colors.black),
-            suffixIcon: widget.isPassword
-                ? IconButton(
-                    splashRadius: 20,
-                    onPressed: () => setState(() => _obscure = !_obscure),
-                    icon: Icon(
-                      _obscure
-                          ? Icons.visibility_off_outlined
-                          : Icons.visibility_outlined,
-                      size: 20,
-                      color: Colors.black,
-                    ),
-                  )
-                : null,
-            border: _border(AppPal.line),
-            enabledBorder: _border(AppPal.line),
-            focusedBorder: _border(Colors.black, 1.6),
-            errorBorder: _border(Colors.black),
-            focusedErrorBorder: _border(Colors.black, 1.6),
-            errorStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
+            decoration: InputDecoration(
+              hintText: widget.hint,
+              hintStyle: const TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w400,
+                color: AppColors.muted,
+              ),
+              filled: true,
+              fillColor: Colors.white,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 17),
+              prefixIcon: widget.icon == null
+                  ? null
+                  : Icon(widget.icon, size: 23, color: AppColors.ink),
+              suffixIcon: widget.isPassword
+                  ? IconButton(
+                      splashRadius: 20,
+                      onPressed: () => setState(() => _obscure = !_obscure),
+                      icon: Icon(
+                        _obscure ? Icons.visibility_off_outlined : Icons.visibility_outlined,
+                        size: 22,
+                        color: AppColors.ink,
+                      ),
+                    )
+                  : null,
+              border: _border(Colors.transparent),
+              enabledBorder: _border(Colors.transparent),
+              focusedBorder: _border(AppColors.pink, 1.4),
+              errorBorder: _border(AppColors.error, 1.2),
+              focusedErrorBorder: _border(AppColors.error, 1.4),
+              errorStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: AppColors.error),
+            ),
+            validator: widget.validator,
           ),
-          validator: widget.validator,
         ),
       ],
     );
@@ -335,20 +275,24 @@ class AuthBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 76,
-      height: 76,
+      width: 80,
+      height: 80,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Colors.white, Colors.white]),
-        borderRadius: const BorderRadius.all(Radius.circular(14)),
+        gradient: const LinearGradient(
+          colors: [Color(0xFFF3A6EA), Color(0xFFB9C3FF)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: const BorderRadius.all(Radius.circular(26)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
-            blurRadius: 22,
+            color: AppColors.pink.withValues(alpha: 0.22),
+            blurRadius: 24,
             offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: Icon(icon, color: Colors.black, size: 36),
+      child: Icon(icon, color: Colors.white, size: 40),
     );
   }
 }

@@ -15,13 +15,13 @@ int discountPct(Map<String, dynamic> p) {
   return (((mrp - price) / mrp) * 100).round();
 }
 
-const _kPink = Color(0xFFDD7BDF);
-const _kPurple = Color(0xFFDD7BDF);
+const _kPink = AppColors.pink;
+const _kPurple = AppColors.pink;
 
 Color _pc1(Map<String, dynamic> p) =>
-    hexColor((p['colors'] is List && (p['colors'] as List).isNotEmpty) ? p['colors'][0] : null, Colors.black);
+    hexColor((p['colors'] is List && (p['colors'] as List).isNotEmpty) ? p['colors'][0] : null, AppColors.ink);
 Color _pc2(Map<String, dynamic> p) =>
-    hexColor((p['colors'] is List && (p['colors'] as List).length > 1) ? p['colors'][1] : null, Colors.black);
+    hexColor((p['colors'] is List && (p['colors'] as List).length > 1) ? p['colors'][1] : null, AppColors.ink);
 
 /// Product / post / order-line picture (photo if there is a URL, otherwise the kite illustration)
 class ProductPic extends StatelessWidget {
@@ -83,7 +83,7 @@ class ProductCard extends StatelessWidget {
             color: AppPal.card,
             borderRadius: const BorderRadius.all(Radius.circular(16)),
             boxShadow: [
-              BoxShadow(color: Colors.black.withValues(alpha: 0.10), blurRadius: 16, offset: const Offset(0, 6)),
+              BoxShadow(color: AppColors.ink.withValues(alpha: 0.10), blurRadius: 16, offset: const Offset(0, 6)),
             ],
           ),
           clipBehavior: Clip.antiAlias,
@@ -99,7 +99,7 @@ class ProductCard extends StatelessWidget {
                   children: [
                     ProductPic(product: p),
                     if (off > 0)
-                      Positioned(left: 8, top: 8, child: _chip('$off% OFF', Colors.black)),
+                      Positioned(left: 8, top: 8, child: _chip('$off% OFF', AppColors.ink)),
                     if (tag.isNotEmpty)
                       Positioned(right: 8, top: 8, child: _chip(tag, Colors.white.withValues(alpha: 0.85))),
                     if (soldOut)
@@ -123,7 +123,7 @@ class ProductCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                            fontSize: 9.5, letterSpacing: 0.8, fontWeight: FontWeight.w800, color: Colors.black),
+                            fontSize: 9.5, letterSpacing: 0.8, fontWeight: FontWeight.w800, color: AppColors.ink),
                       ),
                       const SizedBox(height: 2),
                       Text(
@@ -137,7 +137,7 @@ class ProductCard extends StatelessWidget {
                       if (rating > 0)
                         Row(
                           children: [
-                            const Icon(Icons.star_rounded, size: 14, color: Colors.black),
+                            const Icon(Icons.star_rounded, size: 14, color: AppColors.ink),
                             const SizedBox(width: 2),
                             Text(rating.toStringAsFixed(1),
                                 style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700)),
@@ -145,7 +145,7 @@ class ProductCard extends StatelessWidget {
                               child: Text(' ($reviews)',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontSize: 11, color: Colors.black)),
+                                  style: const TextStyle(fontSize: 11, color: AppColors.ink)),
                             ),
                           ],
                         ),
@@ -164,7 +164,7 @@ class ProductCard extends StatelessWidget {
                                       style: const TextStyle(
                                           fontSize: 10.5,
                                           height: 1.1,
-                                          color: Colors.black,
+                                          color: AppColors.ink,
                                           decoration: TextDecoration.lineThrough)),
                                 FittedBox(
                                   fit: BoxFit.scaleDown,
@@ -174,7 +174,7 @@ class ProductCard extends StatelessWidget {
                                           fontSize: 16,
                                           height: 1.15,
                                           fontWeight: FontWeight.w900,
-                                          color: Colors.black)),
+                                          color: AppColors.ink)),
                                 ),
                               ],
                             ),
@@ -186,17 +186,17 @@ class ProductCard extends StatelessWidget {
                               height: 34,
                               padding: const EdgeInsets.symmetric(horizontal: 10),
                               decoration: const BoxDecoration(
-                                gradient: LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
+                                gradient: LinearGradient(colors: AppColors.softColors),
                                 borderRadius: BorderRadius.all(Radius.circular(12)),
                               ),
                               child: const Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.add_shopping_cart_rounded, color: Colors.black, size: 15),
+                                  Icon(Icons.add_shopping_cart_rounded, color: AppColors.ink, size: 15),
                                   SizedBox(width: 4),
                                   Text('Add',
                                       style: TextStyle(
-                                          color: Colors.black, fontSize: 12, fontWeight: FontWeight.w800)),
+                                          color: AppColors.ink, fontSize: 12, fontWeight: FontWeight.w800)),
                                 ],
                               ),
                             ),
@@ -217,7 +217,7 @@ class ProductCard extends StatelessWidget {
   Widget _chip(String t, Color bg) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         decoration: BoxDecoration(color: bg, borderRadius: const BorderRadius.all(Radius.circular(8))),
-        child: Text(t, style: const TextStyle(color: Colors.black, fontSize: 9.5, fontWeight: FontWeight.w800)),
+        child: Text(t, style: const TextStyle(color: AppColors.ink, fontSize: 9.5, fontWeight: FontWeight.w800)),
       );
 }
 
@@ -241,7 +241,7 @@ Widget _authorAvatar(Map<String, dynamic> p, {double size = 26}) {
       gradient: LinearGradient(colors: [_pc1(p), _pc2(p)]),
     ),
     child: Text(a.isEmpty ? 'G' : a[0].toUpperCase(),
-        style: TextStyle(color: Colors.black, fontSize: size * 0.46, fontWeight: FontWeight.w900)),
+        style: TextStyle(color: AppColors.ink, fontSize: size * 0.46, fontWeight: FontWeight.w900)),
   );
 }
 
@@ -308,7 +308,7 @@ class _BlogCarouselState extends State<BlogCarousel> {
                 height: 6,
                 width: on ? 20 : 6,
                 decoration: BoxDecoration(
-                  color: on ? Colors.black : Colors.black.withValues(alpha: 0.25),
+                  color: on ? AppColors.pink : AppColors.lavender,
                   borderRadius: BorderRadius.circular(3),
                 ),
               );
@@ -366,10 +366,10 @@ class BlogCard extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.schedule_rounded, size: 12, color: Colors.black),
+                            const Icon(Icons.schedule_rounded, size: 12, color: AppColors.ink),
                             const SizedBox(width: 4),
                             Text('${post['readMins'] ?? 3} min',
-                                style: const TextStyle(color: Colors.black, fontSize: 10.5, fontWeight: FontWeight.w700)),
+                                style: const TextStyle(color: AppColors.ink, fontSize: 10.5, fontWeight: FontWeight.w700)),
                           ],
                         ),
                       ),
@@ -412,7 +412,7 @@ class BlogCard extends StatelessWidget {
                                         fontSize: 12, fontWeight: FontWeight.w700, color: AppPal.text)),
                                 Text(MatchFmt.ago(post['publishedAt']),
                                     maxLines: 1,
-                                    style: const TextStyle(fontSize: 10.5, color: Colors.black)),
+                                    style: const TextStyle(fontSize: 10.5, color: AppColors.ink)),
                               ],
                             ),
                           ),
@@ -421,8 +421,8 @@ class BlogCard extends StatelessWidget {
                             height: 34,
                             decoration: const BoxDecoration(
                                 shape: BoxShape.circle,
-                                gradient: LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)])),
-                            child: const Icon(Icons.arrow_forward_rounded, color: Colors.black, size: 18),
+                                gradient: LinearGradient(colors: AppColors.softColors)),
+                            child: const Icon(Icons.arrow_forward_rounded, color: AppColors.ink, size: 18),
                           ),
                         ],
                       ),
@@ -474,7 +474,7 @@ class BlogFeaturedCard extends StatelessWidget {
               left: 16,
               top: 16,
               child: Row(children: [
-                const _Pill('FEATURED', bg: Color(0xFFF2F2F2), fg: Colors.black),
+                const _Pill('FEATURED', bg: Color(0xFFF7F2FF), fg: AppColors.ink),
                 const SizedBox(width: 6),
                 _Pill((post['category'] ?? 'Blog').toString().toUpperCase(), bg: Colors.white, fg: _pc2(post)),
               ]),
@@ -491,13 +491,13 @@ class BlogFeaturedCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                          color: Colors.black, fontSize: 20, height: 1.22, fontWeight: FontWeight.w800)),
+                          color: AppColors.ink, fontSize: 20, height: 1.22, fontWeight: FontWeight.w800)),
                   if (excerpt.isNotEmpty) ...[
                     const SizedBox(height: 5),
                     Text(excerpt,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(color: Colors.black, fontSize: 12.5, height: 1.3)),
+                        style: const TextStyle(color: AppColors.ink, fontSize: 12.5, height: 1.3)),
                   ],
                   const SizedBox(height: 10),
                   Row(
@@ -508,11 +508,11 @@ class BlogFeaturedCard extends StatelessWidget {
                         child: Text(_authorOf(post),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.w700)),
+                            style: const TextStyle(color: AppColors.ink, fontSize: 12, fontWeight: FontWeight.w700)),
                       ),
                       const SizedBox(width: 8),
                       Text('· ${post['readMins'] ?? 3} min read',
-                          style: const TextStyle(color: Colors.black, fontSize: 11.5)),
+                          style: const TextStyle(color: AppColors.ink, fontSize: 11.5)),
                     ],
                   ),
                 ],
@@ -586,11 +586,11 @@ class BlogRowCard extends StatelessWidget {
                           child: Text(_authorOf(post),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 11, color: Colors.black)),
+                              style: const TextStyle(fontSize: 11, color: AppColors.ink)),
                         ),
-                        const Text('  ·  ', style: TextStyle(fontSize: 11, color: Colors.black)),
+                        const Text('  ·  ', style: TextStyle(fontSize: 11, color: AppColors.ink)),
                         Text('${post['readMins'] ?? 3} min',
-                            style: const TextStyle(fontSize: 11, color: Colors.black)),
+                            style: const TextStyle(fontSize: 11, color: AppColors.ink)),
                       ],
                     ),
                   ],

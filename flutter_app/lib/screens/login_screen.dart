@@ -105,7 +105,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     accent: 'back',
                     subtitle: 'Sign in to the Kite Battle Arena',
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 26),
 
                   AuthCard(
                     child: Column(
@@ -135,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           alignment: Alignment.centerRight,
                           child: TextButton(
                             style: TextButton.styleFrom(
-                              foregroundColor: Color(0xFFDD7BDF),
+                              foregroundColor: const Color(0xFF6B5CD6),
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 4, vertical: 8),
                               minimumSize: const Size(0, 32),
@@ -159,6 +159,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const SizedBox(height: 8),
                         GradientButton(
                           text: 'Sign in',
+                          flat: true,
                           icon: Icons.login_rounded,
                           isLoading: _isLoading,
                           onPressed: _login,
@@ -174,9 +175,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       Text(
                         'New to Gulabi Charkhi? ',
                         style: TextStyle(
-                            color: AppPal.muted,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w400),
+                            color: AppColors.ink,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500),
                       ),
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
@@ -190,9 +191,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Text(
                             'Register',
                             style: TextStyle(
-                              color: Colors.black,
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
+                              color: AppColors.pink,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w800,
                             ),
                           ),
                         ),

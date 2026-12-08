@@ -86,7 +86,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 24),
                   const AuthTitle(
                     first: 'Create',
-                    accent: 'account',
+                    accent: 'Account',
                     subtitle: 'Join the Kite Battle Arena',
                   ),
                   const SizedBox(height: 24),
@@ -94,9 +94,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: Column(
                       children: [
                         AuthField(
-                          label: 'Full name',
+                          label: 'Full Name',
                           controller: _nameCtrl,
-                          hint: 'Your name',
+                          hint: 'Enter your full name',
                           icon: Icons.person_outline_rounded,
                           textCapitalization: TextCapitalization.words,
                           validator: (v) => _required(v, 'Name required'),
@@ -124,16 +124,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         AuthField(
                           label: 'Password',
                           controller: _passCtrl,
-                          hint: 'Min 6 characters',
+                          hint: 'Create a password',
                           icon: Icons.lock_outline_rounded,
                           isPassword: true,
                           validator: AuthValidators.password,
                         ),
                         const SizedBox(height: 16),
                         AuthField(
-                          label: 'Referral code (optional)',
+                          label: 'Referral Code (Optional)',
                           controller: _refCtrl,
-                          hint: 'Friend\'s code, e.g. GCAB12CD',
+                          hint: 'Enter referral code',
                           icon: Icons.card_giftcard_rounded,
                           textCapitalization: TextCapitalization.characters,
                           textInputAction: TextInputAction.done,
@@ -141,7 +141,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         const SizedBox(height: 20),
                         GradientButton(
-                          text: 'Create account',
+                          text: 'Register',
                           icon: Icons.person_add_alt_1_rounded,
                           isLoading: _isLoading,
                           onPressed: _register,
@@ -154,7 +154,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text('Already have an account? ',
-                          style: TextStyle(color: AppPal.muted, fontSize: 14)),
+                          style: const TextStyle(color: AppColors.ink, fontSize: 15, fontWeight: FontWeight.w500)),
                       GestureDetector(
                         behavior: HitTestBehavior.opaque,
                         onTap: () => Navigator.maybePop(context),
@@ -162,9 +162,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           padding: EdgeInsets.symmetric(vertical: 6),
                           child: Text('Sign in',
                               style: TextStyle(
-                                  color: Colors.black,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.w700)),
+                                  color: AppColors.pink,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w800)),
                         ),
                       ),
                     ],

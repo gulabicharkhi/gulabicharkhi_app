@@ -46,7 +46,7 @@ class _ComingSoonOverlay extends StatelessWidget {
               borderRadius: const BorderRadius.all(Radius.circular(16)),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.18),
+                  color: AppColors.ink.withValues(alpha: 0.18),
                   blurRadius: 30,
                   offset: const Offset(0, 8),
                 ),
@@ -59,11 +59,11 @@ class _ComingSoonOverlay extends StatelessWidget {
                   width: 72,
                   height: 72,
                   decoration: const BoxDecoration(
-                    gradient: LinearGradient(colors: [Colors.white, Colors.white]),
+                    gradient: LinearGradient(colors: AppColors.headerGradient),
                     borderRadius: BorderRadius.all(Radius.circular(14)),
                   ),
                   child: const Icon(Icons.rocket_launch_rounded,
-                      color: Colors.black, size: 36),
+                      color: AppColors.ink, size: 36),
                 ),
                 const SizedBox(height: 20),
                 Text('Coming Soon',
@@ -78,7 +78,7 @@ class _ComingSoonOverlay extends StatelessWidget {
                   style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
-                      color: Colors.black),
+                      color: AppColors.ink),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -86,7 +86,7 @@ class _ComingSoonOverlay extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                       fontSize: 13.5,
-                      color: Colors.black,
+                      color: AppColors.ink,
                       height: 1.4),
                 ),
                 const SizedBox(height: 20),
@@ -99,7 +99,7 @@ class _ComingSoonOverlay extends StatelessWidget {
                   child: const Text(
                     '🪁  Stay tuned!',
                     style: TextStyle(
-                        color: Colors.black,
+                        color: AppColors.ink,
                         fontWeight: FontWeight.w700,
                         fontSize: 13.5),
                   ),
@@ -151,11 +151,11 @@ class _ShopScreenState extends State<ShopScreen>
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.22),
+                        color: Colors.white.withValues(alpha: 0.78),
                         borderRadius: const BorderRadius.all(Radius.circular(11)),
                       ),
                       child: const Icon(Icons.inventory_2_outlined,
-                          color: Colors.black, size: 21),
+                          color: AppColors.ink, size: 21),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -167,9 +167,9 @@ class _ShopScreenState extends State<ShopScreen>
                 color: AppPal.card,
                 child: TabBar(
                   controller: _tabCtrl,
-                  labelColor: Colors.black,
+                  labelColor: AppColors.ink,
                   unselectedLabelColor: AppPal.muted,
-                  indicatorColor: Colors.black,
+                  indicatorColor: AppColors.ink,
                   indicatorWeight: 2.5,
                   labelStyle: const TextStyle(
                       fontSize: 14, fontWeight: FontWeight.w700),
@@ -283,7 +283,7 @@ class _ProductsTabState extends State<_ProductsTab>
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     gradient: sel
-                        ? const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)])
+                        ? const LinearGradient(colors: AppColors.softColors)
                         : null,
                     color: sel ? null : AppPal.card,
                     borderRadius: const BorderRadius.all(Radius.circular(16)),
@@ -293,7 +293,7 @@ class _ProductsTabState extends State<_ProductsTab>
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: sel ? Colors.black : AppPal.muted,
+                      color: sel ? AppColors.ink : AppPal.muted,
                     ),
                   ),
                 ),
@@ -303,7 +303,7 @@ class _ProductsTabState extends State<_ProductsTab>
         ),
         Expanded(
           child: RefreshIndicator(
-            color: Colors.black,
+            color: AppColors.ink,
             onRefresh: () => _load(silent: true),
             child: _body(),
           ),
@@ -317,22 +317,22 @@ class _ProductsTabState extends State<_ProductsTab>
       return ListView(children: const [
         SizedBox(height: 160),
         Center(
-            child: CircularProgressIndicator(color: Colors.black)),
+            child: CircularProgressIndicator(color: AppColors.ink)),
       ]);
     }
     if (_error != null && _products.isEmpty) {
       return ListView(padding: const EdgeInsets.all(30), children: [
         const SizedBox(height: 80),
         Icon(Icons.wifi_off_rounded,
-            size: 44, color: Colors.black.withValues(alpha: 0.5)),
+            size: 44, color: AppColors.ink.withValues(alpha: 0.5)),
         const SizedBox(height: 10),
         Text(_error!,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.black)),
+            style: const TextStyle(color: AppColors.ink)),
         TextButton(
             onPressed: _load,
             child: const Text('Retry',
-                style: TextStyle(color: Colors.black))),
+                style: TextStyle(color: AppColors.ink))),
       ]);
     }
     if (_products.isEmpty) {
@@ -340,7 +340,7 @@ class _ProductsTabState extends State<_ProductsTab>
         SizedBox(height: 120),
         Center(
             child: Text('No products in this category yet',
-                style: TextStyle(color: Colors.black))),
+                style: TextStyle(color: AppColors.ink))),
       ]);
     }
     return GridView.builder(
@@ -405,7 +405,7 @@ class _ShopsTabState extends State<_ShopsTab>
   Widget build(BuildContext context) {
     super.build(context);
     return RefreshIndicator(
-      color: Colors.black,
+      color: AppColors.ink,
       onRefresh: () => _load(silent: true),
       child: _body(),
     );
@@ -416,22 +416,22 @@ class _ShopsTabState extends State<_ShopsTab>
       return ListView(children: const [
         SizedBox(height: 160),
         Center(
-            child: CircularProgressIndicator(color: Colors.black)),
+            child: CircularProgressIndicator(color: AppColors.ink)),
       ]);
     }
     if (_error != null && _shops.isEmpty) {
       return ListView(padding: const EdgeInsets.all(30), children: [
         const SizedBox(height: 80),
         Icon(Icons.store_mall_directory_outlined,
-            size: 44, color: Colors.black.withValues(alpha: 0.5)),
+            size: 44, color: AppColors.ink.withValues(alpha: 0.5)),
         const SizedBox(height: 10),
         Text(_error!,
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.black)),
+            style: const TextStyle(color: AppColors.ink)),
         TextButton(
             onPressed: _load,
             child: const Text('Retry',
-                style: TextStyle(color: Colors.black))),
+                style: TextStyle(color: AppColors.ink))),
       ]);
     }
     if (_shops.isEmpty) {
@@ -440,7 +440,7 @@ class _ShopsTabState extends State<_ShopsTab>
           children: [
             const SizedBox(height: 100),
             const Icon(Icons.storefront_outlined,
-                size: 56, color: Colors.black),
+                size: 56, color: AppColors.ink),
             const SizedBox(height: 14),
             Text('No shops yet',
                 textAlign: TextAlign.center,
@@ -451,7 +451,7 @@ class _ShopsTabState extends State<_ShopsTab>
             const SizedBox(height: 6),
             const Text('Vendor shops will appear here once approved.',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.black, fontSize: 13)),
+                style: TextStyle(color: AppColors.ink, fontSize: 13)),
           ]);
     }
     return ListView.builder(
@@ -486,7 +486,7 @@ class _ShopCard extends StatelessWidget {
             colors[i].toString().replaceFirst('#', '0xFF')));
       } catch (_) {}
     }
-    return i == 0 ? Colors.black : Colors.black;
+    return i == 0 ? AppColors.pink : AppColors.lavender;
   }
 
   @override
@@ -553,10 +553,10 @@ class _ShopCard extends StatelessWidget {
                         color: AppPal.card,
                         shape: BoxShape.circle,
                         border: Border.all(
-                            color: Color(0xFFE0E0E0), width: 2),
+                            color: AppColors.line, width: 2),
                         boxShadow: [
                           BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.1),
+                              color: AppColors.ink.withValues(alpha: 0.1),
                               blurRadius: 8)
                         ],
                       ),
@@ -585,7 +585,7 @@ class _ShopCard extends StatelessWidget {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             const Icon(Icons.star_rounded,
-                                color: Colors.black, size: 14),
+                                color: AppColors.ink, size: 14),
                             const SizedBox(width: 3),
                             Text(rating.toStringAsFixed(1),
                                 style: TextStyle(
@@ -628,14 +628,14 @@ class _ShopCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                             fontSize: 12,
-                            color: Colors.black)),
+                            color: AppColors.ink)),
                   ],
                   const SizedBox(height: 8),
                   Row(children: [
                     if (city.isNotEmpty) ...[
                       Icon(Icons.location_on_outlined,
                           size: 13,
-                          color: Colors.black
+                          color: AppColors.ink
                               .withValues(alpha: 0.7)),
                       const SizedBox(width: 3),
                       Text(city,
@@ -646,7 +646,7 @@ class _ShopCard extends StatelessWidget {
                     ],
                     Icon(Icons.inventory_2_outlined,
                         size: 13,
-                        color: Colors.black
+                        color: AppColors.ink
                             .withValues(alpha: 0.7)),
                     const SizedBox(width: 3),
                     Text('$productCount products',
@@ -670,7 +670,7 @@ class _ShopCard extends StatelessWidget {
                           final pc = (p['colors'] is List)
                               ? (p['colors'] as List)
                               : [];
-                          Color pc0 = const Color(0xFFDD7BDF);
+                          Color pc0 = const AppColors.pink;
                           if (pc.isNotEmpty) {
                             try {
                               pc0 = Color(int.parse(pc[0]

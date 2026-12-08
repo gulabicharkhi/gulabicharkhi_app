@@ -166,7 +166,7 @@ class _PageEditorScreenState extends State<PageEditorScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Reset', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
+            child: const Text('Reset', style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800)),
           ),
         ],
       ),
@@ -205,7 +205,7 @@ class _PageEditorScreenState extends State<PageEditorScreen> {
         decoration: Hub.card(),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Expanded(child: Text(heading, style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.black))),
+            Expanded(child: Text(heading, style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.ink))),
             ...tools,
           ]),
           const SizedBox(height: 8),
@@ -217,7 +217,7 @@ class _PageEditorScreenState extends State<PageEditorScreen> {
         visualDensity: VisualDensity.compact,
         padding: EdgeInsets.zero,
         constraints: const BoxConstraints(minWidth: 34, minHeight: 34),
-        icon: Icon(i, size: 20, color: onTap == null ? Colors.black12 : color),
+        icon: Icon(i, size: 20, color: onTap == null ? AppColors.line : color),
         onPressed: onTap,
       );
 
@@ -234,11 +234,11 @@ class _PageEditorScreenState extends State<PageEditorScreen> {
         padding: const EdgeInsets.only(bottom: 4),
         child: OutlinedButton.icon(
           onPressed: onTap,
-          icon: const Icon(Icons.add_rounded, color: Colors.black),
-          label: Text(label, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
+          icon: const Icon(Icons.add_rounded, color: AppColors.ink),
+          label: Text(label, style: const TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800)),
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(46),
-            side: const BorderSide(color: Color(0xFFE0E0E0)),
+            side: const BorderSide(color: AppColors.line),
             shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
           ),
         ),
@@ -246,7 +246,7 @@ class _PageEditorScreenState extends State<PageEditorScreen> {
 
   Widget _iconPicker(_SectionEd s) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(16)), border: Border.all(color: Colors.black12)),
+        decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(16)), border: Border.all(color: AppColors.line)),
         child: DropdownButtonHideUnderline(
           child: DropdownButton<String>(
             value: s.icon,
@@ -256,7 +256,7 @@ class _PageEditorScreenState extends State<PageEditorScreen> {
                 DropdownMenuItem(
                   value: e.key,
                   child: Row(children: [
-                    Icon(e.value, size: 20, color: Colors.black),
+                    Icon(e.value, size: 20, color: AppColors.ink),
                     const SizedBox(width: 10),
                     Text(e.key.replaceAll('_', ' ')),
                   ]),
@@ -292,7 +292,7 @@ class _PageEditorScreenState extends State<PageEditorScreen> {
                 tools: [
                   _tool(Icons.arrow_upward_rounded, i == 0 ? null : () => _move(_sections, i, -1)),
                   _tool(Icons.arrow_downward_rounded, i == _sections.length - 1 ? null : () => _move(_sections, i, 1)),
-                  _tool(Icons.delete_outline_rounded, () => setState(() => _trashS.add(_sections.removeAt(i))), color: Color(0xFFF2F2F2)),
+                  _tool(Icons.delete_outline_rounded, () => setState(() => _trashS.add(_sections.removeAt(i))), color: Color(0xFFF7F2FF)),
                 ],
                 children: [
                   _iconPicker(_sections[i]),
@@ -313,7 +313,7 @@ class _PageEditorScreenState extends State<PageEditorScreen> {
                 tools: [
                   _tool(Icons.arrow_upward_rounded, i == 0 ? null : () => _move(_steps, i, -1)),
                   _tool(Icons.arrow_downward_rounded, i == _steps.length - 1 ? null : () => _move(_steps, i, 1)),
-                  _tool(Icons.delete_outline_rounded, () => setState(() => _trashT.add(_steps.removeAt(i))), color: Color(0xFFF2F2F2)),
+                  _tool(Icons.delete_outline_rounded, () => setState(() => _trashT.add(_steps.removeAt(i))), color: Color(0xFFF7F2FF)),
                 ],
                 children: [
                   _tf(_steps[i].emoji, 'Emoji', hint: '🪁'),

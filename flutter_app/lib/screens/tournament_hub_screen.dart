@@ -85,10 +85,10 @@ class _TournamentHubScreenState extends State<TournamentHubScreen> {
       subtitle: 'Notices, registration and scores',
       fab: _admin
           ? FloatingActionButton.extended(
-              backgroundColor: Color(0xFFF2F2F2),
+              backgroundColor: Color(0xFFF7F2FF),
               onPressed: _create,
-              icon: const Icon(Icons.add_rounded, color: Colors.black),
-              label: const Text('New tournament', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
+              icon: const Icon(Icons.add_rounded, color: AppColors.ink),
+              label: const Text('New tournament', style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800)),
             )
           : null,
       body: HubState(
@@ -99,7 +99,7 @@ class _TournamentHubScreenState extends State<TournamentHubScreen> {
         emptyIcon: Icons.emoji_events_outlined,
         onRetry: _load,
         child: RefreshIndicator(
-          color: Colors.black,
+          color: AppColors.ink,
           onRefresh: _load,
           child: ListView.builder(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
@@ -120,7 +120,7 @@ class _TournamentHubScreenState extends State<TournamentHubScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       Expanded(child: Text((t['title'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 16.5))),
-                      if (t['hasResults'] == true) const HubChip('RESULTS', Colors.black),
+                      if (t['hasResults'] == true) const HubChip('RESULTS', AppColors.ink),
                     ]),
                     const SizedBox(height: 6),
                     Text(
@@ -128,21 +128,21 @@ class _TournamentHubScreenState extends State<TournamentHubScreen> {
                       style: const TextStyle(color: Hub.grey, fontSize: 12.5),
                     ),
                     if ((t['association'] ?? '').toString().isNotEmpty)
-                      Padding(padding: const EdgeInsets.only(top: 2), child: Text('By ${t['association']}', style: const TextStyle(color: Colors.black, fontSize: 12, fontWeight: FontWeight.w700))),
+                      Padding(padding: const EdgeInsets.only(top: 2), child: Text('By ${t['association']}', style: const TextStyle(color: AppColors.ink, fontSize: 12, fontWeight: FontWeight.w700))),
                     const SizedBox(height: 10),
                     Wrap(spacing: 6, runSpacing: 6, children: [
-                      HubChip(_statusText(status), status == 'registrations_open' ? Colors.black : Hub.grey),
-                      if (target > 0) HubChip('FIRST TO $target', Colors.black),
-                      HubChip('${t['registeredCount'] ?? 0} TEAMS', Colors.black),
-                      if ((t['noticesCount'] as num?) != null && (t['noticesCount'] as num) > 0) HubChip('${t['noticesCount']} UPDATES', Colors.black),
+                      HubChip(_statusText(status), status == 'registrations_open' ? AppColors.ink : Hub.grey),
+                      if (target > 0) HubChip('FIRST TO $target', AppColors.ink),
+                      HubChip('${t['registeredCount'] ?? 0} TEAMS', AppColors.ink),
+                      if ((t['noticesCount'] as num?) != null && (t['noticesCount'] as num) > 0) HubChip('${t['noticesCount']} UPDATES', AppColors.ink),
                     ]),
                     if (registered || canRegister) ...[
                       const SizedBox(height: 12),
                       if (registered)
                         const Row(children: [
-                          Icon(Icons.check_circle_rounded, color: Colors.black, size: 19),
+                          Icon(Icons.check_circle_rounded, color: AppColors.ink, size: 19),
                           SizedBox(width: 6),
-                          Text('Your team is registered', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
+                          Text('Your team is registered', style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800)),
                         ])
                       else
                         HubButton('Register my team', () => _register(t), busy: _busyId == id, icon: Icons.how_to_reg_rounded),
@@ -208,7 +208,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
               CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
                 value: all,
-                activeColor: Color(0xFFDD7BDF),
+                activeColor: AppColors.pink,
                 title: const Text('Send to all players', style: TextStyle(fontSize: 13.5)),
                 subtitle: const Text('Otherwise only registered teams', style: TextStyle(fontSize: 11.5)),
                 onChanged: (v) => set(() => all = v ?? false),
@@ -217,7 +217,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
           ),
           actions: [
             TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Send', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800))),
+            TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Send', style: TextStyle(color: AppColors.ink, fontWeight: FontWeight.w800))),
           ],
         ),
       ),
@@ -328,8 +328,8 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
         bottom: const TabBar(
           indicatorColor: Colors.white,
           indicatorWeight: 3,
-          labelColor: Colors.black,
-          unselectedLabelColor: Colors.black,
+          labelColor: AppColors.ink,
+          unselectedLabelColor: AppColors.ink,
           labelStyle: TextStyle(fontWeight: FontWeight.w800),
           dividerColor: Colors.transparent,
           tabs: [Tab(text: 'Updates'), Tab(text: 'Teams'), Tab(text: 'Scores')],
@@ -350,7 +350,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
     final desc = (_t['description'] ?? '').toString();
     final target = (_t['targetScore'] as num?)?.toInt() ?? 0;
     return RefreshIndicator(
-      color: Colors.black,
+      color: AppColors.ink,
       onRefresh: _load,
       child: ListView(padding: const EdgeInsets.all(16), children: [
         if (desc.isNotEmpty || target > 0)
@@ -359,7 +359,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
             margin: const EdgeInsets.only(bottom: 12),
             decoration: Hub.card(),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (target > 0) Padding(padding: const EdgeInsets.only(bottom: 8), child: HubChip('FORMAT: FIRST TO $target CUTS', Colors.black)),
+              if (target > 0) Padding(padding: const EdgeInsets.only(bottom: 8), child: HubChip('FORMAT: FIRST TO $target CUTS', AppColors.ink)),
               if (desc.isNotEmpty) Text(desc, style: const TextStyle(fontSize: 13.5, height: 1.45)),
             ]),
           ),
@@ -373,7 +373,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
               decoration: Hub.card(r: 14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Row(children: [
-                  const Icon(Icons.campaign_rounded, color: Colors.black, size: 20),
+                  const Icon(Icons.campaign_rounded, color: AppColors.ink, size: 20),
                   const SizedBox(width: 8),
                   Expanded(child: Text((n['title'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.w800))),
                 ]),
@@ -400,7 +400,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
           Text('${i + 1}', style: const TextStyle(color: Hub.grey, fontWeight: FontWeight.w800)),
           const SizedBox(width: 14),
           Expanded(child: Text((teams[i]['name'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.w800))),
-          if ((teams[i]['tag'] ?? '').toString().isNotEmpty) HubChip((teams[i]['tag']).toString(), Colors.black),
+          if ((teams[i]['tag'] ?? '').toString().isNotEmpty) HubChip((teams[i]['tag']).toString(), AppColors.ink),
         ]),
       ),
     );
@@ -426,7 +426,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
             const SizedBox(width: 8),
             Expanded(child: Text((team['name'] ?? '').toString(), style: const TextStyle(fontWeight: FontWeight.w800))),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text('${r['points'] ?? 0} pts', style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.black)),
+              Text('${r['points'] ?? 0} pts', style: const TextStyle(fontWeight: FontWeight.w900, color: AppColors.ink)),
               Text('${r['cuts'] ?? 0} cuts', style: const TextStyle(color: Hub.grey, fontSize: 11.5)),
             ]),
           ]),
@@ -512,7 +512,7 @@ class _CreateTournamentSheetState extends State<_CreateTournamentSheet> {
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(14))),
                 child: Row(children: [
-                  const Icon(Icons.calendar_month_rounded, color: Colors.black, size: 20),
+                  const Icon(Icons.calendar_month_rounded, color: AppColors.ink, size: 20),
                   const SizedBox(width: 10),
                   Text(_date == null ? 'Pick date & time *' : Hub.dateTime(_date!.toIso8601String()), style: TextStyle(color: _date == null ? Hub.grey : Hub.dark, fontWeight: FontWeight.w600)),
                 ]),
@@ -526,7 +526,7 @@ class _CreateTournamentSheetState extends State<_CreateTournamentSheet> {
                 ChoiceChip(
                   label: Text(n == 0 ? 'Open' : 'First to $n'),
                   selected: _target == n,
-                  selectedColor: Colors.black.withValues(alpha: 0.2),
+                  selectedColor: AppColors.ink.withValues(alpha: 0.2),
                   onSelected: (_) => setState(() => _target = n),
                 ),
             ]),
