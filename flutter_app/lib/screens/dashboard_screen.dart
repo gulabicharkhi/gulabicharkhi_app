@@ -907,7 +907,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
-        color: _card,
+        color: _dark ? _card : const Color(0xFFFFF58A),
         borderRadius: const BorderRadius.all(Radius.circular(16)),
         boxShadow: [
           BoxShadow(color: _purple.withValues(alpha: 0.12), blurRadius: 22, offset: const Offset(0, 8)),

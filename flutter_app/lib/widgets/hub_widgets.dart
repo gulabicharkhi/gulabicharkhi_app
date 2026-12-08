@@ -33,7 +33,7 @@ class Hub {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(msg),
-        backgroundColor: error ? const Color(0xFFEF4444) : const Color(0xFFDD7BDF),
+        backgroundColor: error ? const Color(0xFFEF4444) : const Color(0xFF1A1A2E),
         behavior: SnackBarBehavior.floating,
       ));
   }
