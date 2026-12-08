@@ -71,7 +71,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 24),
           decoration: BoxDecoration(
             color: AppPal.card,
-            borderRadius: BorderRadius.all(Radius.circular(16)),
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -95,8 +95,8 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                 child: Container(
                   height: 50,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: kTeamHeaderColors),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(colors: kTeamHeaderColors),
                     borderRadius: BorderRadius.all(Radius.circular(14)),
                   ),
                   child: const Text('Submit request',
@@ -187,7 +187,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
                   decoration: BoxDecoration(
                     color: AppPal.card,
-                    borderRadius: BorderRadius.all(Radius.circular(16)),
+                    borderRadius: const BorderRadius.all(Radius.circular(16)),
                     boxShadow: [
                       BoxShadow(
                         color: Colors.black.withValues(alpha: 0.18),
@@ -201,8 +201,8 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                     children: [
                       Container(
                         width: 72, height: 72,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
                             colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
@@ -241,7 +241,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
                           color: AppPal.tint,
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
+                          borderRadius: const BorderRadius.all(Radius.circular(12)),
                         ),
                         child: const Text(
                           '🪁  Stay tuned!',
@@ -265,7 +265,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
   Widget _empty(String t) => Container(
         padding: const EdgeInsets.all(18),
         margin: const EdgeInsets.only(bottom: 8),
-        decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
+        decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(16))),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
@@ -287,7 +287,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
       decoration: BoxDecoration(
         gradient: const LinearGradient(
             colors: [Color(0xFFB3BFFF), Color(0xFFDD7BDF)], begin: Alignment.topLeft, end: Alignment.bottomRight),
-        borderRadius: BorderRadius.all(Radius.circular(20)),
+        borderRadius: const BorderRadius.all(Radius.circular(20)),
         boxShadow: [BoxShadow(color: AppColors.primaryPink.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))],
       ),
       child: Row(
@@ -295,7 +295,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
           Container(
             width: 52,
             height: 52,
-            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.all(Radius.circular(15))),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: const BorderRadius.all(Radius.circular(15))),
             child: const Icon(Icons.verified_user_rounded, color: Colors.white, size: 28),
           ),
           const SizedBox(width: 14),
@@ -331,7 +331,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppPal.card,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.04), blurRadius: 12, offset: const Offset(0, 4))],
       ),
       child: Row(
@@ -339,7 +339,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
           Container(
             width: 48,
             height: 48,
-            decoration: BoxDecoration(color: AppPal.tintPurple, borderRadius: BorderRadius.all(Radius.circular(13))),
+            decoration: BoxDecoration(color: AppPal.tintPurple, borderRadius: const BorderRadius.all(Radius.circular(13))),
             child: const Icon(Icons.account_balance_rounded, color: Color(0xFFB3BFFF)),
           ),
           const SizedBox(width: 12),
@@ -363,7 +363,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
             onTap: () => _becomeMember(a),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(color: AppPal.tint, borderRadius: BorderRadius.all(Radius.circular(12))),
+              decoration: BoxDecoration(color: AppPal.tint, borderRadius: const BorderRadius.all(Radius.circular(12))),
               child: const Text('Join',
                   style: TextStyle(color: AppColors.primaryPink, fontWeight: FontWeight.w800, fontSize: 12.5)),
             ),
@@ -386,13 +386,13 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
+      decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(16))),
       child: Row(
         children: [
           Container(
             width: 48,
             height: 52,
-            decoration: BoxDecoration(color: AppPal.tint, borderRadius: BorderRadius.all(Radius.circular(16))),
+            decoration: BoxDecoration(color: AppPal.tint, borderRadius: const BorderRadius.all(Radius.circular(16))),
             child: const Icon(Icons.emoji_events_rounded, color: AppColors.primaryPink),
           ),
           const SizedBox(width: 12),
@@ -418,7 +418,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                     decoration: BoxDecoration(
-                        color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.all(Radius.circular(8))),
+                        color: color.withValues(alpha: 0.12), borderRadius: const BorderRadius.all(Radius.circular(8))),
                     child: Text(label,
                         style: TextStyle(color: color, fontSize: 10.5, fontWeight: FontWeight.w800)),
                   ),
@@ -434,8 +434,8 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
               onTap: () => _registerTournament(t),
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: kTeamHeaderColors),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(colors: kTeamHeaderColors),
                   borderRadius: BorderRadius.all(Radius.circular(14)),
                 ),
                 child: const Text('Register',
@@ -451,7 +451,7 @@ class _AssociationsScreenState extends State<AssociationsScreen> {
     final content = (r['content'] ?? '').toString();
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
-      decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
+      decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(16))),
       clipBehavior: Clip.antiAlias,
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),

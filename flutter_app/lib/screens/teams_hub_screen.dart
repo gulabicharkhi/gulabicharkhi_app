@@ -176,7 +176,7 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),
-            borderRadius: BorderRadius.all(Radius.circular(14)),
+            borderRadius: const BorderRadius.all(Radius.circular(14)),
             boxShadow: [
               BoxShadow(
                 color: colors.first.withValues(alpha: 0.28),
@@ -192,7 +192,7 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
                 height: 44,
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.25),
-                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                 ),
                 child: Icon(icon, color: Colors.white, size: 24),
               ),

@@ -81,7 +81,7 @@ class ProductCard extends StatelessWidget {
           width: width,
           decoration: BoxDecoration(
             color: AppPal.card,
-            borderRadius: BorderRadius.all(Radius.circular(16)),
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
             boxShadow: [
               BoxShadow(color: _kPurple.withValues(alpha: 0.10), blurRadius: 16, offset: const Offset(0, 6)),
             ],
@@ -185,8 +185,8 @@ class ProductCard extends StatelessWidget {
                             child: Container(
                               height: 34,
                               padding: const EdgeInsets.symmetric(horizontal: 10),
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(colors: [_kPink, _kPurple]),
+                              decoration: const BoxDecoration(
+                                gradient: LinearGradient(colors: [_kPink, _kPurple]),
                                 borderRadius: BorderRadius.all(Radius.circular(12)),
                               ),
                               child: const Row(
@@ -216,7 +216,7 @@ class ProductCard extends StatelessWidget {
 
   Widget _chip(String t, Color bg) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.all(Radius.circular(8))),
+        decoration: BoxDecoration(color: bg, borderRadius: const BorderRadius.all(Radius.circular(8))),
         child: Text(t, style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w800)),
       );
 }
@@ -254,7 +254,7 @@ class _Pill extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.all(Radius.circular(8))),
+        decoration: BoxDecoration(color: bg, borderRadius: const BorderRadius.all(Radius.circular(8))),
         child: Text(text,
             style: TextStyle(fontSize: 10, letterSpacing: 0.7, fontWeight: FontWeight.w800, color: fg)),
       );
@@ -336,7 +336,7 @@ class BlogCard extends StatelessWidget {
         child: Container(
           decoration: BoxDecoration(
             color: AppPal.card,
-            borderRadius: BorderRadius.all(Radius.circular(16)),
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
             boxShadow: [BoxShadow(color: _pc2(post).withValues(alpha: 0.16), blurRadius: 18, offset: const Offset(0, 8))],
           ),
           clipBehavior: Clip.antiAlias,
@@ -362,7 +362,7 @@ class BlogCard extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                         decoration: BoxDecoration(
-                            color: Colors.black.withValues(alpha: 0.45), borderRadius: BorderRadius.all(Radius.circular(8))),
+                            color: Colors.black.withValues(alpha: 0.45), borderRadius: const BorderRadius.all(Radius.circular(8))),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -452,7 +452,7 @@ class BlogFeaturedCard extends StatelessWidget {
       child: Container(
         height: 260,
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.all(Radius.circular(14)),
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
           boxShadow: [BoxShadow(color: _pc2(post).withValues(alpha: 0.3), blurRadius: 20, offset: const Offset(0, 10))],
         ),
         clipBehavior: Clip.antiAlias,
@@ -540,14 +540,14 @@ class BlogRowCard extends StatelessWidget {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppPal.card,
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           boxShadow: [BoxShadow(color: _pc2(post).withValues(alpha: 0.08), blurRadius: 14, offset: const Offset(0, 5))],
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ClipRRect(
-              borderRadius: BorderRadius.all(Radius.circular(12)),
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
               child: SizedBox(
                 width: 104,
                 height: 112,

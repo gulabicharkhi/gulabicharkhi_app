@@ -43,7 +43,7 @@ class _ComingSoonOverlay extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
             decoration: BoxDecoration(
               color: AppPal.card,
-              borderRadius: BorderRadius.all(Radius.circular(16)),
+              borderRadius: const BorderRadius.all(Radius.circular(16)),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.18),
@@ -58,8 +58,8 @@ class _ComingSoonOverlay extends StatelessWidget {
                 Container(
                   width: 72,
                   height: 72,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
                       colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -98,7 +98,7 @@ class _ComingSoonOverlay extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   decoration: BoxDecoration(
                     color: AppPal.tint,
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
                   ),
                   child: const Text(
                     '🪁  Stay tuned!',
@@ -156,7 +156,7 @@ class _ShopScreenState extends State<ShopScreen>
                       height: 40,
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.all(Radius.circular(11)),
+                        borderRadius: const BorderRadius.all(Radius.circular(11)),
                       ),
                       child: const Icon(Icons.inventory_2_outlined,
                           color: Colors.white, size: 21),
@@ -291,14 +291,14 @@ class _ProductsTabState extends State<_ProductsTab>
                             colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)])
                         : null,
                     color: sel ? null : AppPal.card,
-                    borderRadius: BorderRadius.all(Radius.circular(16)),
+                    borderRadius: const BorderRadius.all(Radius.circular(16)),
                   ),
                   child: Text(
                     _cats[i][1],
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w700,
-                      color: sel ? Color(0xFF3B1F4F) : AppPal.muted,
+                      color: sel ? const Color(0xFF3B1F4F) : AppPal.muted,
                     ),
                   ),
                 ),
@@ -443,18 +443,18 @@ class _ShopsTabState extends State<_ShopsTab>
       return ListView(
           padding: const EdgeInsets.all(30),
           children: [
-            SizedBox(height: 100),
-            Icon(Icons.storefront_outlined,
+            const SizedBox(height: 100),
+            const Icon(Icons.storefront_outlined,
                 size: 56, color: Color(0xFFFFBBE1)),
-            SizedBox(height: 14),
+            const SizedBox(height: 14),
             Text('No shops yet',
                 textAlign: TextAlign.center,
                 style: TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                     color: AppPal.text)),
-            SizedBox(height: 6),
-            Text('Vendor shops will appear here once approved.',
+            const SizedBox(height: 6),
+            const Text('Vendor shops will appear here once approved.',
                 textAlign: TextAlign.center,
                 style: TextStyle(color: AppColors.textGrey, fontSize: 13)),
           ]);
@@ -511,7 +511,7 @@ class _ShopCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 14),
         decoration: BoxDecoration(
           color: AppPal.card,
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
           boxShadow: [
             BoxShadow(
               color: _c(0).withValues(alpha: 0.08),
@@ -584,7 +584,7 @@ class _ShopCard extends StatelessWidget {
                             horizontal: 8, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.9),
-                          borderRadius: BorderRadius.all(Radius.circular(8)),
+                          borderRadius: const BorderRadius.all(Radius.circular(8)),
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -692,12 +692,12 @@ class _ShopCard extends StatelessWidget {
                                     pc0.withValues(alpha: 0.15),
                                     pc0.withValues(alpha: 0.08)
                                   ]),
-                              borderRadius: BorderRadius.all(Radius.circular(16)),
+                              borderRadius: const BorderRadius.all(Radius.circular(16)),
                             ),
                             child: img.isNotEmpty
                                 ? ClipRRect(
                                     borderRadius:
-                                        BorderRadius.all(Radius.circular(16)),
+                                        const BorderRadius.all(Radius.circular(16)),
                                     child: Image.network(img,
                                         fit: BoxFit.cover,
                                         errorBuilder: (_, __, ___) =>

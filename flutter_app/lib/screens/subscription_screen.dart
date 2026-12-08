@@ -96,7 +96,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: AppPal.card,
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
           border: Border.all(color: on ? AppColors.primaryPink : Colors.transparent, width: 2),
           boxShadow: [
             BoxShadow(

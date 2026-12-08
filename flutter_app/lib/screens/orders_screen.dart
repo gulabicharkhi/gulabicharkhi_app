@@ -27,7 +27,7 @@ class _St {
 _St _statusOf(String s) {
   switch (s) {
     case 'confirmed':
-      return _St('Confirmed', Color(0xFFB3BFFF), AppPal.tintPurple);
+      return _St('Confirmed', const Color(0xFFB3BFFF), AppPal.tintPurple);
     case 'shipped':
       return const _St('Shipped', Color(0xFF0369A1), Color(0xFFE0F2FE));
     case 'delivered':
@@ -91,7 +91,7 @@ class OrderSuccessScreen extends StatelessWidget {
                 const SizedBox(height: 22),
                 Container(
                   padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
+                  decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(16))),
                   child: Column(children: [
                     _kv('Order no.', '#${order['orderNo']}'),
                     const SizedBox(height: 8),
@@ -107,8 +107,8 @@ class OrderSuccessScreen extends StatelessWidget {
                   child: Container(
                     height: 54,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [_pink, _purple]),
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(colors: [_pink, _purple]),
                       borderRadius: BorderRadius.all(Radius.circular(14)),
                     ),
                     child: const Text('Track order',
@@ -220,7 +220,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
       },
       child: Container(
         padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
+        decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(16))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Expanded(
@@ -229,7 +229,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
             ),
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(color: st.bg, borderRadius: BorderRadius.all(Radius.circular(8))),
+              decoration: BoxDecoration(color: st.bg, borderRadius: const BorderRadius.all(Radius.circular(8))),
               child: Text(st.label, style: TextStyle(color: st.fg, fontSize: 11.5, fontWeight: FontWeight.w800)),
             ),
           ]),
@@ -241,7 +241,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                   child: SizedBox(width: 46, height: 46, child: ProductPic(product: it)),
                 ),
               ),
@@ -250,7 +250,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 width: 46,
                 height: 46,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: AppPal.tintPurple, borderRadius: BorderRadius.all(Radius.circular(13))),
+                decoration: BoxDecoration(color: AppPal.tintPurple, borderRadius: const BorderRadius.all(Radius.circular(13))),
                 child: Text('+${items.length - 4}',
                     style: const TextStyle(color: _purple, fontWeight: FontWeight.w800)),
               ),
@@ -302,7 +302,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
         title: const Text('Cancel this order?', style: TextStyle(fontWeight: FontWeight.w800)),
         content: const Text('The items will go back to stock. This cannot be undone.'),
         actions: [
@@ -356,7 +356,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         const Spacer(),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                          decoration: BoxDecoration(color: st.bg, borderRadius: BorderRadius.all(Radius.circular(8))),
+                          decoration: BoxDecoration(color: st.bg, borderRadius: const BorderRadius.all(Radius.circular(8))),
                           child: Text(st.label, style: TextStyle(color: st.fg, fontSize: 11.5, fontWeight: FontWeight.w800)),
                         ),
                       ]),
@@ -375,7 +375,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                           padding: const EdgeInsets.only(bottom: 10),
                           child: Row(children: [
                             ClipRRect(
-                              borderRadius: BorderRadius.all(Radius.circular(12)),
+                              borderRadius: const BorderRadius.all(Radius.circular(12)),
                               child: SizedBox(width: 54, height: 54, child: ProductPic(product: it)),
                             ),
                             const SizedBox(width: 12),
@@ -439,7 +439,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: AppPal.card,
-                          borderRadius: BorderRadius.all(Radius.circular(14)),
+                          borderRadius: const BorderRadius.all(Radius.circular(14)),
                           border: Border.all(color: Colors.redAccent, width: 1.4),
                         ),
                         child: _cancelling
@@ -464,7 +464,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
   Widget _box({required Widget child}) => Container(
         width: double.infinity,
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
+        decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(16))),
         child: child,
       );
 

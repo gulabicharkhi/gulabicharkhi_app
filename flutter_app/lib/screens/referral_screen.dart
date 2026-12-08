@@ -126,7 +126,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           gradient: const LinearGradient(colors: [Hub.pink, Hub.purple], begin: Alignment.topLeft, end: Alignment.bottomRight),
-          borderRadius: BorderRadius.all(Radius.circular(20)),
+          borderRadius: const BorderRadius.all(Radius.circular(20)),
           boxShadow: [BoxShadow(color: Hub.pink.withValues(alpha: 0.3), blurRadius: 16, offset: const Offset(0, 6))],
         ),
         child: Column(children: [
@@ -136,7 +136,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
             onTap: _copy,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: BorderRadius.all(Radius.circular(12))),
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: const BorderRadius.all(Radius.circular(12))),
               child: Text(_code, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: 4)),
             ),
           ),
@@ -151,7 +151,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                   foregroundColor: Colors.white,
                   side: const BorderSide(color: Colors.white70),
                   minimumSize: const Size.fromHeight(46),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                 ),
                 onPressed: _copy,
                 icon: const Icon(Icons.copy_rounded, size: 18),
@@ -165,7 +165,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                   backgroundColor: AppPal.card,
                   foregroundColor: Hub.pink,
                   minimumSize: const Size.fromHeight(46),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                 ),
                 onPressed: _share,
                 icon: const Icon(Icons.share_rounded, size: 18),
@@ -222,7 +222,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Hub.pink,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                 ),
                 onPressed: _applying ? null : _apply,
                 child: _applying

@@ -143,7 +143,7 @@ class _ScoreMatchScreenState extends State<ScoreMatchScreen> {
         if (target > 0) ...[
           const SizedBox(height: 5),
           ClipRRect(
-            borderRadius: BorderRadius.all(Radius.circular(6)),
+            borderRadius: const BorderRadius.all(Radius.circular(6)),
             child: LinearProgressIndicator(value: v, minHeight: 9, color: c, backgroundColor: c.withValues(alpha: 0.12)),
           ),
         ],
@@ -225,7 +225,7 @@ class _ScoreMatchScreenState extends State<ScoreMatchScreen> {
         if (played) ...[
           const SizedBox(height: 10),
           ClipRRect(
-            borderRadius: BorderRadius.all(Radius.circular(6)),
+            borderRadius: const BorderRadius.all(Radius.circular(6)),
             child: LinearProgressIndicator(value: rate, minHeight: 7, color: green, backgroundColor: red.withValues(alpha: 0.25)),
           ),
         ],
@@ -287,7 +287,7 @@ class _ScoreMatchScreenState extends State<ScoreMatchScreen> {
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(color: const Color(0xFF16A34A).withValues(alpha: 0.1), borderRadius: BorderRadius.all(Radius.circular(12))),
+                        decoration: BoxDecoration(color: const Color(0xFF16A34A).withValues(alpha: 0.1), borderRadius: const BorderRadius.all(Radius.circular(12))),
                         child: const Text('🏆 Target reached', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF16A34A), fontWeight: FontWeight.w800)),
                       ),
                   ]),

@@ -174,7 +174,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: unread ? AppPal.card : Colors.white.withValues(alpha: 0.7),
-                borderRadius: BorderRadius.all(Radius.circular(12)),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
                 border: unread ? Border.all(color: _pink.withValues(alpha: 0.35)) : null,
               ),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

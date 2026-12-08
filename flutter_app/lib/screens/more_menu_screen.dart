@@ -86,7 +86,7 @@ class _MoreMenuScreenState extends State<MoreMenuScreen> {
             child: Column(children: [
               for (var i = 0; i < g.items.length; i++) ...[
                 InkWell(
-                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                   onTap: () async {
                     await Navigator.push(context, MaterialPageRoute(builder: (_) => g.items[i].page()));
                     if (mounted) _loadUnread();
@@ -97,7 +97,7 @@ class _MoreMenuScreenState extends State<MoreMenuScreen> {
                       Container(
                         width: 42,
                         height: 42,
-                        decoration: BoxDecoration(gradient: const LinearGradient(colors: [Hub.pink, Hub.purple]), borderRadius: BorderRadius.all(Radius.circular(12))),
+                        decoration: const BoxDecoration(gradient: LinearGradient(colors: [Hub.pink, Hub.purple]), borderRadius: BorderRadius.all(Radius.circular(12))),
                         child: Icon(g.items[i].icon, color: Colors.white, size: 22),
                       ),
                       const SizedBox(width: 12),
@@ -111,7 +111,7 @@ class _MoreMenuScreenState extends State<MoreMenuScreen> {
                         Container(
                           margin: const EdgeInsets.only(right: 6),
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(color: Hub.pink, borderRadius: BorderRadius.all(Radius.circular(8))),
+                          decoration: const BoxDecoration(color: Hub.pink, borderRadius: BorderRadius.all(Radius.circular(8))),
                           child: Text(_unread > 9 ? '9+' : '$_unread', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
                         ),
                       const Icon(Icons.chevron_right_rounded, color: Hub.grey),

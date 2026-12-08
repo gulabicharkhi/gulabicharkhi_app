@@ -87,15 +87,15 @@ class AuthBackButton extends StatelessWidget {
           color: AppPal.card,
           elevation: 0,
           shadowColor: Colors.black12,
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
           child: InkWell(
-            borderRadius: BorderRadius.all(Radius.circular(12)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             onTap: () => Navigator.maybePop(context),
             child: Container(
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.all(Radius.circular(12)),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
                 boxShadow: [
                   BoxShadow(
                     color: AppColors.primaryPink.withValues(alpha: 0.10),
@@ -193,7 +193,7 @@ class AuthCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 22, 20, 22),
       decoration: BoxDecoration(
         color: AppPal.card,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
         boxShadow: [
           BoxShadow(
@@ -252,7 +252,7 @@ class _AuthFieldState extends State<AuthField> {
   bool _obscure = true;
 
   OutlineInputBorder _border(Color c, [double w = 1]) => OutlineInputBorder(
-        borderRadius: BorderRadius.all(Radius.circular(14)),
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
         borderSide: BorderSide(color: c, width: w),
       );
 
@@ -345,7 +345,7 @@ class AuthBadge extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        borderRadius: BorderRadius.all(Radius.circular(14)),
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
         boxShadow: [
           BoxShadow(
             color: AppColors.primaryPink.withValues(alpha: 0.35),

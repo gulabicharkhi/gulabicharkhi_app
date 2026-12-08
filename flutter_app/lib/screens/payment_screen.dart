@@ -97,7 +97,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -192,8 +192,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
               Container(
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: kTeamHeaderColors),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(colors: kTeamHeaderColors),
                   borderRadius: BorderRadius.all(Radius.circular(12)),
                 ),
                 child: const Icon(Icons.workspace_premium_rounded, color: Colors.white),
@@ -232,7 +232,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppPal.card,
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           border: Border.all(color: on ? AppColors.primaryPink : Colors.transparent, width: 1.6),
         ),
         child: Row(
@@ -263,11 +263,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
         filled: true,
         fillColor: AppPal.soft,
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(14)),
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
           borderSide: BorderSide(color: AppPal.line),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(14)),
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
           borderSide: BorderSide(color: AppPal.line),
         ),
       );
@@ -343,7 +343,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: AppPal.muted)),
             const SizedBox(height: 6),
             DropdownButtonFormField<String>(
-              value: _bank,
+              initialValue: _bank,
               isExpanded: true,
               style: style,
               decoration: _dec('Bank'),

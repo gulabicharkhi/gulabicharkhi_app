@@ -7,7 +7,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'auth_service.dart';
-import 'shop_service.dart'; // for ShopConfig constants
+// for ShopConfig constants
 
 class VendorService {
   static const _timeout = Duration(seconds: 60);

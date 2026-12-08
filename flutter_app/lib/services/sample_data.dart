@@ -5,7 +5,7 @@
 /// To use a real photo, add an `'image': 'https://...'` to any item.
 class SampleData {
   static List<Map<String, dynamic>> products({String category = 'all'}) {
-    final list = _products;
+    const list = _products;
     if (category == 'all') return list;
     return list.where((p) => p['category'] == category).toList();
   }

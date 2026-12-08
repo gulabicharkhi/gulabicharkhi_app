@@ -100,7 +100,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       if (unread > 0)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: BoxDecoration(color: Hub.pink, borderRadius: BorderRadius.all(Radius.circular(8))),
+                          decoration: const BoxDecoration(color: Hub.pink, borderRadius: BorderRadius.all(Radius.circular(8))),
                           child: Text('$unread', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
                         ),
                     ]),
@@ -309,7 +309,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     decoration: BoxDecoration(
                       gradient: mine ? const LinearGradient(colors: [Hub.pink, Hub.purple]) : null,
                       color: mine ? null : AppPal.card,
-                      borderRadius: BorderRadius.all(Radius.circular(14)),
+                      borderRadius: const BorderRadius.all(Radius.circular(14)),
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                       Text((m['text'] ?? '').toString(), style: TextStyle(color: mine ? Colors.white : Hub.dark, fontSize: 14.5)),

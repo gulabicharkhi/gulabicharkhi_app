@@ -189,7 +189,7 @@ class MiniPill extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.all(Radius.circular(8))),
+      decoration: BoxDecoration(color: bg, borderRadius: const BorderRadius.all(Radius.circular(8))),
       child: Text(
         text,
         style: TextStyle(color: fg, fontSize: 10.5, fontWeight: FontWeight.w800),
@@ -227,7 +227,7 @@ class WhiteCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: AppPal.card,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.04),
@@ -291,7 +291,7 @@ class PillTabs extends StatelessWidget {
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
         color: AppPal.card,
-        borderRadius: BorderRadius.all(Radius.circular(12)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Row(
         children: List.generate(labels.length, (i) {
@@ -304,7 +304,7 @@ class PillTabs extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
                   color: on ? const Color(0xFFB3BFFF) : Colors.transparent,
-                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                 ),
                 // FittedBox: icon + label shrink together instead of being cut ("Scoreb...")
                 child: FittedBox(
@@ -314,7 +314,7 @@ class PillTabs extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(icons[i],
-                          size: 14, color: on ? Color(0xFF3B1F4F) : const Color(0xFFB3BFFF)),
+                          size: 14, color: on ? const Color(0xFF3B1F4F) : const Color(0xFFB3BFFF)),
                       const SizedBox(width: 4),
                       Text(
                         labels[i],
@@ -438,7 +438,7 @@ class SmallPinkButton extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
           color: filled && !disabled ? AppColors.primaryPink : AppPal.tint,
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
         ),
         child: Text(
           text,
@@ -501,7 +501,7 @@ Future<bool> confirmDialog(
   final r = await showDialog<bool>(
     context: context,
     builder: (ctx) => AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
       title: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
       content: Text(message),
       actions: [

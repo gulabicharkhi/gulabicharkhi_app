@@ -39,11 +39,11 @@ class MatchStyle {
   static MatchStyle of(String status) {
     switch (status) {
       case 'live':
-        return MatchStyle('LIVE', AppPal.red, AppPal.redBg, Color(0xFFEF4444));
+        return MatchStyle('LIVE', AppPal.red, AppPal.redBg, const Color(0xFFEF4444));
       case 'final':
         return const MatchStyle('FINAL', Color(0xFF3730A3), Color(0xFFE0E7FF), Color(0xFFB3BFFF));
       default: // pending / accepted
-        return MatchStyle('UPCOMING', AppPal.amber, AppPal.amberBg, Color(0xFFF59E0B));
+        return MatchStyle('UPCOMING', AppPal.amber, AppPal.amberBg, const Color(0xFFF59E0B));
     }
   }
 }
@@ -57,7 +57,7 @@ class MatchStatusPill extends StatelessWidget {
     final s = MatchStyle.of(status);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(color: s.bg, borderRadius: BorderRadius.all(Radius.circular(8))),
+      decoration: BoxDecoration(color: s.bg, borderRadius: const BorderRadius.all(Radius.circular(8))),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -119,7 +119,7 @@ class MatchCard extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: AppPal.card,
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.05),
@@ -172,7 +172,7 @@ class MatchCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
               decoration: BoxDecoration(
                 color: AppPal.soft,
-                borderRadius: BorderRadius.all(Radius.circular(16)),
+                borderRadius: const BorderRadius.all(Radius.circular(16)),
               ),
               child: Row(
                 children: [

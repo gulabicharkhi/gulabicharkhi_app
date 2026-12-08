@@ -12,7 +12,7 @@ class AppColors {
   static const Color onBrand = Color(0xFF3B1F4F);
   /// soft header gradient: yellow -> pink -> orchid
   static const List<Color> headerGradient = [Color(0xFFFFF58A), Color(0xFFFFBBE1), Color(0xFFDD7BDF)];
-  static const Color bgPink = Color(0xFFFFFAE3);       // Light pink background
+  static const Color bgPink = Color(0xFFFFF58A);       // Light yellow background
   static const Color primaryPink = Color(0xFFDD7BDF);  // Hot pink
   static const Color primaryPurple = Color(0xFFB3BFFF); // Purple
   static const Color accentPink = Color(0xFFDD7BDF);   // Accent pink
@@ -26,7 +26,7 @@ class AppColors {
   static const Color inputBorder = Color(0xFFFFBBE1);
   
   // Text colors
-  static const Color textDark = Color(0xFF1A1A2E);
+  static const Color textDark = Color(0xFFDD7BDF);
   static const Color textGrey = Color(0xFF9E9E9E);
   static const Color textMuted = Color(0xFF7A7389);   // subtitles on auth screens
   static const Color textPink = Color(0xFFDD7BDF);
@@ -47,14 +47,14 @@ class AppColors {
 class AppPal {
   static bool get dark => AppSettings.instance.isDark;
 
-  static Color get pageBg     => dark ? const Color(0xFF14111A) : const Color(0xFFFFFAE3);
+  static Color get pageBg     => dark ? const Color(0xFF14111A) : const Color(0xFFFFF58A);
   static Color get card       => dark ? const Color(0xFF221D2B) : Colors.white;
   static Color get soft       => dark ? const Color(0xFF2C2636) : const Color(0xFFFFF4C2);
   static Color get tint       => dark ? const Color(0xFF3A2447) : const Color(0xFFFFE0F2);
   static Color get tintPurple => dark ? const Color(0xFF2E2340) : const Color(0xFFE6EBFF);
   static Color get line       => dark ? const Color(0xFF3A3345) : const Color(0xFFFFE8A8);
 
-  static Color get text       => dark ? const Color(0xFFF4EEF8) : const Color(0xFF1A1A1A);
+  static Color get text       => dark ? const Color(0xFFF4EEF8) : const Color(0xFFDD7BDF);
   static Color get textSub    => dark ? const Color(0xFFC9C2D3) : const Color(0xFF55505A);
   static Color get muted      => dark ? const Color(0xFFB8B1C2) : const Color(0xFF7A7389);
 
@@ -83,7 +83,6 @@ class AppTheme {
       scaffoldBackgroundColor: bg,
       cardColor: card,
       canvasColor: card,
-      dialogBackgroundColor: card,
       fontFamily: 'Inter',
       fontFamilyFallback: const ['sans-serif'],
       colorScheme: const ColorScheme.dark(
@@ -97,7 +96,7 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryPink,
           foregroundColor: AppColors.onBrand,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
           minimumSize: const Size(double.infinity, 54),
           elevation: 0,
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
@@ -105,19 +104,19 @@ class AppTheme {
       ),
       bottomSheetTheme: const BottomSheetThemeData(backgroundColor: card),
       dividerColor: const Color(0xFF3A3345),
-      inputDecorationTheme: InputDecorationTheme(
+      inputDecorationTheme: const InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFF2C2636),
+        fillColor: Color(0xFF2C2636),
         border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(14)),
-          borderSide: const BorderSide(color: AppColors.primaryPink, width: 1.5),
+          borderSide: BorderSide(color: AppColors.primaryPink, width: 1.5),
         ),
-        labelStyle: const TextStyle(color: Color(0xFFB8B1C2), fontSize: 14),
-        hintStyle: const TextStyle(color: Color(0xFF8E8798), fontSize: 14),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      ),
+        labelStyle: TextStyle(color: Color(0xFFB8B1C2), fontSize: 14),
+        hintStyle: TextStyle(color: Color(0xFF8E8798), fontSize: 14),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      ), dialogTheme: const DialogThemeData(backgroundColor: card),
     );
   }
   static ThemeData get lightTheme {
@@ -131,10 +130,10 @@ class AppTheme {
       colorScheme: const ColorScheme.light(
         primary: AppColors.primaryPink,
         secondary: AppColors.primaryPurple,
-        surface: AppColors.bgPink,
+        surface: AppColors.bgPink, // FFF58A
         error: AppColors.error,
       ),
-      inputDecorationTheme: InputDecorationTheme(
+      inputDecorationTheme: const InputDecorationTheme(
         filled: true,
         fillColor: AppColors.inputBg,
         border: OutlineInputBorder(
@@ -147,21 +146,21 @@ class AppTheme {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(14)),
-          borderSide: const BorderSide(color: AppColors.primaryPink, width: 1.5),
+          borderSide: BorderSide(color: AppColors.primaryPink, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.all(Radius.circular(14)),
-          borderSide: const BorderSide(color: AppColors.error, width: 1.5),
+          borderSide: BorderSide(color: AppColors.error, width: 1.5),
         ),
-        labelStyle: const TextStyle(color: AppColors.textGrey, fontSize: 14),
-        hintStyle: const TextStyle(color: AppColors.textGrey, fontSize: 14),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        labelStyle: TextStyle(color: AppColors.textGrey, fontSize: 14),
+        hintStyle: TextStyle(color: AppColors.textGrey, fontSize: 14),
+        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.primaryPink,
           foregroundColor: AppColors.onBrand,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
           minimumSize: const Size(double.infinity, 54),
           elevation: 0,
           textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
@@ -199,7 +198,7 @@ class GradientButton extends StatelessWidget {
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
           ),
-          borderRadius: BorderRadius.all(Radius.circular(14)),
+          borderRadius: const BorderRadius.all(Radius.circular(14)),
           boxShadow: [
             BoxShadow(
               color: AppColors.primaryPink.withValues(alpha: 0.35),
@@ -322,7 +321,7 @@ class AppUi {
           duration: duration,
           backgroundColor: error ? AppColors.error : AppColors.success,
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
           margin: const EdgeInsets.all(16),
         ),
       );

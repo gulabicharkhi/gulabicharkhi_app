@@ -80,7 +80,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: on ? AppPal.card : Colors.transparent,
-            borderRadius: BorderRadius.all(Radius.circular(12)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             boxShadow: on
                 ? [BoxShadow(color: Colors.black.withValues(alpha: 0.07), blurRadius: 6, offset: const Offset(0, 2))]
                 : null,
@@ -153,7 +153,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
       ),
       child: Container(
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: AppPal.soft, borderRadius: BorderRadius.all(Radius.circular(12))),
+        decoration: BoxDecoration(color: AppPal.soft, borderRadius: const BorderRadius.all(Radius.circular(12))),
         child: Column(children: [
           Row(children: [
             live ? const HubChip('● LIVE', Color(0xFFEF4444)) : const HubChip('FINAL', Hub.grey),
@@ -201,7 +201,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
       constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.85),
       decoration: BoxDecoration(
         color: AppPal.card,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
       ),
       child: SafeArea(
         top: false,
@@ -235,7 +235,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
                 padding: const EdgeInsets.all(3),
                 decoration: BoxDecoration(
                   color: AppPal.line,
-                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                 ),
                 child: Row(children: [
                   _tabBtn('Teams', Icons.groups_rounded, 0),
@@ -307,7 +307,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
         color: mine ? AppPal.tint : AppPal.soft,
-        borderRadius: BorderRadius.all(Radius.circular(12)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
       ),
       child: Row(
         children: [

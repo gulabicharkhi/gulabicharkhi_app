@@ -99,7 +99,7 @@ class _RuleList extends StatelessWidget {
       if (intro.isNotEmpty) ...[
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: Hub.pink.withValues(alpha: 0.08), borderRadius: BorderRadius.all(Radius.circular(16))),
+          decoration: BoxDecoration(color: Hub.pink.withValues(alpha: 0.08), borderRadius: const BorderRadius.all(Radius.circular(16))),
           child: Text(intro, style: TextStyle(fontSize: 13.5, height: 1.45, color: Hub.dark)),
         ),
         const SizedBox(height: 14),
@@ -114,7 +114,7 @@ class _RuleList extends StatelessWidget {
               Container(
                 width: 36,
                 height: 36,
-                decoration: BoxDecoration(gradient: const LinearGradient(colors: [Hub.pink, Hub.purple]), borderRadius: BorderRadius.all(Radius.circular(10))),
+                decoration: const BoxDecoration(gradient: LinearGradient(colors: [Hub.pink, Hub.purple]), borderRadius: BorderRadius.all(Radius.circular(10))),
                 child: Icon(PageIcons.byName(r['icon']), color: Colors.white, size: 19),
               ),
               const SizedBox(width: 10),
@@ -315,7 +315,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(colors: [Hub.pink, Hub.purple], begin: Alignment.topLeft, end: Alignment.bottomRight),
-                          borderRadius: BorderRadius.all(Radius.circular(14)),
+                          borderRadius: const BorderRadius.all(Radius.circular(14)),
                           boxShadow: [BoxShadow(color: Hub.pink.withValues(alpha: 0.35), blurRadius: 24, offset: const Offset(0, 10))],
                         ),
                         child: Text(_s(steps[i]['emoji']), style: const TextStyle(fontSize: 58)),
@@ -337,7 +337,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 width: i == _i ? 22 : 7,
                 height: 7,
-                decoration: BoxDecoration(color: i == _i ? Hub.pink : Hub.pink.withValues(alpha: 0.25), borderRadius: BorderRadius.all(Radius.circular(4))),
+                decoration: BoxDecoration(color: i == _i ? Hub.pink : Hub.pink.withValues(alpha: 0.25), borderRadius: const BorderRadius.all(Radius.circular(4))),
               ),
           ]),
           Padding(

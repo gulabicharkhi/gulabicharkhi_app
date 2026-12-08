@@ -315,7 +315,7 @@ class _StreamPlayerScreenState extends State<StreamPlayerScreen> with WidgetsBin
             const Text('Watch this stream in your browser / app', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
             const SizedBox(height: 10),
             ElevatedButton.icon(
-              style: ElevatedButton.styleFrom(backgroundColor: Hub.pink, foregroundColor: Color(0xFF3B1F4F)),
+              style: ElevatedButton.styleFrom(backgroundColor: Hub.pink, foregroundColor: const Color(0xFF3B1F4F)),
               onPressed: () {
                 Clipboard.setData(ClipboardData(text: _url));
                 Hub.toast(context, 'Link copied. Paste it in your browser.');
@@ -372,7 +372,7 @@ class _StreamPlayerScreenState extends State<StreamPlayerScreen> with WidgetsBin
               style: ElevatedButton.styleFrom(
                 backgroundColor: _live ? const Color(0xFFEF4444) : Hub.pink,
                 foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+                shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
               ),
               onPressed: _togglingLive ? null : _toggleLive,
               icon: Icon(_live ? Icons.stop_circle_rounded : Icons.sensors_rounded, size: 20),
@@ -433,7 +433,7 @@ class _StreamPlayerScreenState extends State<StreamPlayerScreen> with WidgetsBin
                     filled: true,
                     fillColor: Hub.bg,
                     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
+                    border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
                   ),
                 ),
               ),

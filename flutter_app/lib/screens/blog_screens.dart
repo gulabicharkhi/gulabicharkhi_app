@@ -114,11 +114,11 @@ class _BlogListScreenState extends State<BlogListScreen> {
               decoration: BoxDecoration(
                 gradient: sel ? const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)]) : null,
                 color: sel ? null : AppPal.card,
-                borderRadius: BorderRadius.all(Radius.circular(14)),
+                borderRadius: const BorderRadius.all(Radius.circular(14)),
               ),
               child: Text(cats[i],
                   style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700, color: sel ? Color(0xFF3B1F4F) : AppPal.muted)),
+                      fontSize: 13, fontWeight: FontWeight.w700, color: sel ? const Color(0xFF3B1F4F) : AppPal.muted)),
             ),
           );
         },
@@ -215,7 +215,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 22, 20, 40),
                 decoration: BoxDecoration(
                   color: kTeamPageBg,
-                  borderRadius: BorderRadius.all(Radius.circular(16)),
+                  borderRadius: const BorderRadius.all(Radius.circular(16)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -223,7 +223,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                       decoration: BoxDecoration(
-                          color: AppPal.tint, borderRadius: BorderRadius.all(Radius.circular(8))),
+                          color: AppPal.tint, borderRadius: const BorderRadius.all(Radius.circular(8))),
                       child: Text((_post['category'] ?? 'Blog').toString().toUpperCase(),
                           style: const TextStyle(
                               fontSize: 10.5, letterSpacing: 0.8, fontWeight: FontWeight.w800, color: AppColors.primaryPink)),

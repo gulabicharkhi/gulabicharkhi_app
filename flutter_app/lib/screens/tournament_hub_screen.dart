@@ -254,7 +254,7 @@ class _TournamentDetailScreenState extends State<TournamentDetailScreen> {
       builder: (ctx) => Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom),
         child: Container(
-          decoration: BoxDecoration(color: Hub.bg, borderRadius: BorderRadius.all(Radius.circular(16))),
+          decoration: BoxDecoration(color: Hub.bg, borderRadius: const BorderRadius.all(Radius.circular(16))),
           padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
           constraints: BoxConstraints(maxHeight: MediaQuery.of(ctx).size.height * 0.85),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -493,7 +493,7 @@ class _CreateTournamentSheetState extends State<_CreateTournamentSheet> {
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
-        decoration: BoxDecoration(color: Hub.bg, borderRadius: BorderRadius.all(Radius.circular(16))),
+        decoration: BoxDecoration(color: Hub.bg, borderRadius: const BorderRadius.all(Radius.circular(16))),
         padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
         child: SingleChildScrollView(
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -510,7 +510,7 @@ class _CreateTournamentSheetState extends State<_CreateTournamentSheet> {
               child: Container(
                 height: 54,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(14))),
+                decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(14))),
                 child: Row(children: [
                   const Icon(Icons.calendar_month_rounded, color: Hub.pink, size: 20),
                   const SizedBox(width: 10),

@@ -239,7 +239,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
 
   Widget _menu() {
     return PopupMenuButton<String>(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
       icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
       onSelected: (v) {
         if (v == 'edit') _edit();
@@ -330,7 +330,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                           MiniPill(tag, fg: AppColors.primaryPink, bg: AppPal.tint),
                         t['isPublic'] == true
                             ? MiniPill('Public', fg: AppPal.green, bg: AppPal.greenBg)
-                            : MiniPill('Private', fg: Color(0xFF5F6FD8), bg: AppPal.tintPurple),
+                            : MiniPill('Private', fg: const Color(0xFF5F6FD8), bg: AppPal.tintPurple),
                         StatusPill(full: t['status'] == 'full'),
                       ],
                     ),
@@ -349,7 +349,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
               color: AppPal.tint,
-              borderRadius: BorderRadius.all(Radius.circular(12)),
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
             ),
             child: Row(
               children: [
@@ -497,7 +497,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
             child: (_isCaptain && !isCap)
                 ? PopupMenuButton<String>(
                     padding: EdgeInsets.zero,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                     icon: const Icon(Icons.more_vert_rounded, color: AppColors.textGrey, size: 20),
                     onSelected: (v) async {
                       final uid = m['id'].toString();
@@ -580,7 +580,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(vertical: 12),
             margin: const EdgeInsets.symmetric(horizontal: 3),
-            decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
+            decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(16))),
             child: Column(
               children: [
                 Text(v, style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800, color: c)),
@@ -638,7 +638,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
               ),
               const SizedBox(height: 10),
               ClipRRect(
-                borderRadius: BorderRadius.all(Radius.circular(6)),
+                borderRadius: const BorderRadius.all(Radius.circular(6)),
                 child: LinearProgressIndicator(
                   value: total == 0 ? 0 : scored / total,
                   minHeight: 7,
@@ -670,7 +670,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                 height: 36,
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.all(Radius.circular(12))),
+                decoration: BoxDecoration(color: bg, borderRadius: const BorderRadius.all(Radius.circular(12))),
                 child: Text(v?.toString() ?? '—',
                     style: TextStyle(color: fg, fontWeight: FontWeight.w800)),
               ),
@@ -763,7 +763,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
           padding: const EdgeInsets.fromLTRB(14, 8, 6, 8),
           decoration: BoxDecoration(
             color: AppPal.tint,
-            borderRadius: BorderRadius.all(Radius.circular(16)),
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -824,7 +824,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: AppPal.card,
-                borderRadius: BorderRadius.all(Radius.circular(12)),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
                 border: Border.all(color: AppPal.line),
                 boxShadow: [
                   BoxShadow(
@@ -870,7 +870,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                   style: OutlinedButton.styleFrom(
                     foregroundColor: AppColors.primaryPurple,
                     minimumSize: const Size.fromHeight(46),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                   ),
                 ),
               ),
@@ -885,7 +885,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                     foregroundColor: Colors.white,
                     elevation: 0,
                     minimumSize: const Size.fromHeight(46),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+                    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                   ),
                 ),
               ),
@@ -924,14 +924,14 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
           foregroundColor: AppColors.primaryPink,
           side: const BorderSide(color: AppColors.primaryPink),
           minimumSize: const Size(double.infinity, 54),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
         ),
         child: const Text('Request sent • Tap to cancel'),
       );
     } else if (full) {
       btn = const Opacity(
         opacity: 0.5,
-        child: const GradientButton(text: 'Team is full', onPressed: null),
+        child: GradientButton(text: 'Team is full', onPressed: null),
       );
     } else {
       btn = GradientButton(text: 'Join team', isLoading: _busy, onPressed: _join);

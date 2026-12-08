@@ -33,7 +33,7 @@ class Hub {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(msg),
-        backgroundColor: error ? const Color(0xFFEF4444) : const Color(0xFF1A1A2E),
+        backgroundColor: error ? const Color(0xFFEF4444) : const Color(0xFFDD7BDF),
         behavior: SnackBarBehavior.floating,
       ));
   }
@@ -44,7 +44,7 @@ class Hub {
         prefixIcon: icon == null ? null : Icon(icon, size: 20, color: pink),
         filled: true,
         fillColor: AppPal.card,
-        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
+        border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
       );
 
   static BoxDecoration card({double r = 18}) => BoxDecoration(
@@ -93,7 +93,7 @@ class HubScaffold extends StatelessWidget {
                 child: Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.all(Radius.circular(11))),
+                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: const BorderRadius.all(Radius.circular(11))),
                   child: const Icon(Icons.arrow_back_rounded, color: Color(0xFF3B1F4F)),
                 ),
               ),
@@ -131,8 +131,8 @@ class HubIconBtn extends StatelessWidget {
           width: 40,
           height: 40,
           margin: const EdgeInsets.only(left: 8),
-          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: BorderRadius.all(Radius.circular(11))),
-          child: Icon(icon, color: Color(0xFF3B1F4F), size: 21),
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: const BorderRadius.all(Radius.circular(11))),
+          child: Icon(icon, color: const Color(0xFF3B1F4F), size: 21),
         ),
       );
 }
@@ -207,7 +207,7 @@ class HubButton extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(
               gradient: const LinearGradient(colors: [Hub.pink, Hub.purple]),
-              borderRadius: BorderRadius.all(Radius.circular(14)),
+              borderRadius: const BorderRadius.all(Radius.circular(14)),
               boxShadow: [BoxShadow(color: Hub.pink.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))],
             ),
             child: busy
@@ -229,7 +229,7 @@ class HubChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: BorderRadius.all(Radius.circular(8))),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.12), borderRadius: const BorderRadius.all(Radius.circular(8))),
         child: Text(text, style: TextStyle(color: color, fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 0.3)),
       );
 }
@@ -244,7 +244,7 @@ class HubLink extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(top: 8),
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
-      decoration: BoxDecoration(color: AppPal.tintPurple, borderRadius: BorderRadius.all(Radius.circular(16))),
+      decoration: BoxDecoration(color: AppPal.tintPurple, borderRadius: const BorderRadius.all(Radius.circular(16))),
       child: Row(children: [
         const Icon(Icons.link_rounded, size: 18, color: Hub.purple),
         const SizedBox(width: 8),
@@ -273,7 +273,7 @@ class HubImage extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 10),
       child: ClipRRect(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         child: Image.network(
           url,
           height: height,

@@ -221,7 +221,7 @@ class _OtpScreenState extends State<OtpScreen>
                     height: 40,
                     decoration: BoxDecoration(
                       color: AppPal.card,
-                      borderRadius: BorderRadius.all(Radius.circular(11)),
+                      borderRadius: const BorderRadius.all(Radius.circular(11)),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.06),
@@ -259,7 +259,7 @@ class _OtpScreenState extends State<OtpScreen>
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
-                        borderRadius: BorderRadius.all(Radius.circular(16)),
+                        borderRadius: const BorderRadius.all(Radius.circular(16)),
                         boxShadow: [
                           BoxShadow(
                             color: AppColors.primaryPurple.withValues(alpha: 0.35),
@@ -301,7 +301,7 @@ class _OtpScreenState extends State<OtpScreen>
 
                     const Text(
                       'Enter the 6-digit code we sent to',
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: AppColors.textGrey,
                         fontSize: 14,
                       ),
@@ -348,7 +348,7 @@ class _OtpScreenState extends State<OtpScreen>
                       children: [
                         const Text(
                           "Didn't receive the code? ",
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textGrey,
                             fontSize: 13,
                           ),
@@ -429,7 +429,7 @@ class _OtpScreenState extends State<OtpScreen>
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppPal.amberBg,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         border: Border.all(color: const Color(0xFFFFF58A)),
       ),
       child: Column(
@@ -437,8 +437,8 @@ class _OtpScreenState extends State<OtpScreen>
         children: [
           Row(
             children: [
-              Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 18),
-              SizedBox(width: 8),
+              const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 18),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   "We couldn't email your code",
@@ -464,7 +464,7 @@ class _OtpScreenState extends State<OtpScreen>
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                 decoration: BoxDecoration(
                   color: AppPal.card,
-                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -525,17 +525,17 @@ class _OtpScreenState extends State<OtpScreen>
             fillColor: _controllers[index].text.isNotEmpty
                 ? AppPal.card
                 : AppPal.line,
-            border: OutlineInputBorder(
+            border: const OutlineInputBorder(
               borderRadius: BorderRadius.all(Radius.circular(14)),
               borderSide: BorderSide.none,
             ),
-            enabledBorder: OutlineInputBorder(
+            enabledBorder: const OutlineInputBorder(
               borderRadius: BorderRadius.all(Radius.circular(14)),
               borderSide: BorderSide.none,
             ),
-            focusedBorder: OutlineInputBorder(
+            focusedBorder: const OutlineInputBorder(
               borderRadius: BorderRadius.all(Radius.circular(14)),
-              borderSide: const BorderSide(color: AppColors.primaryPink, width: 2),
+              borderSide: BorderSide(color: AppColors.primaryPink, width: 2),
             ),
           ),
           onChanged: (value) {

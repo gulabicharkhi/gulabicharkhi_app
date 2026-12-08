@@ -104,7 +104,7 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                     height: 40,
                     decoration: BoxDecoration(
                       color: AppPal.card,
-                      borderRadius: BorderRadius.all(Radius.circular(11)),
+                      borderRadius: const BorderRadius.all(Radius.circular(11)),
                     ),
                     child: Icon(Icons.arrow_back_ios_new_rounded,
                         size: 18, color: AppPal.text),
@@ -159,16 +159,16 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
               margin: const EdgeInsets.all(8),
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.2),
-                borderRadius: BorderRadius.all(Radius.circular(12)),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
               ),
               child: const Icon(Icons.arrow_back_ios_new_rounded,
                   size: 18, color: Colors.white),
             ),
           ),
-          actions: [
+          actions: const [
             Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: const CartIconButton(),
+              padding: EdgeInsets.only(right: 12),
+              child: CartIconButton(),
             ),
           ],
           flexibleSpace: FlexibleSpaceBar(
@@ -326,14 +326,14 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
                             ])
                           : null,
                       color: sel ? null : AppPal.card,
-                      borderRadius: BorderRadius.all(Radius.circular(16)),
+                      borderRadius: const BorderRadius.all(Radius.circular(16)),
                     ),
                     child: Text(
                       _cats[i][1],
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: sel ? Color(0xFF3B1F4F) : AppPal.muted,
+                        color: sel ? const Color(0xFF3B1F4F) : AppPal.muted,
                       ),
                     ),
                   ),
@@ -345,10 +345,10 @@ class _VendorShopScreenState extends State<VendorShopScreen> {
 
         // ── Products grid ──────────────────────────────────────────────
         filtered.isEmpty
-            ? SliverToBoxAdapter(
+            ? const SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 60),
-                  child: Column(children: const [
+                  padding: EdgeInsets.only(top: 60),
+                  child: Column(children: [
                     Icon(Icons.inventory_2_outlined,
                         size: 48, color: Color(0xFFFFBBE1)),
                     SizedBox(height: 10),

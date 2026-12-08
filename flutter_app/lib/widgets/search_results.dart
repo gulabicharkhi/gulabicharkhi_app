@@ -162,7 +162,7 @@ class SearchResults extends StatelessWidget {
         height: 40,
         decoration: BoxDecoration(
           color: AppPal.tint,
-          borderRadius: BorderRadius.all(Radius.circular(11)),
+          borderRadius: const BorderRadius.all(Radius.circular(11)),
         ),
         child: Icon(icon, color: AppColors.primaryPink, size: 20),
       );
@@ -177,9 +177,9 @@ class SearchResults extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
         color: AppPal.card,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         child: InkWell(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.all(10),

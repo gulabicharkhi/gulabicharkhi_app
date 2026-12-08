@@ -356,13 +356,13 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
       child: Container(
         decoration: BoxDecoration(
           color: AppPal.tintPurple,
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
         ),
         padding: const EdgeInsets.all(4),
         child: TabBar(
           controller: _tabCtrl,
-          indicator: BoxDecoration(
-            gradient: const LinearGradient(colors: [_pink, _purple]),
+          indicator: const BoxDecoration(
+            gradient: LinearGradient(colors: [_pink, _purple]),
             borderRadius: BorderRadius.all(Radius.circular(16)),
           ),
           indicatorSize: TabBarIndicatorSize.tab,
@@ -403,7 +403,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
             filled: true,
             fillColor: AppPal.soft,
             contentPadding: const EdgeInsets.symmetric(vertical: 10),
-            border: OutlineInputBorder(
+            border: const OutlineInputBorder(
               borderRadius: BorderRadius.all(Radius.circular(14)),
               borderSide: BorderSide.none,
             ),
@@ -473,7 +473,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
         margin: const EdgeInsets.only(bottom: 8),
         decoration: BoxDecoration(
           color: AppPal.card,
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
         ),
         padding: const EdgeInsets.fromLTRB(12, 11, 12, 11),
         child: Row(children: [
@@ -537,7 +537,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(
         color: full ? AppPal.redBg : AppPal.greenBg,
-        borderRadius: BorderRadius.all(Radius.circular(8)),
+        borderRadius: const BorderRadius.all(Radius.circular(8)),
       ),
       child: Text(
         full ? 'Full' : 'Ready',
@@ -575,7 +575,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           border: outlined || (!filled && !disabled)
               ? Border.all(color: _pink, width: 1.3)
               : null,
@@ -601,7 +601,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
         Container(
           decoration: BoxDecoration(
             color: AppPal.card,
-            borderRadius: BorderRadius.all(Radius.circular(16)),
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
           ),
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
           child: Column(children: [
@@ -640,8 +640,8 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
                 onTap: ready && !_finding ? () => _findByCode() : null,
                 child: Container(
                   height: 50,
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(colors: [_pink, _purple]),
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(colors: [_pink, _purple]),
                     borderRadius: BorderRadius.all(Radius.circular(14)),
                   ),
                   alignment: Alignment.center,
@@ -694,7 +694,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppPal.card,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         border: Border.all(color: _pink.withValues(alpha: 0.35), width: 1.4),
       ),
       child: Column(children: [
@@ -741,7 +741,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
             decoration: BoxDecoration(
               gradient: full ? null : const LinearGradient(colors: [_pink, _purple]),
               color: full ? AppPal.line : null,
-              borderRadius: BorderRadius.all(Radius.circular(14)),
+              borderRadius: const BorderRadius.all(Radius.circular(14)),
             ),
             child: _busy
                 ? const SizedBox(
@@ -784,7 +784,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
                 margin: const EdgeInsets.symmetric(horizontal: 3),
                 decoration: BoxDecoration(
                   color: char.isNotEmpty ? AppPal.tint : AppPal.soft,
-                  borderRadius: BorderRadius.all(Radius.circular(14)),
+                  borderRadius: const BorderRadius.all(Radius.circular(14)),
                   border: Border.all(
                     color: active
                         ? _pink
@@ -976,7 +976,7 @@ class _ScannerBoxState extends State<_ScannerBox> {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: BoxDecoration(
                 color: Colors.black.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.all(Radius.circular(16)),
+                borderRadius: const BorderRadius.all(Radius.circular(16)),
               ),
               child: const Text(
                 'Point the camera at the team QR code — it scans automatically',
@@ -989,8 +989,8 @@ class _ScannerBoxState extends State<_ScannerBox> {
               onTap: widget.onUseCode,
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(colors: [_pink, _purple]),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(colors: [_pink, _purple]),
                   borderRadius: BorderRadius.all(Radius.circular(14)),
                 ),
                 child: const Text(

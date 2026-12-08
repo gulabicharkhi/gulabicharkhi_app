@@ -196,7 +196,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       icon: Icons.stars_rounded,
                       child: SwitchListTile(
                         contentPadding: EdgeInsets.zero,
-                        activeColor: _pink,
+                        activeThumbColor: _pink,
                         title: Text('Use ${ReferralConfig.redeemable(_points, _subtotal)} points',
                             style: const TextStyle(fontWeight: FontWeight.w800)),
                         subtitle: Text(
@@ -239,7 +239,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(colors: [_pink, _purple]),
-                  borderRadius: BorderRadius.all(Radius.circular(14)),
+                  borderRadius: const BorderRadius.all(Radius.circular(14)),
                   boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5))],
                 ),
                 child: _placing
@@ -257,7 +257,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
 
   Widget _card({required String title, required IconData icon, required Widget child}) => Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: AppPal.card, borderRadius: BorderRadius.all(Radius.circular(16))),
+        decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(16))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
             Icon(icon, size: 19, color: _purple),
@@ -294,15 +294,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             filled: true,
             fillColor: AppPal.soft,
             contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-            border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
+            border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
             enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: AppPal.line)),
-            focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: const BorderSide(color: _pink, width: 1.5)),
-            errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: const BorderSide(color: Colors.redAccent)),
-            focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: const BorderSide(color: Colors.redAccent, width: 1.5)),
+                borderRadius: const BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: AppPal.line)),
+            focusedBorder: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: _pink, width: 1.5)),
+            errorBorder: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: Colors.redAccent)),
+            focusedErrorBorder: const OutlineInputBorder(
+                borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide(color: Colors.redAccent, width: 1.5)),
           ),
         ),
       );
@@ -316,7 +316,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: sel ? AppPal.tint : AppPal.soft,
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           border: Border.all(color: sel ? _pink : AppPal.line, width: sel ? 1.6 : 1),
         ),
         child: Row(children: [
@@ -342,7 +342,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(children: [
         ClipRRect(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           child: SizedBox(width: 48, height: 48, child: ProductPic(product: p)),
         ),
         const SizedBox(width: 10),

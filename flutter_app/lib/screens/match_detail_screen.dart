@@ -182,7 +182,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         behavior: SnackBarBehavior.floating,
         backgroundColor:
             error ? Colors.redAccent : AppPal.text,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
         margin: const EdgeInsets.all(14),
       ));
   }
@@ -208,7 +208,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     return await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+            shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
             title: Text(title,
                 style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
             content: Text(body,
@@ -282,7 +282,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
         title: const Text('Claim Cut ✂️',
             style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
         content: Text(
@@ -463,7 +463,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                         decoration: BoxDecoration(
                           color: const Color(0xFFEF4444),
-                          borderRadius: BorderRadius.all(Radius.circular(10)),
+                          borderRadius: const BorderRadius.all(Radius.circular(10)),
                           border: Border.all(color: Colors.white, width: 1.5),
                         ),
                         child: Text(_chatUnread > 9 ? '9+' : '$_chatUnread',
@@ -515,7 +515,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
                       ),
-                      borderRadius: BorderRadius.all(Radius.circular(14)),
+                      borderRadius: const BorderRadius.all(Radius.circular(14)),
                       boxShadow: [
                         BoxShadow(
                           color: const Color(0xFFDD7BDF).withValues(alpha: 0.4),
@@ -591,11 +591,11 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       child: Container(
         decoration: BoxDecoration(
           color: AppPal.card,
-          borderRadius: BorderRadius.only(
+          borderRadius: const BorderRadius.only(
             topLeft: Radius.circular(24),
             bottomLeft: Radius.circular(24),
           ),
-          boxShadow: [
+          boxShadow: const [
             BoxShadow(
               color: Color(0x33000000),
               blurRadius: 24,
@@ -644,7 +644,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                 decoration: BoxDecoration(
                   color: AppPal.amberBg,
-                  borderRadius: BorderRadius.all(Radius.circular(12)),
+                  borderRadius: const BorderRadius.all(Radius.circular(12)),
                   border: Border.all(color: const Color(0xFFFBBF24), width: 1),
                 ),
                 child: Row(children: [
@@ -724,7 +724,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(
                 color: labelColor.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.all(Radius.circular(8)),
+                borderRadius: const BorderRadius.all(Radius.circular(8)),
               ),
               child: Text(label,
                   style: TextStyle(
@@ -802,7 +802,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             color: canClaimFor
                 ? AppPal.greenBg
                 : AppPal.soft,
-            borderRadius: BorderRadius.all(Radius.circular(12)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
             border: Border.all(
               color: canClaimFor
                   ? const Color(0xFF86EFAC)
@@ -855,7 +855,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(
                     color: AppPal.amberBg,
-                    borderRadius: BorderRadius.all(Radius.circular(10)),
+                    borderRadius: const BorderRadius.all(Radius.circular(10)),
                   ),
                   child: Text('⏳$pending',
                       style: TextStyle(
@@ -869,7 +869,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: AppPal.greenBg,
-                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                  borderRadius: const BorderRadius.all(Radius.circular(10)),
                 ),
                 child: Text('${wins}W',
                     style: TextStyle(
@@ -882,7 +882,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                 padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                 decoration: BoxDecoration(
                   color: AppPal.redBg,
-                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                  borderRadius: const BorderRadius.all(Radius.circular(10)),
                 ),
                 child: Text('${losses}L',
                     style: TextStyle(
@@ -906,7 +906,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
         decoration: BoxDecoration(
           color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.all(Radius.circular(10)),
+          borderRadius: const BorderRadius.all(Radius.circular(10)),
         ),
         child: Text(label,
             style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: color)),
@@ -956,7 +956,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: AppPal.card,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         border: Border.all(color: AppPal.tint),
       ),
       child: Column(children: [
@@ -986,7 +986,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             padding: const EdgeInsets.symmetric(vertical: 10),
             decoration: BoxDecoration(
               color: AppPal.tint,
-              borderRadius: BorderRadius.all(Radius.circular(12)),
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
             ),
             child: Column(children: [
               const Text('MY SCORE',
@@ -1121,7 +1121,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           // ── Two captain photos, one per half ─────────────────────────
           Positioned.fill(
             child: ClipRRect(
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
+              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
               child: Stack(fit: StackFit.expand, children: [
                 Row(children: [
                   Expanded(child: _heroHalf(ch, leftCols)),
@@ -1218,7 +1218,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                   decoration: BoxDecoration(
                     color: const Color(0xAA0B1030),
-                    borderRadius: BorderRadius.all(Radius.circular(8)),
+                    borderRadius: const BorderRadius.all(Radius.circular(8)),
                     border: Border.all(color: Colors.white24),
                   ),
                   child: Text(
@@ -1266,7 +1266,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                             decoration: BoxDecoration(
                               color: Colors.black.withValues(alpha: 0.55),
-                              borderRadius: BorderRadius.all(Radius.circular(8)),
+                              borderRadius: const BorderRadius.all(Radius.circular(8)),
                             ),
                             child: const Row(mainAxisSize: MainAxisSize.min, children: [
                               CircleAvatar(radius: 3, backgroundColor: Color(0xFFEF4444)),
@@ -1296,7 +1296,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.22),
-                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                        borderRadius: const BorderRadius.all(Radius.circular(12)),
                         border: Border.all(color: Colors.white24),
                       ),
                       child: Text(isLive ? 'Live Score ›' : 'Scorecard ›',
@@ -1322,7 +1322,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
 
   Widget _heroPill(String label, Color color, {bool dot = false}) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(color: color, borderRadius: BorderRadius.all(Radius.circular(8))),
+        decoration: BoxDecoration(color: color, borderRadius: const BorderRadius.all(Radius.circular(8))),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (dot) ...[
             CircleAvatar(radius: 3.5, backgroundColor: AppPal.card),
@@ -1445,7 +1445,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         padding: const EdgeInsets.all(2),
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.25),
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           border: Border.all(color: Colors.white70, width: 1.4),
         ),
         child: _avatar(t, 46),
@@ -1484,7 +1484,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             ElevatedButton(
               onPressed: _load,
               style: ElevatedButton.styleFrom(
-                  backgroundColor: _pink, foregroundColor: Color(0xFF3B1F4F)),
+                  backgroundColor: _pink, foregroundColor: const Color(0xFF3B1F4F)),
               child: const Text('Retry'),
             ),
           ]),
@@ -1524,7 +1524,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                 color: m['targetReached'] == true
                     ? const Color(0xFF16A34A).withValues(alpha: 0.12)
                     : _pink.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.all(Radius.circular(12)),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
               ),
               child: Row(children: [
                 Icon(m['targetReached'] == true ? Icons.emoji_events_rounded : Icons.flag_rounded,
@@ -1638,7 +1638,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
             : const Color(0xFFD97706);
 
     Widget bar(int cuts, Color c) => ClipRRect(
-          borderRadius: BorderRadius.all(Radius.circular(6)),
+          borderRadius: const BorderRadius.all(Radius.circular(6)),
           child: LinearProgressIndicator(
             value: (cuts / target).clamp(0.0, 1.0),
             minHeight: 7,
@@ -1650,7 +1650,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     return Container(
       decoration: BoxDecoration(
         color: AppPal.card,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         boxShadow: [
           BoxShadow(
               color: Colors.black.withValues(alpha: 0.06),
@@ -1684,7 +1684,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
               decoration: BoxDecoration(
                 color: AppPal.soft,
-                borderRadius: BorderRadius.all(Radius.circular(16)),
+                borderRadius: const BorderRadius.all(Radius.circular(16)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
@@ -1783,7 +1783,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
               decoration: BoxDecoration(
                 color: AppPal.soft,
-                borderRadius: BorderRadius.all(Radius.circular(16)),
+                borderRadius: const BorderRadius.all(Radius.circular(16)),
               ),
               child: Row(children: [
                 const Icon(Icons.location_on_rounded,
@@ -1811,7 +1811,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(
             color: const Color(0xFFDD7BDF).withValues(alpha: 0.08),
-            borderRadius: BorderRadius.all(Radius.circular(12)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Icon(icon, size: 16, color: const Color(0xFFDD7BDF)),
@@ -1876,8 +1876,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
             colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)]),
         borderRadius: BorderRadius.all(Radius.circular(20)),
       ),
@@ -2140,7 +2140,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
               decoration: BoxDecoration(
                 color: color.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.all(Radius.circular(10)),
+                borderRadius: const BorderRadius.all(Radius.circular(10)),
               ),
               child: Text(label.toUpperCase(),
                   style: TextStyle(
@@ -2230,7 +2230,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                 teamKey == _mySide &&
                 (_iAmCaptain || pid == _myId);
             return InkWell(
-              borderRadius: BorderRadius.all(Radius.circular(12)),
+              borderRadius: const BorderRadius.all(Radius.circular(12)),
               onTap: (!canTap || _busy)
                   ? null
                   : () => _quickClaimCut(pid, pnm),
@@ -2374,7 +2374,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             decoration: BoxDecoration(
-                color: bg, borderRadius: BorderRadius.all(Radius.circular(8))),
+                color: bg, borderRadius: const BorderRadius.all(Radius.circular(8))),
             child: Text(
               st.isEmpty
                   ? ''
@@ -2425,7 +2425,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
         decoration: BoxDecoration(
           color: AppPal.card,
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
           boxShadow: [
             BoxShadow(
                 color: Colors.black.withValues(alpha: 0.04),
@@ -2457,7 +2457,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
           color: color.withValues(alpha: 0.12),
-          borderRadius: BorderRadius.all(Radius.circular(8))),
+          borderRadius: const BorderRadius.all(Radius.circular(8))),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         CircleAvatar(radius: 3, backgroundColor: color),
         const SizedBox(width: 5),
@@ -2540,7 +2540,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           side: BorderSide(color: color, width: 1.5),
           minimumSize: const Size(double.infinity, 50),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+              const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
         ),
       );
     }
@@ -2551,7 +2551,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                 colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)])
             : null,
         color: onTap == null ? AppPal.line : null,
-        borderRadius: BorderRadius.all(Radius.circular(14)),
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
       ),
       child: ElevatedButton.icon(
         onPressed: _busy ? null : onTap,
@@ -2566,7 +2566,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
           shadowColor: Colors.transparent,
           minimumSize: const Size(double.infinity, 50),
           shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+              const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
         ),
       ),
     );
@@ -2581,7 +2581,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
         decoration: BoxDecoration(
           color: filled ? color : Colors.transparent,
           border: Border.all(color: color, width: 1.5),
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
         ),
         child: Text(label,
             style: TextStyle(
@@ -2711,7 +2711,7 @@ class _BoutSheetState extends State<_BoutSheet> {
           maxHeight: MediaQuery.of(context).size.height * 0.85),
       decoration: BoxDecoration(
         color: AppPal.card,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
       ),
       padding: EdgeInsets.fromLTRB(
           20, 16, 20, MediaQuery.of(context).viewInsets.bottom + 20),
@@ -2747,7 +2747,7 @@ class _BoutSheetState extends State<_BoutSheet> {
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: AppPal.greenBg,
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                    borderRadius: const BorderRadius.all(Radius.circular(12)),
                   ),
                   child: Text(
                       '${widget.myTeamName} — cut by: ${(widget.lockedWinnerName ?? '').isEmpty ? 'You' : '${widget.lockedWinnerName} (you)'}',
@@ -2779,7 +2779,7 @@ class _BoutSheetState extends State<_BoutSheet> {
                         ? const LinearGradient(colors: [_pink, _purple])
                         : null,
                     color: _canSubmit ? null : AppPal.line,
-                    borderRadius: BorderRadius.all(Radius.circular(14)),
+                    borderRadius: const BorderRadius.all(Radius.circular(14)),
                   ),
                   alignment: Alignment.center,
                   child: Text('Send claim',
@@ -2830,7 +2830,7 @@ class _OpponentPickerSheet extends StatelessWidget {
           maxHeight: MediaQuery.of(context).size.height * 0.75),
       decoration: BoxDecoration(
         color: AppPal.card,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -2904,7 +2904,7 @@ class _OpponentPickerSheet extends StatelessWidget {
                         horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
                       color: AppPal.redBg,
-                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
                       border: Border.all(
                           color: const Color(0xFFFECACA), width: 1),
                     ),
@@ -2915,7 +2915,7 @@ class _OpponentPickerSheet extends StatelessWidget {
                         height: 36,
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [AppPal.red, Color(0xFFDC2626)],
+                            colors: [AppPal.red, const Color(0xFFDC2626)],
                           ),
                           shape: BoxShape.circle,
                         ),
@@ -2942,7 +2942,7 @@ class _OpponentPickerSheet extends StatelessWidget {
                               horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
                             color: AppPal.greenBg,
-                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                            borderRadius: const BorderRadius.all(Radius.circular(8)),
                           ),
                           child: Text('${wins}W',
                               style: TextStyle(
@@ -2956,7 +2956,7 @@ class _OpponentPickerSheet extends StatelessWidget {
                               horizontal: 7, vertical: 3),
                           decoration: BoxDecoration(
                             color: AppPal.redBg,
-                            borderRadius: BorderRadius.all(Radius.circular(8)),
+                            borderRadius: const BorderRadius.all(Radius.circular(8)),
                           ),
                           child: Text('${losses}L',
                               style: TextStyle(
@@ -3015,7 +3015,7 @@ class _RejectCutDialogState extends State<_RejectCutDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
       title: const Text('Reject the cut?',
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 17)),
       content: TextField(

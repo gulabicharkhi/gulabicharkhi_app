@@ -163,7 +163,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
           decoration: BoxDecoration(
             color: AppPal.card,
-            borderRadius: BorderRadius.all(Radius.circular(12)),
+            borderRadius: const BorderRadius.all(Radius.circular(12)),
           ),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
@@ -251,7 +251,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
         title: const Text('Logout?'),
         content: const Text('You will be signed out of this device.'),
         actions: [
@@ -272,7 +272,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
         title: const Text('Clear all sessions?'),
         content: const Text('You will be logged out from all devices.'),
         actions: [
@@ -344,7 +344,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: _load,
-                  style: ElevatedButton.styleFrom(backgroundColor: _pink, foregroundColor: Color(0xFF3B1F4F)),
+                  style: ElevatedButton.styleFrom(backgroundColor: _pink, foregroundColor: const Color(0xFF3B1F4F)),
                   child: const Text('Retry'),
                 ),
               ],
@@ -515,7 +515,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
       decoration: BoxDecoration(
         color: AppPal.card,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
         border: Border.all(color: AppPal.tint),
       ),
       child: Row(
@@ -525,7 +525,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
+                const Text(
                   'Welcome to Gulabi Charkhi! 🪁',
                   style: TextStyle(
                     color: _pink,
@@ -533,7 +533,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     fontSize: 13.5,
                   ),
                 ),
-                SizedBox(height: 2),
+                const SizedBox(height: 2),
                 Text(
                   'Tell us your player name and city to get started.',
                   style: TextStyle(fontSize: 12.5, color: AppPal.textSub),
@@ -570,7 +570,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         );
 
     return Container(
-      decoration: BoxDecoration(color: _cardBg, borderRadius: BorderRadius.all(Radius.circular(16))),
+      decoration: BoxDecoration(color: _cardBg, borderRadius: const BorderRadius.all(Radius.circular(16))),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text('My Performance 🪁',
@@ -638,7 +638,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       decoration: BoxDecoration(
         color: _cardBg,
-        borderRadius: BorderRadius.all(Radius.circular(16)),
+        borderRadius: const BorderRadius.all(Radius.circular(16)),
       ),
       padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
       child: Column(
@@ -685,8 +685,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   onTap: _save,
                   child: Container(
                     height: 50,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
                         colors: [_pink, _purple],
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
@@ -767,7 +767,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Container(
         decoration: BoxDecoration(
           color: _cardBg,
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
         ),
         padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         child: Row(
@@ -810,14 +810,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _logoutButton() {
     return Material(
       color: AppPal.card,
-      borderRadius: BorderRadius.all(Radius.circular(16)),
+      borderRadius: const BorderRadius.all(Radius.circular(16)),
       child: InkWell(
-        borderRadius: BorderRadius.all(Radius.circular(12)),
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
         onTap: _logout,
         child: Container(
           height: 54,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.all(Radius.circular(14)),
+            borderRadius: const BorderRadius.all(Radius.circular(14)),
             border: Border.all(color: const Color(0xFFFCA5A5), width: 1.2),
           ),
           alignment: Alignment.center,

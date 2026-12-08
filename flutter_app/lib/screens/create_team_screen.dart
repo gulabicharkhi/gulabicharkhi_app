@@ -114,7 +114,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
       context: context,
       barrierDismissible: false,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -137,7 +137,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
               padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
               decoration: BoxDecoration(
                 color: AppPal.tint,
-                borderRadius: BorderRadius.all(Radius.circular(12)),
+                borderRadius: const BorderRadius.all(Radius.circular(12)),
                 border: Border.all(color: AppColors.primaryPink.withValues(alpha: 0.4)),
               ),
               child: Row(
@@ -315,7 +315,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
           height: 34,
           decoration: BoxDecoration(
             color: AppPal.tint,
-            borderRadius: BorderRadius.all(Radius.circular(10)),
+            borderRadius: const BorderRadius.all(Radius.circular(10)),
           ),
           child: Icon(icon,
               size: 18, color: onTap == null ? AppColors.textGrey : AppColors.primaryPink),

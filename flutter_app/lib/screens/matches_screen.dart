@@ -143,7 +143,7 @@ class _MatchesScreenState extends State<MatchesScreen>
         content: Text(msg),
         behavior: SnackBarBehavior.floating,
         backgroundColor: error ? Colors.redAccent : AppPal.text,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+        shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
         margin: const EdgeInsets.all(14),
       ));
   }
@@ -155,7 +155,7 @@ class _MatchesScreenState extends State<MatchesScreen>
       final ok = await showDialog<bool>(
             context: context,
             builder: (ctx) => AlertDialog(
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
+              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(20))),
               title: const Text('Decline the challenge?',
                   style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800)),
               content: const Text('The challenger captain will be notified.'),
@@ -194,7 +194,7 @@ class _MatchesScreenState extends State<MatchesScreen>
       builder: (ctx) => Container(
         decoration: BoxDecoration(
           color: AppPal.card,
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
         ),
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
         child: Column(
@@ -266,14 +266,14 @@ class _MatchesScreenState extends State<MatchesScreen>
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                     decoration: BoxDecoration(
                       color: on ? const Color(0xFFDD7BDF) : AppPal.soft,
-                      borderRadius: BorderRadius.all(Radius.circular(12)),
+                      borderRadius: const BorderRadius.all(Radius.circular(12)),
                       border: on ? null : Border.all(color: AppPal.line),
                     ),
                     child: Text(city,
                         style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: on ? Color(0xFF3B1F4F) : AppPal.text)),
+                            color: on ? const Color(0xFF3B1F4F) : AppPal.text)),
                   ),
                 );
               }).toList(),
@@ -298,7 +298,7 @@ class _MatchesScreenState extends State<MatchesScreen>
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
           color: selected ? AppPal.tint : AppPal.soft,
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           border: Border.all(
               color: selected ? const Color(0xFFDD7BDF) : AppPal.line,
               width: selected ? 1.5 : 1),
@@ -342,7 +342,7 @@ class _MatchesScreenState extends State<MatchesScreen>
               padding: const EdgeInsets.fromLTRB(12, 10, 10, 10),
               decoration: BoxDecoration(
                 color: AppPal.card,
-                borderRadius: BorderRadius.all(Radius.circular(16)),
+                borderRadius: const BorderRadius.all(Radius.circular(16)),
               ),
               child: Row(children: [
                 Expanded(
@@ -473,8 +473,8 @@ class _MatchesScreenState extends State<MatchesScreen>
             Container(
               margin: const EdgeInsets.only(right: 8),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-              decoration: BoxDecoration(
-                color: const Color(0xFFEF4444),
+              decoration: const BoxDecoration(
+                color: Color(0xFFEF4444),
                 borderRadius: BorderRadius.all(Radius.circular(8)),
               ),
               child: Row(
@@ -513,7 +513,7 @@ class _MatchesScreenState extends State<MatchesScreen>
                     padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                     decoration: BoxDecoration(
                       color: const Color(0xFFEF4444),
-                      borderRadius: BorderRadius.all(Radius.circular(10)),
+                      borderRadius: const BorderRadius.all(Radius.circular(10)),
                       border: Border.all(color: Colors.white, width: 1.5),
                     ),
                     child: Text('${_incoming.length}',
@@ -557,7 +557,7 @@ class _MatchesScreenState extends State<MatchesScreen>
                       color: i == 1
                           ? const Color(0xFFEF4444)
                           : const Color(0xFFDD7BDF),
-                      borderRadius: BorderRadius.all(Radius.circular(10)),
+                      borderRadius: const BorderRadius.all(Radius.circular(10)),
                     ),
                     child: Text('$count',
                         style: const TextStyle(
@@ -629,7 +629,7 @@ class _MatchesScreenState extends State<MatchesScreen>
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFDD7BDF),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+              shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
             ),
           ),
         ],

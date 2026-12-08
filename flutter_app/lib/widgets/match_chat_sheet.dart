@@ -167,7 +167,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
         height: MediaQuery.of(context).size.height * 0.78,
         decoration: BoxDecoration(
           color: AppPal.pageBg,
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
         ),
         child: Column(children: [
           // header
@@ -299,7 +299,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
               decoration: BoxDecoration(
                 gradient: mine ? const LinearGradient(colors: [_pink, _purple]) : null,
                 color: mine ? null : AppPal.card,
-                borderRadius: BorderRadius.all(Radius.circular(14)),
+                borderRadius: const BorderRadius.all(Radius.circular(14)),
                 boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0, 2))],
               ),
               child: Column(
@@ -335,7 +335,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
         decoration: BoxDecoration(
           color: AppPal.card,
-          boxShadow: [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))],
+          boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))],
         ),
         child: _canSend
             ? Row(children: [
@@ -354,7 +354,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
                       filled: true,
                       fillColor: AppPal.soft,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
+                      border: const OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
                     ),
                   ),
                 ),

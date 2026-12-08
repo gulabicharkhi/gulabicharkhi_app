@@ -160,7 +160,7 @@ class _ActionCard extends StatelessWidget {
                 )
               : null,
           color: filled ? null : AppPal.card,
-          borderRadius: BorderRadius.all(Radius.circular(16)),
+          borderRadius: const BorderRadius.all(Radius.circular(16)),
           boxShadow: [
             BoxShadow(
               color: (filled ? AppColors.primaryPink : Colors.black)
@@ -171,7 +171,7 @@ class _ActionCard extends StatelessWidget {
           ],
         ),
         child: InkWell(
-          borderRadius: BorderRadius.all(Radius.circular(12)),
+          borderRadius: const BorderRadius.all(Radius.circular(12)),
           onTap: onTap,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
@@ -184,7 +184,7 @@ class _ActionCard extends StatelessWidget {
                     color: filled
                         ? Colors.white.withValues(alpha: 0.25)
                         : AppPal.tintPurple,
-                    borderRadius: BorderRadius.all(Radius.circular(13)),
+                    borderRadius: const BorderRadius.all(Radius.circular(13)),
                   ),
                   child: Icon(
                     icon,
