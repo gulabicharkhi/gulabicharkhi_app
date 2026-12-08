@@ -16,6 +16,7 @@ class AppSettings extends ChangeNotifier {
 
   static const languages = <AppLanguage>[
     AppLanguage('en', 'English'),
+    AppLanguage('hi', 'हिन्दी (Hindi)'),
     AppLanguage('ur', 'اردو (Urdu)', rtl: true),
     AppLanguage('bn', 'বাংলা (Bengali)'),
     AppLanguage('ar', 'العربية (Arabic)', rtl: true),
@@ -32,7 +33,7 @@ class AppSettings extends ChangeNotifier {
   bool _dark = false;
 
   String get lang => _lang;
-  bool get isDark => false; // app is white-only now
+  bool get isDark => _dark;
   ThemeMode get themeMode => ThemeMode.light;
   bool get isRtl => languages.firstWhere((l) => l.code == _lang, orElse: () => languages.first).rtl;
   Locale get locale => Locale(_lang);

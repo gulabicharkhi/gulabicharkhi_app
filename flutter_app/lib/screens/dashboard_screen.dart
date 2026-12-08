@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Image;
+import '../utils/dark_mode.dart';
 import '../utils/app_theme.dart';
 import '../utils/app_strings.dart';
 import '../services/app_settings.dart';
@@ -39,7 +40,8 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   // ---- Theme-aware colours (light / dark) ----
-  bool get _dark => AppSettings.instance.isDark;
+  // Dark mode is done for the whole app by DarkMode (utils/dark_mode.dart), so the colours here stay the light ones.
+  bool get _dark => false;
   Color get _pageBg => _dark ? const Color(0xFF14111A) : AppPal.pageBg;
   Color get _card => _dark ? const Color(0xFF221D2B) : Colors.white;
   Color get _text => _dark ? const Color(0xFFF4EEF8) : AppPal.text;
@@ -712,7 +714,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   /// Dark / Light theme toggle
-  Widget _themeButton() => const SizedBox.shrink(); // dark mode removed (white-only app)
+  Widget _themeButton() {
+    final dark = AppSettings.instance.isDark;
+    return GestureDetector(
+      onTap: () => AppSettings.instance.toggleTheme(),
+      child: Tooltip(
+        message: (dark ? 'Light mode' : 'Dark mode').tr,
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            boxShadow: AppPal.shadow,
+          ),
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            transitionBuilder: (c, a) => RotationTransition(
+                turns: Tween(begin: 0.75, end: 1.0).animate(a), child: FadeTransition(opacity: a, child: c)),
+            child: Icon(
+              dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
+              key: ValueKey(dark),
+              color: AppColors.ink,
+              size: 22,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   /// 3-line menu icon -> list of all extra pages (messages, tournaments, rules...)
   Widget _menuButton() {
@@ -857,14 +887,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
           shape: BoxShape.circle,
           color: _tint,
           border: Border.all(color: _card, width: 2),
-          image: photo == null ? null : DecorationImage(image: photo, fit: BoxFit.cover),
         ),
         alignment: Alignment.center,
         child: photo == null
             ? Text(_initials(name),
                 style: TextStyle(
                     fontSize: size * 0.32, fontWeight: FontWeight.w900, color: AppColors.ink))
-            : null,
+            : ClipOval(
+                child: Image.provider(photo,
+                    width: double.infinity, height: double.infinity, fit: BoxFit.cover)),
       ),
     );
   }

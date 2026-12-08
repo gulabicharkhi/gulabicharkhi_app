@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart' show kDebugMode, debugPrint;
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Image;
+import '../utils/dark_mode.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import '../utils/app_theme.dart';

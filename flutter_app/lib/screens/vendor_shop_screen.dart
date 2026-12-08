@@ -3,7 +3,8 @@
 // Individual vendor shop page — banner, info, product grid
 // ============================================================
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Image;
+import '../utils/dark_mode.dart';
 import '../utils/app_theme.dart';
 import '../services/vendor_service.dart';
 import '../widgets/team_widgets.dart';

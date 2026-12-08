@@ -8,6 +8,7 @@ import 'screens/match_detail_screen.dart';
 import 'services/team_service.dart';
 import 'services/notification_service.dart';
 import 'utils/app_theme.dart';
+import 'utils/dark_mode.dart' show DarkMode;
 import 'services/app_settings.dart';
 
 // Use the app_links package for deep link handling:
@@ -162,9 +163,18 @@ class _GulabiCharkhiAppState extends State<GulabiCharkhiApp> {
           locale: settings.locale,
           navigatorKey: _navKey,
           // Urdu / Arabic are right-to-left
-          builder: (context, child) => Directionality(
-            textDirection: settings.isRtl ? TextDirection.rtl : TextDirection.ltr,
-            child: child ?? const SizedBox.shrink(),
+          builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: settings.isDark ? Brightness.light : Brightness.dark,
+              statusBarBrightness: settings.isDark ? Brightness.dark : Brightness.light,
+              systemNavigationBarIconBrightness: settings.isDark ? Brightness.light : Brightness.dark,
+            ),
+            // dark mode: brightness of the whole app is flipped (see DarkMode)
+            child: DarkMode.wrap(Directionality(
+              textDirection: settings.isRtl ? TextDirection.rtl : TextDirection.ltr,
+              child: child ?? const SizedBox.shrink(),
+            )),
           ),
           home: SplashScreen(onReady: _onAppReady),
         );

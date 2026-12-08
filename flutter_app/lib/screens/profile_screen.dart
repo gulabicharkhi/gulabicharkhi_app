@@ -1,7 +1,8 @@
 import 'dart:convert';
 import 'dart:async';
 import 'dart:typed_data';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Image;
+import '../utils/dark_mode.dart';
 import 'package:image_picker/image_picker.dart';
 import '../utils/app_theme.dart';
 import '../services/auth_service.dart';

@@ -5,7 +5,8 @@
 //   • "Shops"     — vendor shops listing + tap to open shop page
 // ============================================================
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Image;
+import '../utils/dark_mode.dart';
 import '../utils/app_theme.dart';
 import '../services/shop_service.dart';
 import '../services/vendor_service.dart';

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import '../utils/app_theme.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Image;
+import '../utils/dark_mode.dart';
 
 /// Hex string ("#E93D95" / "E93D95") -> Color
 Color hexColor(dynamic v, Color fallback) {
