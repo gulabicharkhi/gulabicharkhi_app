@@ -375,12 +375,15 @@ class PastelBackground extends StatelessWidget {
   final bool kite;
   /// bottom-left circles + dots (hide on pages where the bottom is busy)
   final bool bottomDecor;
+  /// pink / lavender circles at the top-left (hide inside the app tabs)
+  final bool topBubbles;
   final Color? color;
   const PastelBackground({
     super.key,
     required this.child,
     this.kite = false,
     this.bottomDecor = true,
+    this.topBubbles = true,
     this.color,
   });
 
@@ -392,7 +395,7 @@ class PastelBackground extends StatelessWidget {
         children: [
           Positioned.fill(
             child: IgnorePointer(
-              child: CustomPaint(painter: _PastelPainter(bottomDecor)),
+              child: CustomPaint(painter: _PastelPainter(bottomDecor, topBubbles)),
             ),
           ),
           if (kite)
@@ -410,7 +413,8 @@ class PastelBackground extends StatelessWidget {
 
 class _PastelPainter extends CustomPainter {
   final bool bottom;
-  _PastelPainter(this.bottom);
+  final bool top;
+  _PastelPainter(this.bottom, [this.top = true]);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -418,8 +422,10 @@ class _PastelPainter extends CustomPainter {
     final pink = Paint()..color = AppColors.pinkSoft.withValues(alpha: 0.85);
     final lav = Paint()..color = AppColors.lavender.withValues(alpha: 0.45);
     // top-left
-    canvas.drawCircle(Offset(-w * 0.02, -w * 0.03), w * 0.28, pink);
-    canvas.drawCircle(Offset(w * 0.21, w * 0.17), w * 0.085, lav);
+    if (top) {
+      canvas.drawCircle(Offset(-w * 0.02, -w * 0.03), w * 0.28, pink);
+      canvas.drawCircle(Offset(w * 0.21, w * 0.17), w * 0.085, lav);
+    }
     if (!bottom) return;
     // bottom-left
     canvas.drawCircle(Offset(w * 0.04, h + w * 0.02), w * 0.19, pink);
@@ -434,7 +440,7 @@ class _PastelPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _PastelPainter old) => old.bottom != bottom;
+  bool shouldRepaint(covariant _PastelPainter old) => old.bottom != bottom || old.top != top;
 }
 
 // ------------------------------------------------------------------

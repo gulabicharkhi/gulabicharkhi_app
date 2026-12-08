@@ -393,7 +393,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         backgroundColor: _pageBg,
         body: Stack(
           children: [
-            const Positioned.fill(child: PastelBackground(child: SizedBox.shrink())),
+            const Positioned.fill(
+                child: PastelBackground(topBubbles: false, bottomDecor: false, child: SizedBox.shrink())),
             Positioned.fill(
               child: switch (_selectedIndex) {
                 0 => _buildHomeTab(bottomInset),
@@ -441,20 +442,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
               )
             else ...[
               Padding(
-                padding: const EdgeInsets.fromLTRB(20, 14, 20, 0),
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                 child: _buildPlayerCard(),
               ),
               _buildSaleBanner(),
-              const SizedBox(height: 26),
+              const SizedBox(height: 34),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: _buildMatchesHeading(),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 14),
               _buildMatchesSlider(),
-              const SizedBox(height: 26),
+              const SizedBox(height: 34),
               _buildShopSection(),
-              const SizedBox(height: 26),
+              const SizedBox(height: 34),
               _buildBlogSection(),
             ],
           ],
@@ -561,7 +562,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final full = (_user?['name'] ?? _user?['playerName'] ?? 'Player'.tr).toString().trim();
     final first = full.isEmpty ? 'Player'.tr : full.split(RegExp(r'\s+')).first;
     return Padding(
-      padding: const EdgeInsets.only(top: 26, bottom: 4, right: 130),
+      padding: const EdgeInsets.only(top: 28, bottom: 6, right: 130),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -581,7 +582,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                  fontSize: 38, height: 1.15, fontWeight: FontWeight.w900, color: AppColors.ink, letterSpacing: -0.6)),
+                  fontSize: 34, height: 1.15, fontWeight: FontWeight.w800, color: AppColors.ink, letterSpacing: -0.6)),
           const SizedBox(height: 4),
           Text("Let's fly the kites!".tr,
               style: const TextStyle(fontSize: 15, color: AppColors.muted, fontWeight: FontWeight.w500)),
@@ -892,10 +893,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         : 'You are not in a team yet — create or join one';
 
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 18),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.92),
-        borderRadius: const BorderRadius.all(Radius.circular(28)),
+        color: Colors.white.withValues(alpha: 0.96),
+        borderRadius: const BorderRadius.all(Radius.circular(26)),
         boxShadow: AppPal.shadow,
       ),
       child: Column(
@@ -958,7 +959,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           Row(
             children: [
               _stat('$matches', 'Matches'),
@@ -993,7 +994,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ],
           ),
           if (matches > 0) ...[
-            const SizedBox(height: 14),
+            const SizedBox(height: 18),
             Row(
               children: [
                 Text('Win rate'.tr,
@@ -1030,7 +1031,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     }
     if (maxOff <= 0) return const SizedBox.shrink();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+      padding: const EdgeInsets.fromLTRB(20, 22, 20, 0),
       child: GestureDetector(
         onTap: () => _goTab(3),
         child: Container(
@@ -1165,7 +1166,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               Text('Matches near you'.tr,
                   style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.ink, letterSpacing: -0.3)),
+                      fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink, letterSpacing: -0.3)),
               if (sub.isNotEmpty)
                 Text(sub, style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
             ],
@@ -1294,7 +1295,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: [
                 Text(title.tr,
                     style: const TextStyle(
-                        fontSize: 22, fontWeight: FontWeight.w800, color: AppColors.ink, letterSpacing: -0.3)),
+                        fontSize: 20, fontWeight: FontWeight.w800, color: AppColors.ink, letterSpacing: -0.3)),
                 if (sub.isNotEmpty)
                   Text(sub.tr, style: const TextStyle(color: AppColors.muted, fontSize: 12.5)),
               ],
@@ -1689,8 +1690,6 @@ class _HomeSky extends StatelessWidget {
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          Positioned(left: 10, top: 96, child: _cloud(150, 0.55)),
-          Positioned(right: -30, top: 78, child: _cloud(110, 0.45)),
           const Positioned(right: 26, top: 0, child: KiteMark(width: 108)),
         ],
       ),

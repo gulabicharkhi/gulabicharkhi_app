@@ -92,6 +92,7 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
             onRefresh: () => _load(silent: true),
             child: ListView(
               padding: EdgeInsets.fromLTRB(20, 0, 20, widget.bottomPadding),
+              physics: const AlwaysScrollableScrollPhysics(),
               children: [
                 if (!widget.showBack) _titleBlock(),
                 _actionCard(
@@ -102,7 +103,7 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
                   subtitle: 'Browse, scan a QR, or enter an invite code',
                   onTap: () => _go(const JoinTeamScreen()),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 12),
                 _actionCard(
                   tile: const Color(0xFFFFE3F1),
                   icon: Icons.workspace_premium_rounded,
@@ -112,16 +113,26 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
                   onTap: _createTeam,
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(2, 26, 2, 12),
+                  padding: const EdgeInsets.fromLTRB(4, 30, 4, 14),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       const Expanded(
                         child: Text('My Teams',
                             style: TextStyle(
-                                fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.2,
+                                color: AppColors.ink)),
                       ),
-                      Text('${_teams.length} ${_teams.length == 1 ? 'team' : 'teams'}',
-                          style: const TextStyle(fontSize: 14, color: AppColors.muted)),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: const BoxDecoration(
+                            color: Color(0xFFEFE9FF), borderRadius: BorderRadius.all(Radius.circular(20))),
+                        child: Text('${_teams.length} ${_teams.length == 1 ? 'team' : 'teams'}',
+                            style: const TextStyle(
+                                fontSize: 12, fontWeight: FontWeight.w700, color: AppColors.inkSoft)),
+                      ),
                     ],
                   ),
                 ),
@@ -133,13 +144,7 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
                 else if (_teams.isEmpty)
                   _emptyCard()
                 else
-                  ..._teams.map((t) => TeamRow(
-                        team: t,
-                        onTap: () => _go(TeamDetailScreen(teamId: t['id'].toString())),
-                        trailing: t['isCaptain'] == true
-                            ? MiniPill('Captain', fg: AppColors.pink, bg: AppPal.tint)
-                            : const Icon(Icons.chevron_right_rounded, color: AppColors.ink),
-                      )),
+                  ..._teams.map((t) => _teamCard(t)),
                 if (_pending.isNotEmpty) ...[
                   const SectionLabel('Pending requests'),
                   ..._pending.map((t) => TeamRow(
@@ -164,7 +169,7 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
     if (widget.showBack) {
       return Scaffold(
         backgroundColor: AppColors.cream,
-        body: PastelBackground(kite: false, child: content),
+        body: PastelBackground(kite: false, topBubbles: false, child: content),
       );
     }
     // inside the dashboard the pastel background is already drawn behind this tab
@@ -222,38 +227,23 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
     );
   }
 
-  /// "Teams / Form your kite battle squad" with the kite on the right
+  /// "Teams / Form your kite battle squad" - clean title, no decorations
   Widget _titleBlock() {
-    return SizedBox(
-      height: 190,
-      child: Stack(
-        clipBehavior: Clip.none,
+    return const Padding(
+      padding: EdgeInsets.fromLTRB(4, 30, 4, 26),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Positioned(right: -20, top: 70, child: CloudMark(width: 170)),
-          const Positioned(right: 0, top: 8, child: KiteMark(width: 112)),
-          Padding(
-            padding: const EdgeInsets.only(top: 36, right: 120),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('Teams',
-                    style: TextStyle(
-                        fontSize: 44, height: 1.1, fontWeight: FontWeight.w500, color: AppColors.ink)),
-                const SizedBox(height: 4),
-                const Text('Form your kite battle squad',
-                    style: TextStyle(fontSize: 15, color: AppColors.muted, fontWeight: FontWeight.w500)),
-                const SizedBox(height: 10),
-                Container(
-                  width: 60,
-                  height: 3,
-                  decoration: const BoxDecoration(
-                    color: AppColors.pink,
-                    borderRadius: BorderRadius.all(Radius.circular(2)),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          Text('Teams',
+              style: TextStyle(
+                  fontSize: 30,
+                  height: 1.1,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.6,
+                  color: AppColors.ink)),
+          SizedBox(height: 6),
+          Text('Form your kite battle squad',
+              style: TextStyle(fontSize: 14, color: AppColors.muted, fontWeight: FontWeight.w500)),
         ],
       ),
     );
@@ -269,42 +259,130 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
   }) {
     return GestureDetector(
       onTap: onTap,
+      behavior: HitTestBehavior.opaque,
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.92),
-          borderRadius: const BorderRadius.all(Radius.circular(28)),
+          color: Colors.white,
+          borderRadius: const BorderRadius.all(Radius.circular(22)),
           boxShadow: AppPal.shadow,
         ),
         child: Row(
           children: [
             Container(
-              width: 74,
-              height: 74,
-              decoration: BoxDecoration(color: tile, borderRadius: const BorderRadius.all(Radius.circular(22))),
-              child: Icon(icon, color: iconColor, size: 34),
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [tile, Colors.white],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: const BorderRadius.all(Radius.circular(16)),
+              ),
+              child: Icon(icon, color: iconColor, size: 26),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title,
                       style: const TextStyle(
-                          color: AppColors.ink, fontSize: 19, fontWeight: FontWeight.w600)),
-                  const SizedBox(height: 4),
+                          color: AppColors.ink,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.2)),
+                  const SizedBox(height: 3),
                   Text(subtitle,
-                      style: const TextStyle(color: AppColors.muted, fontSize: 13.5, height: 1.3)),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: AppColors.muted, fontSize: 12.5, height: 1.3)),
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 10),
             Container(
-              width: 46,
-              height: 46,
-              decoration: const BoxDecoration(color: Color(0xFFFFE3F1), shape: BoxShape.circle),
-              child: const Icon(Icons.arrow_forward_rounded, color: Color(0xFF8A1FA8), size: 22),
+              width: 34,
+              height: 34,
+              decoration: const BoxDecoration(color: Color(0xFFF5F0FF), shape: BoxShape.circle),
+              child: const Icon(Icons.arrow_forward_rounded, color: AppColors.inkSoft, size: 18),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// One team in "My Teams"
+  Widget _teamCard(Map<String, dynamic> t) {
+    final name = (t['name'] ?? '').toString();
+    final region = (t['region'] ?? t['city'] ?? '').toString();
+    final count = t['memberCount'] ?? 0;
+    final max = t['maxMembers'] ?? 10;
+    final captain = t['isCaptain'] == true;
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => _go(TeamDetailScreen(teamId: t['id'].toString())),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: const BorderRadius.all(Radius.circular(22)),
+          boxShadow: AppPal.shadow,
+        ),
+        child: Row(
+          children: [
+            TeamAvatar(
+              name: name,
+              tag: (t['tag'] ?? '').toString(),
+              logo: t['logo']?.toString(),
+              size: 52,
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.2,
+                          color: AppColors.ink)),
+                  const SizedBox(height: 5),
+                  Row(
+                    children: [
+                      if (region.isNotEmpty) ...[
+                        const Icon(Icons.location_on_rounded, size: 13, color: AppColors.muted),
+                        const SizedBox(width: 3),
+                        Flexible(
+                          child: Text(region,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                        ),
+                        const SizedBox(width: 10),
+                      ],
+                      const Icon(Icons.groups_rounded, size: 14, color: AppColors.muted),
+                      const SizedBox(width: 3),
+                      Text('$count/$max',
+                          style: const TextStyle(fontSize: 12, color: AppColors.muted)),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Wrap(spacing: 6, runSpacing: 4, children: [
+                    StatusPill(full: t['status'] == 'full'),
+                    if (captain) MiniPill('Captain', fg: AppColors.pink, bg: AppPal.tint),
+                  ]),
+                ],
+              ),
+            ),
+            const SizedBox(width: 6),
+            const Icon(Icons.chevron_right_rounded, color: AppColors.muted, size: 24),
           ],
         ),
       ),
@@ -313,48 +391,47 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
 
   Widget _emptyCard() {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 10, 20, 24),
+      padding: const EdgeInsets.fromLTRB(24, 30, 24, 26),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.9),
-        borderRadius: const BorderRadius.all(Radius.circular(30)),
+        color: Colors.white,
+        borderRadius: const BorderRadius.all(Radius.circular(24)),
         boxShadow: AppPal.shadow,
       ),
       child: Column(
         children: [
-          SizedBox(
-            height: 150,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                const Positioned(left: 4, bottom: 8, child: CloudMark(width: 150)),
-                const Positioned(right: 0, bottom: 20, child: CloudMark(width: 120)),
-                const Positioned(top: 4, child: KiteMark(width: 96)),
-              ],
+          Container(
+            width: 64,
+            height: 64,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(colors: AppColors.headerGradient),
+              shape: BoxShape.circle,
             ),
+            child: const Icon(Icons.groups_rounded, color: AppColors.inkSoft, size: 30),
           ),
-          const Text('No teams yet!',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.ink)),
+          const SizedBox(height: 16),
+          const Text('No teams yet',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.ink)),
           const SizedBox(height: 6),
           const Text('Join or create a team to start\nyour kite battle journey.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 15.5, height: 1.4, color: AppColors.muted)),
-          const SizedBox(height: 18),
+              style: TextStyle(fontSize: 13.5, height: 1.45, color: AppColors.muted)),
+          const SizedBox(height: 20),
           GestureDetector(
             onTap: () => _go(const JoinTeamScreen()),
             child: Container(
-              height: 54,
-              padding: const EdgeInsets.symmetric(horizontal: 34),
+              height: 46,
+              padding: const EdgeInsets.symmetric(horizontal: 28),
               decoration: const BoxDecoration(
                 gradient: AppColors.softGradient,
-                borderRadius: BorderRadius.all(Radius.circular(27)),
+                borderRadius: BorderRadius.all(Radius.circular(23)),
               ),
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.groups_rounded, color: AppColors.ink, size: 22),
-                  SizedBox(width: 10),
+                  Icon(Icons.search_rounded, color: AppColors.ink, size: 19),
+                  SizedBox(width: 8),
                   Text('Explore Teams',
-                      style: TextStyle(color: AppColors.ink, fontSize: 16.5, fontWeight: FontWeight.w600)),
+                      style: TextStyle(color: AppColors.ink, fontSize: 14.5, fontWeight: FontWeight.w700)),
                 ],
               ),
             ),

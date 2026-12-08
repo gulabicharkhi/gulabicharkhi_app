@@ -902,7 +902,16 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
             ChoiceChip(
               label: Text(n == 0 ? 'Open' : 'First to $n'),
               selected: _target == n,
-              selectedColor: AppColors.ink.withValues(alpha: 0.18),
+              showCheckmark: false,
+              backgroundColor: AppPal.soft,
+              selectedColor: AppColors.lavender.withValues(alpha: 0.55),
+              side: BorderSide(
+                  color: _target == n ? AppColors.inkSoft : AppPal.line, width: 1.2),
+              shape: const StadiumBorder(),
+              labelStyle: TextStyle(
+                  fontSize: 13,
+                  fontWeight: _target == n ? FontWeight.w700 : FontWeight.w500,
+                  color: AppColors.ink),
               onSelected: (_) => setState(() => _target = n),
             ),
         ]),
