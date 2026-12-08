@@ -942,12 +942,12 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
 
     return Container(
       width: double.infinity,
-      margin: const EdgeInsets.only(bottom: 10),
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
       decoration: BoxDecoration(
         color: AppPal.card,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        border: Border.all(color: AppPal.tint),
+        borderRadius: const BorderRadius.all(Radius.circular(22)),
+        boxShadow: AppPal.shadow,
       ),
       child: Column(children: [
         Row(children: [
@@ -1037,7 +1037,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     await _quickClaimCut(winnerId, winnerName);
   }
 
-  // ── CREX-style hero: both captains' profile photos fill their half, VS in the middle ──
+  // ── Face-off hero: soft gradient, two round team photos joined by a kite string ──
   Widget _buildLiveHeroHeader() {
     final m      = _m;
     final topPad = MediaQuery.of(context).padding.top;
@@ -1067,233 +1067,269 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     final flip    = _mySide == 'opponent';
     final ch      = BattleService.asMap(m[flip ? 'opponentTeam' : 'challengerTeam']) ?? {};
     final op      = BattleService.asMap(m[flip ? 'challengerTeam' : 'opponentTeam']) ?? {};
-    final chName  = (ch['name'] ?? '').toString().trim();
-    final opName  = (op['name'] ?? '').toString().trim();
-    final chTag   = ((ch['tag'] ?? '').toString().trim().isNotEmpty ? ch['tag'] : chName).toString().trim();
-    final opTag   = ((op['tag'] ?? '').toString().trim().isNotEmpty ? op['tag'] : opName).toString().trim();
     final venue   = (m['venue'] ?? '').toString().trim();
     final area    = (m['area']  ?? '').toString().trim();
+    final place   = [if (venue.isNotEmpty) venue, if (area.isNotEmpty) area].join(', ');
     final status  = (m['status'] ?? '').toString();
     final isLive  = status == 'live';
     final isFinal = status == 'final';
     final target  = (m['targetScore'] as num?)?.toInt() ?? 0;
+    final when    = (m['scheduledAt'] ?? '').toString().isNotEmpty ? _fmt(m['scheduledAt']) : '';
+    final lCuts   = (m[flip ? 'opponentCuts' : 'challengerCuts'] as num?)?.toInt() ?? 0;
+    final rCuts   = (m[flip ? 'challengerCuts' : 'opponentCuts'] as num?)?.toInt() ?? 0;
+    final mine    = _mySide.isNotEmpty;
 
-    const leftCols  = [Color(0xFFFFB3D9), Color(0xFFC9B9FF)];
-    const rightCols = [Color(0xFFC9B9FF), Color(0xFFA9C4FF)];
+    Widget statusPill() {
+      final label = isLive
+          ? 'LIVE'
+          : isFinal
+              ? 'FINAL'
+              : status == 'accepted'
+                  ? 'READY'
+                  : status == 'cancelled'
+                      ? 'CANCELLED'
+                      : 'PENDING';
+      final col = isLive ? AppColors.pink : (isFinal ? AppColors.inkSoft : AppPal.amber);
+      final pill = Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.9),
+          borderRadius: const BorderRadius.all(Radius.circular(20)),
+        ),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(width: 7, height: 7, decoration: BoxDecoration(color: col, shape: BoxShape.circle)),
+          const SizedBox(width: 6),
+          Text(label,
+              style: TextStyle(
+                  color: col, fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 0.6)),
+        ]),
+      );
+      return isLive
+          ? AnimatedBuilder(
+              animation: _pulseAnim,
+              builder: (_, __) => Opacity(opacity: _pulseAnim.value, child: pill),
+            )
+          : pill;
+    }
 
-    final subtitle = [if (venue.isNotEmpty) venue, if (area.isNotEmpty) area].join(' · ');
-    final subLine  = subtitle.isNotEmpty
-        ? subtitle
-        : (m['scheduledAt'] ?? '').toString().isNotEmpty
-            ? _fmt(m['scheduledAt'])
-            : 'Gulabi Charkhi · Kite Battle';
-
-    final statusPill = isLive
-        ? AnimatedBuilder(
-            animation: _pulseAnim,
-            builder: (_, __) => Opacity(
-              opacity: _pulseAnim.value,
-              child: _heroPill('LIVE', AppColors.ink, dot: true),
+    Widget teamCol(Map<String, dynamic> t, {required bool me}) {
+      final name = (t['name'] ?? '').toString().trim();
+      final tag  = (t['tag'] ?? '').toString().trim();
+      final raw  = (t['logo'] ?? '').toString().trim().isNotEmpty
+          ? (t['logo'] ?? '').toString().trim()
+          : (t['photo'] ?? '').toString().trim();
+      final base = tag.isNotEmpty ? tag : name;
+      final initials = base.isEmpty
+          ? '?'
+          : base.substring(0, base.length < 2 ? base.length : 2).toUpperCase();
+      return SizedBox(
+        width: 112,
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Container(
+            width: 84,
+            height: 84,
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: const LinearGradient(
+                colors: [AppColors.pink, AppColors.lavender],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              boxShadow: [
+                BoxShadow(
+                    color: AppColors.pink.withValues(alpha: 0.25),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6)),
+              ],
             ),
-          )
-        : isFinal
-            ? _heroPill('FINAL', AppColors.ink)
-            : _heroPill('UPCOMING', AppColors.ink);
+            child: Container(
+              decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+              padding: const EdgeInsets.all(2),
+              child: ClipOval(
+                child: SizedBox.expand(
+                  child: _rawImage(
+                    raw,
+                    fallback: () => Container(
+                      color: const Color(0xFFF1EBFF),
+                      alignment: Alignment.center,
+                      child: Text(initials,
+                          style: const TextStyle(
+                              fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.ink)),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(name.isEmpty ? 'Team' : name,
+              maxLines: 2,
+              textAlign: TextAlign.center,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                  fontSize: 14.5,
+                  height: 1.2,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                  color: AppColors.ink)),
+          const SizedBox(height: 4),
+          Text(me ? 'YOUR TEAM' : (tag.isEmpty ? ' ' : tag.toUpperCase()),
+              style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.8,
+                  color: me ? AppColors.pink : AppColors.inkSoft)),
+        ]),
+      );
+    }
 
-    return SizedBox(
-      width: double.infinity,
-      height: 275 + topPad,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // ── Two captain photos, one per half ─────────────────────────
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(bottom: Radius.circular(26)),
-              child: Stack(fit: StackFit.expand, children: [
-                Row(children: [
-                  Expanded(child: _heroHalf(ch, leftCols)),
-                  Expanded(child: _heroHalf(op, rightCols)),
+    // centre piece: score (live / final) or a kite string with a swords icon
+    Widget centre() {
+      if (isLive || isFinal) {
+        return Column(mainAxisSize: MainAxisSize.min, children: [
+          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            Text('$lCuts',
+                style: const TextStyle(
+                    fontSize: 34, height: 1, fontWeight: FontWeight.w800, color: AppColors.ink)),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 6),
+              child: Text('-',
+                  style: TextStyle(fontSize: 26, fontWeight: FontWeight.w500, color: AppColors.muted)),
+            ),
+            Text('$rCuts',
+                style: const TextStyle(
+                    fontSize: 34, height: 1, fontWeight: FontWeight.w800, color: AppColors.ink)),
+          ]),
+          const SizedBox(height: 6),
+          const Text('CUTS',
+              style: TextStyle(
+                  fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1.2, color: AppColors.muted)),
+        ]);
+      }
+      Widget line() => Expanded(
+            child: Container(
+              height: 2,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(colors: [
+                  AppColors.pink.withValues(alpha: 0.0),
+                  AppColors.pink.withValues(alpha: 0.55),
                 ]),
-                // thin glowing divider between the two players
-                Align(
-                  alignment: Alignment.center,
-                  child: Container(
-                    width: 2,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Color(0x00FFFFFF), Color(0x99FFFFFF), Color(0x00FFFFFF)],
-                      ),
-                    ),
-                  ),
-                ),
-                // dark top (status bar) + dark bottom (text) fades
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [Color(0x99FFFFFF), Color(0x00FFFFFF), Color(0x00FFFFFF), Color(0xE6FFFFFF)],
-                      stops: [0.0, 0.25, 0.55, 1.0],
-                    ),
-                  ),
-                ),
+              ),
+            ),
+          );
+      return Row(children: [
+        line(),
+        Container(
+          width: 36,
+          height: 36,
+          margin: const EdgeInsets.symmetric(horizontal: 4),
+          decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+          child: const Icon(Icons.sports_kabaddi_rounded, size: 18, color: AppColors.pink),
+        ),
+        Expanded(
+          child: Container(
+            height: 2,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(colors: [
+                AppColors.pink.withValues(alpha: 0.55),
+                AppColors.pink.withValues(alpha: 0.0),
               ]),
             ),
           ),
+        ),
+      ]);
+    }
 
-          // ── Top bar: back + status + share + leaderboard ─────────────
-          Positioned(
-            top: topPad + 8,
-            left: 14,
-            right: 14,
-            child: Row(children: [
-              _hideWhenCapturing(_headerBackBtn()),
-              const Spacer(),
-              statusPill,
-              const SizedBox(width: 8),
-              _hideWhenCapturing(GestureDetector(
-                onTap: () => showLeaderboardSheet(context),
-                child: Container(
-                  width: 36, height: 36,
-                  decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.78),
-                      shape: BoxShape.circle),
-                  child: const Icon(Icons.bar_chart_rounded,
-                      color: AppColors.ink, size: 20),
-                ),
-              )),
-            ]),
+    Widget chip(IconData icon, String text) => Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.85),
+            borderRadius: const BorderRadius.all(Radius.circular(20)),
           ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            Icon(icon, size: 14, color: AppColors.inkSoft),
+            const SizedBox(width: 6),
+            Flexible(
+              child: Text(text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.ink)),
+            ),
+          ]),
+        );
 
-          // ── Centre: team crests with VS in the middle + match format ──
-          Positioned(
-            top: topPad + 90,
-            left: 0,
-            right: 0,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    _crest(ch, size: 54),
-                    const SizedBox(width: 6),
-                    ShaderMask(
-                      shaderCallback: (r) => AppColors.textGradient.createShader(r),
-                      child: const Text('VS',
-                          style: TextStyle(
-                            color: AppColors.ink,
-                            fontSize: 30,
-                            fontWeight: FontWeight.w900,
-                            fontStyle: FontStyle.italic,
-                            shadows: [Shadow(color: Color(0xAAF59E0B), blurRadius: 14)],
-                          )),
-                    ),
-                    const SizedBox(width: 6),
-                    _crest(op, size: 54),
-                  ],
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.fromLTRB(18, topPad + 10, 18, 22),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          colors: [Color(0xFFFFE3F1), Color(0xFFE6E0FF)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // top bar
+          Row(children: [
+            _hideWhenCapturing(_headerBackBtn()),
+            const Spacer(),
+            statusPill(),
+            const Spacer(),
+            _hideWhenCapturing(GestureDetector(
+              onTap: () => showLeaderboardSheet(context),
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.78), shape: BoxShape.circle),
+                child: const Icon(Icons.bar_chart_rounded, color: AppColors.ink, size: 20),
+              ),
+            )),
+          ]),
+          const SizedBox(height: 22),
+          // the two teams
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              teamCol(ch, me: mine),
+              Expanded(child: Padding(padding: const EdgeInsets.only(top: 22), child: centre())),
+              teamCol(op, me: false),
+            ],
+          ),
+          const SizedBox(height: 18),
+          // info chips
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              chip(target > 0 ? Icons.flag_rounded : Icons.all_inclusive_rounded,
+                  target > 0 ? 'First to $target cuts' : 'Open match'),
+              if (when.isNotEmpty) chip(Icons.calendar_today_rounded, when),
+              if (place.isNotEmpty) chip(Icons.location_on_rounded, place),
+            ],
+          ),
+          if (isLive || isFinal) ...[
+            const SizedBox(height: 14),
+            _hideWhenCapturing(GestureDetector(
+              onTap: _openScores,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(colors: AppColors.softColors),
+                  borderRadius: BorderRadius.all(Radius.circular(22)),
                 ),
-                const SizedBox(height: 14),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: const Color(0xAA0B1030),
-                    borderRadius: const BorderRadius.all(Radius.circular(8)),
-                    border: Border.all(color: AppColors.line),
-                  ),
-                  child: Text(
-                    target > 0 ? 'FIRST TO $target CUTS' : 'OPEN MATCH',
+                child: Text(isLive ? 'Live score  ›' : 'Scorecard  ›',
                     style: const TextStyle(
-                        color: AppColors.ink,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.4),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          // ── Bottom strip: "GT vs SRH · LIVE" + Live Score button ──────
-          Positioned(
-            left: 16,
-            right: 16,
-            bottom: 14,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(children: [
-                        Flexible(
-                          child: Text(
-                            '${chTag.isEmpty ? 'Team A' : chTag} vs ${opTag.isEmpty ? 'Team B' : opTag}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                color: AppColors.ink,
-                                fontSize: 19,
-                                fontWeight: FontWeight.w900,
-                                shadows: [Shadow(color: AppColors.muted, blurRadius: 6)]),
-                          ),
-                        ),
-                        if (isLive) ...[
-                          const SizedBox(width: 8),
-                          Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.85),
-                              borderRadius: const BorderRadius.all(Radius.circular(8)),
-                            ),
-                            child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                              CircleAvatar(radius: 3, backgroundColor: Color(0xFFF7F2FF)),
-                              SizedBox(width: 4),
-                              Text('LIVE',
-                                  style: TextStyle(
-                                      color: AppColors.ink,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800)),
-                            ]),
-                          ),
-                        ],
-                      ]),
-                      const SizedBox(height: 2),
-                      Text(subLine,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: AppColors.ink, fontSize: 12.5)),
-                    ],
-                  ),
-                ),
-                if (isLive || isFinal) ...[
-                  const SizedBox(width: 10),
-                  _hideWhenCapturing(GestureDetector(
-                    onTap: _openScores,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.78),
-                        borderRadius: const BorderRadius.all(Radius.circular(12)),
-                        border: Border.all(color: AppColors.line),
-                      ),
-                      child: Text(isLive ? 'Live Score ›' : 'Scorecard ›',
-                          style: const TextStyle(
-                              color: AppColors.ink,
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700)),
-                    ),
-                  )),
-                ],
-              ],
-            ),
-          ),
+                        color: AppColors.ink, fontSize: 13.5, fontWeight: FontWeight.w800)),
+              ),
+            )),
+          ],
         ],
       ),
     );
@@ -1488,7 +1524,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
       child: SingleChildScrollView(
         // Clamping = no iOS-style bounce, so the page can never be dragged down below the pinned header
         physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
-        padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
+        padding: const EdgeInsets.fromLTRB(18, 20, 18, 110),
         child: RepaintBoundary(
           key: _bodyKey,
           child: Container(
@@ -1498,7 +1534,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
               children: [
           // ── SCOREBOARD ──────────────────────────────────────────────────
           _scoreCard(m, status, ch, op),
-          const SizedBox(height: 10),
+          const SizedBox(height: 16),
 
           // ── MATCH FORMAT (first to 5 / 7 / 9 cuts) ──────────────────────
           if (((m['targetScore'] as num?)?.toInt() ?? 0) > 0) ...[
@@ -1596,7 +1632,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     );
   }
 
-  // ── scoreboard ────────────────────────────────────────────────────────────
+  // ── match progress card (steps while waiting, scores once the match runs) ──
   Widget _scoreCard(Map<String, dynamic> m, String status,
       Map<String, dynamic> ch, Map<String, dynamic> op) {
     final showScore = status == 'live' || status == 'final';
@@ -1606,184 +1642,165 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     final lCuts     = (m[flip ? 'opponentCuts' : 'challengerCuts'] as num?)?.toInt() ?? 0;
     final rCuts     = (m[flip ? 'challengerCuts' : 'opponentCuts'] as num?)?.toInt() ?? 0;
     final target    = (m['targetScore'] as num?)?.toInt() ?? 0;
-    final venue     = (m['venue'] ?? '').toString().trim();
-    final area      = (m['area']  ?? '').toString().trim();
-    final centre    = status == 'live'
-        ? 'Live'
-        : status == 'final'
-            ? 'Final'
-            : status == 'accepted'
-                ? 'Ready'
-                : 'Upcoming';
-    final centreCol = status == 'live'
-        ? AppColors.pink
-        : status == 'final'
-            ? AppColors.muted
-            : AppColors.ink;
 
-    Widget bar(int cuts, Color c) => ClipRRect(
+    String shortName(Map<String, dynamic> t) {
+      final tag = (t['tag'] ?? '').toString().trim();
+      return (tag.isNotEmpty ? tag : (t['name'] ?? '').toString()).toUpperCase();
+    }
+
+    Widget bar(int cuts) => ClipRRect(
           borderRadius: const BorderRadius.all(Radius.circular(6)),
           child: LinearProgressIndicator(
             value: (cuts / target).clamp(0.0, 1.0),
             minHeight: 7,
-            color: c,
-            backgroundColor: c.withValues(alpha: 0.14),
+            color: AppColors.pink,
+            backgroundColor: AppPal.tint,
           ),
         );
 
+    Widget side(Map<String, dynamic> t, int cuts) => Expanded(
+          child: Column(children: [
+            Text(shortName(t),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                    fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.8, color: AppColors.inkSoft)),
+            const SizedBox(height: 4),
+            Text('$cuts',
+                style: const TextStyle(
+                    fontSize: 46, height: 1.05, fontWeight: FontWeight.w800, color: AppColors.ink)),
+          ]),
+        );
+
+    // 4-step tracker
+    Widget tracker() {
+      const labels = ['Challenged', 'Accepted', 'Live', 'Final'];
+      final cur = status == 'final' ? 3 : status == 'live' ? 2 : status == 'accepted' ? 1 : 0;
+      Widget dot(int i) {
+        if (i < cur) {
+          return Container(
+            width: 22,
+            height: 22,
+            decoration: const BoxDecoration(
+                gradient: LinearGradient(colors: [AppColors.pink, AppColors.lavender]),
+                shape: BoxShape.circle),
+            child: const Icon(Icons.check_rounded, size: 14, color: Colors.white),
+          );
+        }
+        if (i == cur) {
+          return Container(
+            width: 22,
+            height: 22,
+            decoration: BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+                border: Border.all(color: AppColors.pink, width: 2)),
+            child: Center(
+              child: Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(color: AppColors.pink, shape: BoxShape.circle)),
+            ),
+          );
+        }
+        return Container(
+          width: 22,
+          height: 22,
+          decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppPal.line, width: 2)),
+        );
+      }
+
+      return Row(
+        children: [
+          for (int i = 0; i < labels.length; i++)
+            Expanded(
+              child: Column(children: [
+                Row(children: [
+                  Expanded(
+                      child: Container(
+                          height: 2,
+                          color: i == 0
+                              ? Colors.transparent
+                              : (i <= cur ? AppColors.pink.withValues(alpha: 0.5) : AppPal.line))),
+                  dot(i),
+                  Expanded(
+                      child: Container(
+                          height: 2,
+                          color: i == labels.length - 1
+                              ? Colors.transparent
+                              : (i < cur ? AppColors.pink.withValues(alpha: 0.5) : AppPal.line))),
+                ]),
+                const SizedBox(height: 8),
+                Text(labels[i],
+                    style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: i == cur ? FontWeight.w800 : FontWeight.w500,
+                        color: i <= cur ? AppColors.ink : AppColors.muted)),
+              ]),
+            ),
+        ],
+      );
+    }
+
     return Container(
+      padding: const EdgeInsets.fromLTRB(18, 20, 18, 18),
       decoration: BoxDecoration(
         color: AppPal.card,
-        borderRadius: const BorderRadius.all(Radius.circular(16)),
-        boxShadow: [
-          BoxShadow(
-              color: AppColors.ink.withValues(alpha: 0.06),
-              blurRadius: 14,
-              offset: const Offset(0, 4))
-        ],
+        borderRadius: const BorderRadius.all(Radius.circular(24)),
+        boxShadow: AppPal.shadow,
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-            child: Row(
-              children: [
-                _statusPill(status),
-                const Spacer(),
-                if ((m['scheduledAt'] ?? '').toString().isNotEmpty) ...[
-                  const Icon(Icons.calendar_today_rounded,
-                      size: 12, color: AppColors.ink),
-                  const SizedBox(width: 4),
-                  Text(_fmt(m['scheduledAt']),
-                      style: const TextStyle(
-                          fontSize: 11.5, color: AppColors.ink)),
-                ],
-              ],
-            ),
-          ),
-          // ── scoreboard: TEAM  score | status | score  TEAM ────────────
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-              decoration: BoxDecoration(
-                color: AppPal.soft,
-                borderRadius: const BorderRadius.all(Radius.circular(16)),
+          if (status == 'cancelled')
+            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+              Icon(Icons.cancel_rounded, size: 18, color: AppPal.red),
+              const SizedBox(width: 8),
+              Text('This challenge was cancelled',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppPal.red)),
+            ])
+          else if (showScore) ...[
+            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              side(leftT, lCuts),
+              const Padding(
+                padding: EdgeInsets.only(bottom: 8),
+                child: Text(':',
+                    style: TextStyle(fontSize: 34, fontWeight: FontWeight.w300, color: AppColors.muted)),
               ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Expanded(child: _scoreTeam(leftT, showScore ? lCuts : null, left: true)),
-                  SizedBox(
-                    width: 74,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (status == 'live')
-                          Row(mainAxisSize: MainAxisSize.min, children: [
-                            CircleAvatar(radius: 3.5, backgroundColor: centreCol),
-                            const SizedBox(width: 4),
-                            Text(centre,
-                                style: TextStyle(
-                                    color: centreCol,
-                                    fontWeight: FontWeight.w900,
-                                    fontSize: 14)),
-                          ])
-                        else
-                          Text(centre,
-                              style: TextStyle(
-                                  color: centreCol,
-                                  fontWeight: FontWeight.w900,
-                                  fontSize: 14)),
-                        const SizedBox(height: 4),
-                        Container(
-                          width: 34,
-                          height: 34,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                              color: AppPal.card, shape: BoxShape.circle),
-                          child: const Text('VS',
-                              style: TextStyle(
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w900,
-                                  color: AppColors.ink)),
-                        ),
-                        const SizedBox(height: 3),
-                        const Text('CUTS',
-                            style: TextStyle(
-                                fontSize: 9.5,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.ink,
-                                letterSpacing: 1)),
-                      ],
-                    ),
-                  ),
-                  Expanded(child: _scoreTeam(rightT, showScore ? rCuts : null, left: false)),
-                ],
-              ),
-            ),
-          ),
-          // ── progress towards the target (5 / 7 / 9) ───────────────────
-          if (showScore && target > 0)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: Row(children: [
-                Text('$lCuts/$target',
-                    style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.ink)),
-                const SizedBox(width: 8),
-                Expanded(child: bar(lCuts, AppColors.ink)),
-                const SizedBox(width: 10),
-                Expanded(child: bar(rCuts, AppColors.ink)),
-                const SizedBox(width: 8),
-                Text('$rCuts/$target',
-                    style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.ink)),
-              ]),
-            ),
-          // ── quick links: player-wise scores + leaderboard ─────────────
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 12),
-            child: Row(children: [
-              if (showScore) ...[
-                Expanded(
-                  child: _linkBtn(Icons.scoreboard_rounded, 'Player scores', _openScores),
-                ),
-                const SizedBox(width: 10),
-              ],
-              Expanded(
-                child: _linkBtn(Icons.emoji_events_rounded, 'Leaderboard',
-                    () => showLeaderboardSheet(context)),
-              ),
+              side(rightT, rCuts),
             ]),
-          ),
-          if (venue.isNotEmpty || area.isNotEmpty)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(14, 10, 14, 12),
-              decoration: BoxDecoration(
-                color: AppPal.soft,
-                borderRadius: const BorderRadius.all(Radius.circular(16)),
-              ),
-              child: Row(children: [
-                const Icon(Icons.location_on_rounded,
-                    size: 14, color: AppColors.ink),
-                const SizedBox(width: 6),
-                Expanded(
-                  child: Text(
-                    [venue, area].where((s) => s.isNotEmpty).join(' · '),
-                    style: const TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.ink),
-                  ),
-                ),
+            if (target > 0) ...[
+              const SizedBox(height: 16),
+              Row(children: [
+                Expanded(child: bar(lCuts)),
+                const SizedBox(width: 14),
+                Expanded(child: bar(rCuts)),
               ]),
+              const SizedBox(height: 6),
+              Row(children: [
+                Text('$lCuts / $target',
+                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.muted)),
+                const Spacer(),
+                Text('$rCuts / $target',
+                    style: const TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: AppColors.muted)),
+              ]),
+            ],
+          ] else
+            tracker(),
+          const SizedBox(height: 18),
+          Row(children: [
+            if (showScore) ...[
+              Expanded(child: _linkBtn(Icons.scoreboard_rounded, 'Player scores', _openScores)),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: _linkBtn(Icons.emoji_events_rounded, 'Leaderboard',
+                  () => showLeaderboardSheet(context)),
             ),
+          ]),
         ],
       ),
     );
@@ -1792,19 +1809,17 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
   Widget _linkBtn(IconData icon, String label, VoidCallback onTap) => GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 10),
+          padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: AppColors.ink.withValues(alpha: 0.08),
-            borderRadius: const BorderRadius.all(Radius.circular(12)),
+            color: AppPal.soft,
+            borderRadius: const BorderRadius.all(Radius.circular(16)),
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            Icon(icon, size: 16, color: AppColors.ink),
-            const SizedBox(width: 6),
+            Icon(icon, size: 17, color: AppColors.inkSoft),
+            const SizedBox(width: 8),
             Text(label,
                 style: const TextStyle(
-                    color: AppColors.ink,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12.5)),
+                    color: AppColors.ink, fontWeight: FontWeight.w700, fontSize: 13)),
           ]),
         ),
       );
@@ -2394,27 +2409,22 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
 
   // ── small helpers ─────────────────────────────────────────────────────────
   Widget _sectionHead(String label) => Padding(
-        padding: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.fromLTRB(4, 6, 4, 10),
         child: Text(label,
             style: TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w900,
+                fontSize: 15,
+                fontWeight: FontWeight.w800,
                 color: AppPal.text)),
       );
 
   Widget _card(Widget child) => Container(
         width: double.infinity,
-        margin: const EdgeInsets.only(bottom: 10),
-        padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+        margin: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
         decoration: BoxDecoration(
           color: AppPal.card,
-          borderRadius: const BorderRadius.all(Radius.circular(16)),
-          boxShadow: [
-            BoxShadow(
-                color: AppColors.ink.withValues(alpha: 0.04),
-                blurRadius: 10,
-                offset: const Offset(0, 3))
-          ],
+          borderRadius: const BorderRadius.all(Radius.circular(22)),
+          boxShadow: AppPal.shadow,
         ),
         child: child,
       );
