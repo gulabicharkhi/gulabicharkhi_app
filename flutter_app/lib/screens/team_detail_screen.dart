@@ -663,7 +663,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
               fg = AppColors.error;
             } else if (v == 'T') {
               bg = AppPal.tintPurple;
-              fg = const AppColors.pink;
+              fg = AppColors.pink;
             }
             return Expanded(
               child: Container(

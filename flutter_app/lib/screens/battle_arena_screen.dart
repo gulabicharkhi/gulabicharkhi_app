@@ -648,7 +648,7 @@ class _BattleArenaScreenState extends State<BattleArenaScreen> {
   }
 
   Widget _outlineBtn(String label, IconData icon, VoidCallback? onTap,
-      {Color color = const AppColors.pink}) {
+      {Color color = AppColors.pink}) {
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -724,7 +724,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
       lastDate: now.add(const Duration(days: 90)),
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
-          colorScheme: AppPal.picker(const AppColors.pink),
+          colorScheme: AppPal.picker(AppColors.pink),
         ),
         child: child!,
       ),
@@ -738,7 +738,7 @@ class _ChallengeSheetState extends State<_ChallengeSheet> {
       initialTime: _time ?? const TimeOfDay(hour: 10, minute: 0),
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
-          colorScheme: AppPal.picker(const AppColors.pink),
+          colorScheme: AppPal.picker(AppColors.pink),
         ),
         child: child!,
       ),

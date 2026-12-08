@@ -670,7 +670,7 @@ class _ShopCard extends StatelessWidget {
                           final pc = (p['colors'] is List)
                               ? (p['colors'] as List)
                               : [];
-                          Color pc0 = const AppColors.pink;
+                          Color pc0 = AppColors.pink;
                           if (pc.isNotEmpty) {
                             try {
                               pc0 = Color(int.parse(pc[0]

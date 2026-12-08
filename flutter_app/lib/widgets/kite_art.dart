@@ -25,7 +25,7 @@ class SmartImage extends StatelessWidget {
     super.key,
     this.url,
     this.kind = 'kites',
-    this.c1 = const AppColors.line,
+    this.c1 = AppColors.line,
     this.c2 = const Color(0xFFBDBDBD),
     this.fit = BoxFit.cover,
   });
@@ -53,7 +53,7 @@ class KiteArt extends StatelessWidget {
   const KiteArt({
     super.key,
     this.kind = 'kites',
-    this.c1 = const AppColors.line,
+    this.c1 = AppColors.line,
     this.c2 = const Color(0xFFBDBDBD),
   });
 

@@ -304,7 +304,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       lastDate: now,
       builder: (ctx, child) => Theme(
         data: Theme.of(ctx).copyWith(
-          colorScheme: AppPal.picker(const AppColors.pink),
+          colorScheme: AppPal.picker(AppColors.pink),
         ),
         child: child!,
       ),
