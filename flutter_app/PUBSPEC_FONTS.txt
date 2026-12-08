@@ -1,0 +1,15 @@
+# pubspec.yaml mein "flutter:" ke andar fonts: ka poora section aisa kar lo
+# (purana Inter wala hata kar / uske saath Poppins add karo):
+
+flutter:
+  fonts:
+    - family: Poppins
+      fonts:
+        - asset: assets/fonts/Poppins-Light.ttf
+          weight: 300
+        - asset: assets/fonts/Poppins-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/Poppins-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Poppins-Bold.ttf
+          weight: 700

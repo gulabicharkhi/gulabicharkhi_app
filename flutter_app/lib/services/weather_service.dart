@@ -109,13 +109,13 @@ class WeatherInfo {
   Color get kiteColor {
     switch (kiteLevel) {
       case KiteLevel.great:
-        return const Color(0xFF10B981);
+        return Colors.black;
       case KiteLevel.okay:
-        return const Color(0xFFF59E0B);
+        return Colors.black;
       case KiteLevel.poor:
-        return const Color(0xFFF97316);
+        return Colors.black;
       case KiteLevel.danger:
-        return const Color(0xFFEF4444);
+        return Colors.black;
     }
   }
 }

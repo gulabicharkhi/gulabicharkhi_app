@@ -99,7 +99,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
         emptyIcon: Icons.card_giftcard_rounded,
         onRetry: _load,
         child: RefreshIndicator(
-          color: Hub.pink,
+          color: Colors.black,
           onRefresh: _load,
           child: ListView(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 30),
@@ -125,31 +125,31 @@ class _ReferralScreenState extends State<ReferralScreen> {
   Widget _codeCard() => Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Hub.pink, Hub.purple], begin: Alignment.topLeft, end: Alignment.bottomRight),
+          gradient: const LinearGradient(colors: [Colors.white, Colors.white]),
           borderRadius: const BorderRadius.all(Radius.circular(20)),
-          boxShadow: [BoxShadow(color: Hub.pink.withValues(alpha: 0.3), blurRadius: 16, offset: const Offset(0, 6))],
+          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 16, offset: const Offset(0, 6))],
         ),
         child: Column(children: [
-          const Text('Your referral code', style: TextStyle(color: Colors.white70, fontWeight: FontWeight.w700, fontSize: 13)),
+          const Text('Your referral code', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w700, fontSize: 13)),
           const SizedBox(height: 8),
           GestureDetector(
             onTap: _copy,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.18), borderRadius: const BorderRadius.all(Radius.circular(12))),
-              child: Text(_code, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: 4)),
+              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.18), borderRadius: const BorderRadius.all(Radius.circular(12))),
+              child: Text(_code, style: const TextStyle(color: Colors.black, fontSize: 28, fontWeight: FontWeight.w900, letterSpacing: 4)),
             ),
           ),
           const SizedBox(height: 6),
           Text('Friend gets $_newBonus points  •  You get $_refReward points',
-              textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600)),
+              textAlign: TextAlign.center, style: const TextStyle(color: Colors.black, fontSize: 12.5, fontWeight: FontWeight.w600)),
           const SizedBox(height: 14),
           Row(children: [
             Expanded(
               child: OutlinedButton.icon(
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.white,
-                  side: const BorderSide(color: Colors.white70),
+                  side: const BorderSide(color: Color(0xFFE0E0E0)),
                   minimumSize: const Size.fromHeight(46),
                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                 ),
@@ -163,7 +163,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppPal.card,
-                  foregroundColor: Hub.pink,
+                  foregroundColor: Colors.black,
                   minimumSize: const Size.fromHeight(46),
                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                 ),
@@ -181,7 +181,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
           decoration: Hub.card(),
           child: Column(children: [
-            Icon(icon, color: Hub.pink, size: 22),
+            Icon(icon, color: Colors.black, size: 22),
             const SizedBox(height: 6),
             Text(value, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: Hub.dark)),
             const SizedBox(height: 2),
@@ -220,13 +220,13 @@ class _ReferralScreenState extends State<ReferralScreen> {
               height: 54,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Hub.pink,
-                  foregroundColor: Colors.white,
+                  backgroundColor: Color(0xFFDD7BDF),
+                  foregroundColor: Colors.black,
                   shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                 ),
                 onPressed: _applying ? null : _apply,
                 child: _applying
-                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+                    ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black))
                     : const Text('Apply', style: TextStyle(fontWeight: FontWeight.w800)),
               ),
             ),
@@ -241,8 +241,8 @@ class _ReferralScreenState extends State<ReferralScreen> {
             width: 26,
             height: 26,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(color: Hub.pink, shape: BoxShape.circle),
-            child: Text(n, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 13)),
+            decoration: const BoxDecoration(color: Color(0xFFF2F2F2), shape: BoxShape.circle),
+            child: Text(n, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: 13)),
           ),
           const SizedBox(width: 10),
           Expanded(child: Text(text, style: TextStyle(fontSize: 13.5, height: 1.4, color: AppPal.textSub))),
@@ -292,7 +292,7 @@ class _ReferralScreenState extends State<ReferralScreen> {
                 style: TextStyle(
                   fontWeight: FontWeight.w900,
                   fontSize: 16,
-                  color: ((h['points'] as num?) ?? 0) > 0 ? const Color(0xFF16A34A) : const Color(0xFFEF4444),
+                  color: ((h['points'] as num?) ?? 0) > 0 ? Colors.black : Colors.black,
                 ),
               ),
             ]),

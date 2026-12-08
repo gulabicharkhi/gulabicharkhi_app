@@ -25,7 +25,7 @@ class MatchChatSheet extends StatefulWidget {
 
 class _MatchChatSheetState extends State<MatchChatSheet> {
   static const _pink = Color(0xFFDD7BDF);
-  static const _purple = Color(0xFFB3BFFF);
+  static const _purple = Color(0xFFDD7BDF);
 
   final _input = TextEditingController();
   final _scroll = ScrollController();
@@ -144,7 +144,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(
             content: Text((res['message'] ?? 'Message not sent').toString()),
-            backgroundColor: const Color(0xFFEF4444),
+            backgroundColor: Color(0xFFF2F2F2),
             behavior: SnackBarBehavior.floating,
           ));
       }
@@ -174,7 +174,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
           Container(
             padding: const EdgeInsets.fromLTRB(18, 10, 10, 12),
             decoration: const BoxDecoration(
-              gradient: LinearGradient(colors: [_pink, _purple]),
+              gradient: LinearGradient(colors: [Colors.white, Colors.white]),
               borderRadius: BorderRadius.all(Radius.circular(14)),
             ),
             child: Column(children: [
@@ -185,19 +185,19 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
                 decoration: BoxDecoration(color: Colors.white54, borderRadius: BorderRadius.circular(2)),
               ),
               Row(children: [
-                const Icon(Icons.forum_rounded, color: Colors.white, size: 22),
+                const Icon(Icons.forum_rounded, color: Colors.black, size: 22),
                 const SizedBox(width: 10),
                 const Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text('Match chat',
-                        style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w900)),
+                        style: TextStyle(color: Colors.black, fontSize: 17, fontWeight: FontWeight.w900)),
                     Text('Everyone can chat · live',
-                        style: TextStyle(color: Colors.white70, fontSize: 11.5)),
+                        style: TextStyle(color: Colors.black, fontSize: 11.5)),
                   ]),
                 ),
                 IconButton(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, color: Colors.white),
+                  icon: const Icon(Icons.close_rounded, color: Colors.black),
                 ),
               ]),
             ]),
@@ -210,15 +210,15 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
   }
 
   Widget _body() {
-    if (_loading) return const Center(child: CircularProgressIndicator(color: _pink));
+    if (_loading) return const Center(child: CircularProgressIndicator(color: Colors.black));
     if (_error != null) {
       return Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            const Icon(Icons.lock_outline_rounded, size: 46, color: Color(0xFFCCB5C8)),
+            const Icon(Icons.lock_outline_rounded, size: 46, color: Colors.black),
             const SizedBox(height: 10),
-            Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Color(0xFF7A6A78))),
+            Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.black)),
             const SizedBox(height: 12),
             OutlinedButton(
               onPressed: () {
@@ -228,7 +228,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
                 });
                 _poll();
               },
-              style: OutlinedButton.styleFrom(foregroundColor: _pink, side: const BorderSide(color: _pink)),
+              style: OutlinedButton.styleFrom(foregroundColor: Color(0xFFDD7BDF), side: const BorderSide(color: Color(0xFFE0E0E0))),
               child: const Text('Retry'),
             ),
           ]),
@@ -240,12 +240,12 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
         child: Padding(
           padding: EdgeInsets.all(28),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Icon(Icons.chat_bubble_outline_rounded, size: 52, color: Color(0xFFDDB8D0)),
+            Icon(Icons.chat_bubble_outline_rounded, size: 52, color: Colors.black),
             SizedBox(height: 10),
-            Text('No messages yet', style: TextStyle(fontWeight: FontWeight.w800, color: Color(0xFF7A6A78))),
+            Text('No messages yet', style: TextStyle(fontWeight: FontWeight.w800, color: Colors.black)),
             SizedBox(height: 4),
             Text('Say hi to the other team or plan with your own - everyone in this match sees it.',
-                textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: Color(0xFF9E8C9B))),
+                textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: Colors.black)),
           ]),
         ),
       );
@@ -267,7 +267,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
     final name = (m['name'] ?? '').toString();
     final tag = (m['teamTag'] ?? '').toString();
     final cap = m['isCaptain'] == true;
-    final sideColor = m['side'] == 'opponent' ? _purple : (m['side'] == 'viewer' ? const Color(0xFF6B7280) : _pink);
+    final sideColor = m['side'] == 'opponent' ? Colors.black : (m['side'] == 'viewer' ? Colors.black : Colors.black);
 
     return Padding(
       padding: EdgeInsets.only(top: sameSender ? 3 : 10),
@@ -282,7 +282,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
                 if (tag.isNotEmpty) ...[
                   const SizedBox(width: 5),
                   Text('[${tag.toUpperCase()}]',
-                      style: const TextStyle(fontSize: 10.5, color: Color(0xFF9E8C9B), fontWeight: FontWeight.w700)),
+                      style: const TextStyle(fontSize: 10.5, color: Colors.black, fontWeight: FontWeight.w700)),
                 ],
                 if (cap) ...[
                   const SizedBox(width: 5),
@@ -297,7 +297,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
             child: Container(
               padding: const EdgeInsets.fromLTRB(13, 9, 13, 6),
               decoration: BoxDecoration(
-                gradient: mine ? const LinearGradient(colors: [_pink, _purple]) : null,
+                gradient: mine ? const LinearGradient(colors: [Colors.white, Colors.white]) : null,
                 color: mine ? null : AppPal.card,
                 borderRadius: const BorderRadius.all(Radius.circular(14)),
                 boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 6, offset: const Offset(0, 2))],
@@ -312,12 +312,12 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
                         style: TextStyle(
                             fontSize: 14.5,
                             height: 1.3,
-                            color: mine ? Colors.white : AppPal.text)),
+                            color: mine ? Colors.black : AppPal.text)),
                   ),
                   const SizedBox(height: 3),
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     Text(pending ? 'sending…' : _time(m['createdAt']),
-                        style: TextStyle(fontSize: 10, color: mine ? Colors.white70 : const Color(0xFF9E8C9B))),
+                        style: TextStyle(fontSize: 10, color: mine ? Colors.black : Colors.black)),
                   ]),
                 ],
               ),
@@ -335,7 +335,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
         decoration: BoxDecoration(
           color: AppPal.card,
-          boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 10, offset: Offset(0, -2))],
+          boxShadow: const [BoxShadow(color: Color(0x14FFFFFF), blurRadius: 10, offset: Offset(0, -2))],
         ),
         child: _canSend
             ? Row(children: [
@@ -366,9 +366,9 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
                     height: 46,
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: LinearGradient(colors: [_pink, _purple]),
+                      gradient: LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
                     ),
-                    child: const Icon(Icons.send_rounded, color: Colors.white, size: 21),
+                    child: const Icon(Icons.send_rounded, color: Colors.black, size: 21),
                   ),
                 ),
               ])
@@ -376,7 +376,7 @@ class _MatchChatSheetState extends State<MatchChatSheet> {
                 padding: EdgeInsets.symmetric(vertical: 10),
                 child: Center(
                   child: Text('This match has ended - chat is closed',
-                      style: TextStyle(color: Color(0xFF9E8C9B), fontWeight: FontWeight.w700, fontSize: 13)),
+                      style: TextStyle(color: Colors.black, fontWeight: FontWeight.w700, fontSize: 13)),
                 ),
               ),
       ),

@@ -179,7 +179,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
           ? const Column(children: [
               GradientHeader(title: 'Team'),
               Expanded(
-                  child: Center(child: CircularProgressIndicator(color: AppColors.primaryPink))),
+                  child: Center(child: CircularProgressIndicator(color: Colors.black))),
             ])
           : (t == null ? _errorView() : _content(t)),
     );
@@ -213,7 +213,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
         ),
         Expanded(
           child: RefreshIndicator(
-            color: AppColors.primaryPink,
+            color: Colors.black,
             onRefresh: () => _load(silent: true),
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
@@ -240,7 +240,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
   Widget _menu() {
     return PopupMenuButton<String>(
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
-      icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
+      icon: const Icon(Icons.more_vert_rounded, color: Colors.black),
       onSelected: (v) {
         if (v == 'edit') _edit();
         if (v == 'leave') _leave();
@@ -252,7 +252,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
         if (_isCaptain)
           const PopupMenuItem(
             value: 'disband',
-            child: Text('Disband team', style: TextStyle(color: AppColors.error)),
+            child: Text('Disband team', style: TextStyle(color: Colors.black)),
           ),
       ],
     );
@@ -282,7 +282,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                       fontSize: 10,
                       letterSpacing: 0.5,
                       fontWeight: FontWeight.w700,
-                      color: AppColors.textGrey)),
+                      color: Colors.black)),
             ],
           ),
         );
@@ -311,13 +311,13 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                     if (captainName.isNotEmpty) ...[
                       const SizedBox(height: 2),
                       Row(children: [
-                        const Icon(Icons.shield_rounded, size: 13, color: AppColors.primaryPink),
+                        const Icon(Icons.shield_rounded, size: 13, color: Colors.black),
                         const SizedBox(width: 4),
                         Flexible(
                           child: Text('Captain · $captainName',
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
+                              style: const TextStyle(fontSize: 12, color: Colors.black)),
                         ),
                       ]),
                     ],
@@ -327,10 +327,10 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                       runSpacing: 4,
                       children: [
                         if (tag.isNotEmpty)
-                          MiniPill(tag, fg: AppColors.primaryPink, bg: AppPal.tint),
+                          MiniPill(tag, fg: Colors.black, bg: AppPal.tint),
                         t['isPublic'] == true
                             ? MiniPill('Public', fg: AppPal.green, bg: AppPal.greenBg)
-                            : MiniPill('Private', fg: const Color(0xFF5F6FD8), bg: AppPal.tintPurple),
+                            : MiniPill('Private', fg: Colors.black, bg: AppPal.tintPurple),
                         StatusPill(full: t['status'] == 'full'),
                       ],
                     ),
@@ -355,11 +355,11 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
               children: [
                 stat('${t['memberCount'] ?? 0}/${t['maxMembers'] ?? 0}', 'PLAYERS', AppPal.text),
                 vDivider(),
-                stat('${n(sb['played'])}', 'PLAYED', const Color(0xFFB3BFFF)),
+                stat('${n(sb['played'])}', 'PLAYED', Colors.black),
                 vDivider(),
-                stat('${n(sb['wins'])}', 'WINS', const Color(0xFF16A34A)),
+                stat('${n(sb['wins'])}', 'WINS', Colors.black),
                 vDivider(),
-                stat('${n(sb['cutsScored'])}', 'CUTS', AppColors.primaryPink),
+                stat('${n(sb['cutsScored'])}', 'CUTS', Colors.black),
               ],
             ),
           ),
@@ -428,7 +428,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
       alignment: Alignment.center,
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(colors: [Color(0xFFB3BFFF), Color(0xFFB3BFFF)]),
+        gradient: LinearGradient(colors: [Colors.white, Colors.white]),
       ),
       child: ClipOval(
         child: SizedBox(
@@ -440,7 +440,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
               Text(
                 name.isEmpty ? '?' : name[0].toUpperCase(),
                 style: TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.w800, fontSize: size * 0.42),
+                    color: Colors.black, fontWeight: FontWeight.w800, fontSize: size * 0.42),
               ),
               if (img != null) Positioned.fill(child: img),
             ],
@@ -480,14 +480,14 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                   ),
                   if (isCap) ...[
                     const SizedBox(width: 6),
-                    MiniPill('Captain', fg: AppColors.primaryPink, bg: AppPal.tint),
+                    MiniPill('Captain', fg: Colors.black, bg: AppPal.tint),
                   ],
                 ]),
                 const SizedBox(height: 2),
                 Text(subtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
+                    style: const TextStyle(fontSize: 12, color: Colors.black)),
               ],
             ),
           ),
@@ -498,7 +498,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                 ? PopupMenuButton<String>(
                     padding: EdgeInsets.zero,
                     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
-                    icon: const Icon(Icons.more_vert_rounded, color: AppColors.textGrey, size: 20),
+                    icon: const Icon(Icons.more_vert_rounded, color: Colors.black, size: 20),
                     onSelected: (v) async {
                       final uid = m['id'].toString();
                       if (v == 'captain') {
@@ -519,7 +519,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                       PopupMenuItem(value: 'captain', child: Text('Make captain')),
                       PopupMenuItem(
                         value: 'remove',
-                        child: Text('Remove from team', style: TextStyle(color: AppColors.error)),
+                        child: Text('Remove from team', style: TextStyle(color: Colors.black)),
                       ),
                     ],
                   )
@@ -548,17 +548,17 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                 Text(name,
                     style: TextStyle(fontWeight: FontWeight.w700, color: AppPal.text)),
                 Text(city.isEmpty ? 'wants to join' : '$city • wants to join',
-                    style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
+                    style: const TextStyle(fontSize: 12, color: Colors.black)),
               ],
             ),
           ),
           IconButton(
             onPressed: _busy ? null : () => _run(() => TeamService.reject(_id, uid)),
-            icon: const Icon(Icons.close_rounded, color: AppColors.error),
+            icon: const Icon(Icons.close_rounded, color: Colors.black),
           ),
           IconButton(
             onPressed: _busy ? null : () => _run(() => TeamService.approve(_id, uid)),
-            icon: const Icon(Icons.check_circle_rounded, color: AppColors.success),
+            icon: const Icon(Icons.check_circle_rounded, color: Colors.black),
           ),
         ],
       ),
@@ -587,7 +587,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                 const SizedBox(height: 2),
                 Text(label.toUpperCase(),
                     style: const TextStyle(
-                        fontSize: 9.5, letterSpacing: 0.6, fontWeight: FontWeight.w700, color: AppColors.textGrey)),
+                        fontSize: 9.5, letterSpacing: 0.6, fontWeight: FontWeight.w700, color: Colors.black)),
               ],
             ),
           ),
@@ -599,15 +599,15 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
         Row(
           children: [
             tile('$played', 'Played', AppPal.text),
-            tile('${n('wins')}', 'Wins', const Color(0xFF16A34A)),
-            tile('${n('losses')}', 'Losses', AppColors.primaryPink),
-            tile('${n('ties')}', 'Ties', const Color(0xFFB3BFFF)),
+            tile('${n('wins')}', 'Wins', Colors.black),
+            tile('${n('losses')}', 'Losses', Colors.black),
+            tile('${n('ties')}', 'Ties', Colors.black),
           ],
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(6, 8, 0, 0),
           child: Text('Win rate ${n('winRate')}% across $played matches',
-              style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
+              style: const TextStyle(fontSize: 12, color: Colors.black)),
         ),
         const SectionLabel('Cuts'),
         WhiteCard(
@@ -621,8 +621,8 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                     children: [
                       Text('$scored',
                           style: const TextStyle(
-                              fontSize: 24, fontWeight: FontWeight.w800, color: AppColors.primaryPink)),
-                      const Text('scored', style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
+                              fontSize: 24, fontWeight: FontWeight.w800, color: Colors.black)),
+                      const Text('scored', style: TextStyle(fontSize: 12, color: Colors.black)),
                     ],
                   ),
                   Column(
@@ -630,8 +630,8 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                     children: [
                       Text('$conceded',
                           style: const TextStyle(
-                              fontSize: 24, fontWeight: FontWeight.w800, color: Color(0xFFB3BFFF))),
-                      const Text('conceded', style: TextStyle(fontSize: 12, color: AppColors.textGrey)),
+                              fontSize: 24, fontWeight: FontWeight.w800, color: Colors.black)),
+                      const Text('conceded', style: TextStyle(fontSize: 12, color: Colors.black)),
                     ],
                   ),
                 ],
@@ -642,7 +642,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                 child: LinearProgressIndicator(
                   value: total == 0 ? 0 : scored / total,
                   minHeight: 7,
-                  color: AppColors.primaryPink,
+                  color: Colors.black,
                   backgroundColor: AppPal.line,
                 ),
               ),
@@ -663,7 +663,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
               fg = AppColors.error;
             } else if (v == 'T') {
               bg = AppPal.tintPurple;
-              fg = const Color(0xFFB3BFFF);
+              fg = const Color(0xFFDD7BDF);
             }
             return Expanded(
               child: Container(
@@ -687,17 +687,17 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                   SizedBox(width: 40), // same width as avatar + gap below, so PLAYER lines up with names
                   Expanded(
                       child: Text('PLAYER',
-                          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.textGrey))),
+                          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Colors.black))),
                   SizedBox(
                       width: 44,
                       child: Text('MP',
                           textAlign: TextAlign.center,
-                          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.textGrey))),
+                          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Colors.black))),
                   SizedBox(
                       width: 52,
                       child: Text('CUTS',
                           textAlign: TextAlign.right,
-                          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: AppColors.textGrey))),
+                          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: Colors.black))),
                 ],
               ),
               Divider(height: 14, color: AppPal.line),
@@ -721,7 +721,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                         child: Text('${p['cuts'] ?? 0}',
                             textAlign: TextAlign.right,
                             style: const TextStyle(
-                                fontWeight: FontWeight.w800, color: AppColors.primaryPink)),
+                                fontWeight: FontWeight.w800, color: Colors.black)),
                       ),
                     ],
                   ),
@@ -777,7 +777,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                             fontSize: 10,
                             letterSpacing: 0.8,
                             fontWeight: FontWeight.w800,
-                            color: Color(0xFF8B7F8E))),
+                            color: Colors.black)),
                     const SizedBox(height: 3),
                     Text(
                       value.isEmpty ? '—' : value,
@@ -787,7 +787,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                         fontSize: big ? 22 : 12.5,
                         letterSpacing: big ? 5 : null,
                         fontWeight: FontWeight.w800,
-                        color: big ? AppColors.primaryPink : AppPal.text,
+                        color: big ? Colors.black : AppPal.text,
                       ),
                     ),
                   ],
@@ -795,7 +795,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
               ),
               IconButton(
                 onPressed: value.isEmpty ? null : () => _copy(value, label),
-                icon: const Icon(Icons.copy_rounded, size: 19, color: AppColors.primaryPurple),
+                icon: const Icon(Icons.copy_rounded, size: 19, color: Colors.black),
                 tooltip: 'Copy',
               ),
             ],
@@ -816,7 +816,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
           const Center(
             child: Text('Anyone in the team can share this. Scan the QR or open the link to join.',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 12, color: AppColors.textGrey, height: 1.3)),
+                style: TextStyle(fontSize: 12, color: Colors.black, height: 1.3)),
           ),
           const SizedBox(height: 14),
           Center(
@@ -837,7 +837,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                   ? const SizedBox(
                       width: 200,
                       height: 200,
-                      child: Center(child: CircularProgressIndicator(color: AppColors.primaryPink)))
+                      child: Center(child: CircularProgressIndicator(color: Colors.black)))
                   : QrImageView(
                       data: qr,
                       size: 200,
@@ -855,7 +855,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
           if ((t['region'] ?? '').toString().isNotEmpty)
             Center(
               child: Text((t['region'] ?? '').toString(),
-                  style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
+                  style: const TextStyle(fontSize: 12, color: Colors.black)),
             ),
           copyRow('Invite code', code, big: true),
           copyRow('Invite link', link),
@@ -868,7 +868,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                   icon: const Icon(Icons.link_rounded, size: 18),
                   label: const Text('Copy link'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primaryPurple,
+                    foregroundColor: Color(0xFFDD7BDF),
                     minimumSize: const Size.fromHeight(46),
                     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                   ),
@@ -881,8 +881,8 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                   icon: const Icon(Icons.share_rounded, size: 18),
                   label: const Text('Copy message'),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primaryPink,
-                    foregroundColor: Colors.white,
+                    backgroundColor: Color(0xFFDD7BDF),
+                    foregroundColor: Colors.black,
                     elevation: 0,
                     minimumSize: const Size.fromHeight(46),
                     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
@@ -897,7 +897,7 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
               onPressed: _busy ? null : _regenerate,
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Generate new code'),
-              style: TextButton.styleFrom(foregroundColor: AppColors.primaryPink),
+              style: TextButton.styleFrom(foregroundColor: Color(0xFFDD7BDF)),
             ),
           ],
         ],
@@ -921,8 +921,8 @@ class _TeamDetailScreenState extends State<TeamDetailScreen> {
                 _load(silent: true);
               },
         style: OutlinedButton.styleFrom(
-          foregroundColor: AppColors.primaryPink,
-          side: const BorderSide(color: AppColors.primaryPink),
+          foregroundColor: Color(0xFFDD7BDF),
+          side: const BorderSide(color: Color(0xFFE0E0E0)),
           minimumSize: const Size(double.infinity, 54),
           shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
         ),

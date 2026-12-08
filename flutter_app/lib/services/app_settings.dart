@@ -32,8 +32,8 @@ class AppSettings extends ChangeNotifier {
   bool _dark = false;
 
   String get lang => _lang;
-  bool get isDark => _dark;
-  ThemeMode get themeMode => _dark ? ThemeMode.dark : ThemeMode.light;
+  bool get isDark => false; // app is white-only now
+  ThemeMode get themeMode => ThemeMode.light;
   bool get isRtl => languages.firstWhere((l) => l.code == _lang, orElse: () => languages.first).rtl;
   Locale get locale => Locale(_lang);
 

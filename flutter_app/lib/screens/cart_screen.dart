@@ -7,7 +7,7 @@ import 'product_detail_screen.dart';
 import 'checkout_screen.dart';
 
 const _pink = Color(0xFFDD7BDF);
-const _purple = Color(0xFFB3BFFF);
+const _purple = Color(0xFFDD7BDF);
 
 void openCart(BuildContext context) {
   Navigator.push(context, MaterialPageRoute(builder: (_) => const CartScreen()));
@@ -30,10 +30,10 @@ class CartIconButton extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.22),
+                color: Colors.black.withValues(alpha: 0.22),
                 borderRadius: const BorderRadius.all(Radius.circular(11)),
               ),
-              child: const Icon(Icons.shopping_bag_outlined, color: Colors.white, size: 22),
+              child: const Icon(Icons.shopping_bag_outlined, color: Colors.black, size: 22),
             ),
             if (Cart.count > 0)
               Positioned(
@@ -42,9 +42,9 @@ class CartIconButton extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                   decoration:
-                      const BoxDecoration(color: Color(0xFFEF4444), borderRadius: BorderRadius.all(Radius.circular(10))),
+                      const BoxDecoration(color: Color(0xFFF2F2F2), borderRadius: BorderRadius.all(Radius.circular(10))),
                   child: Text('${Cart.count}',
-                      style: const TextStyle(color: Colors.white, fontSize: 9.5, fontWeight: FontWeight.w900)),
+                      style: const TextStyle(color: Colors.black, fontSize: 9.5, fontWeight: FontWeight.w900)),
                 ),
               ),
           ],
@@ -112,25 +112,25 @@ class CartScreen extends StatelessWidget {
                 width: 96,
                 height: 96,
                 decoration: BoxDecoration(color: AppPal.tintPurple, shape: BoxShape.circle),
-                child: const Icon(Icons.shopping_bag_outlined, size: 44, color: Color(0xFFB3BFFF)),
+                child: const Icon(Icons.shopping_bag_outlined, size: 44, color: Colors.black),
               ),
               const SizedBox(height: 18),
               Text('Your cart is empty',
                   style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: AppPal.text)),
               const SizedBox(height: 6),
               const Text('Add some manjha, kites or kits and they will show up here.',
-                  textAlign: TextAlign.center, style: TextStyle(color: AppColors.textGrey, height: 1.4)),
+                  textAlign: TextAlign.center, style: TextStyle(color: Colors.black, height: 1.4)),
               const SizedBox(height: 22),
               GestureDetector(
                 onTap: () => Navigator.maybePop(context),
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 14),
                   decoration: const BoxDecoration(
-                    gradient: LinearGradient(colors: [_pink, _purple]),
+                    gradient: LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
                     borderRadius: BorderRadius.all(Radius.circular(20)),
                   ),
                   child: const Text('Continue shopping',
-                      style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                      style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
                 ),
               ),
             ],
@@ -149,7 +149,7 @@ class CartScreen extends StatelessWidget {
         children: [
           Row(children: [
             Icon(done ? Icons.check_circle_rounded : Icons.local_shipping_outlined,
-                size: 18, color: done ? const Color(0xFF16A34A) : _purple),
+                size: 18, color: done ? Colors.black : Colors.black),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
@@ -167,7 +167,7 @@ class CartScreen extends StatelessWidget {
               value: progress,
               minHeight: 6,
               backgroundColor: AppPal.tintPurple,
-              valueColor: AlwaysStoppedAnimation(done ? const Color(0xFF16A34A) : _pink),
+              valueColor: AlwaysStoppedAnimation(Colors.black),
             ),
           ),
         ],
@@ -186,8 +186,8 @@ class CartScreen extends StatelessWidget {
       background: Container(
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 22),
-        decoration: const BoxDecoration(color: Color(0xFFEF4444), borderRadius: BorderRadius.all(Radius.circular(16))),
-        child: const Icon(Icons.delete_outline_rounded, color: Colors.white),
+        decoration: const BoxDecoration(color: Color(0xFFF2F2F2), borderRadius: BorderRadius.all(Radius.circular(16))),
+        child: const Icon(Icons.delete_outline_rounded, color: Colors.black),
       ),
       child: GestureDetector(
         onTap: () => openProductPage(context, prod),
@@ -212,11 +212,11 @@ class CartScreen extends StatelessWidget {
                     const SizedBox(height: 4),
                     Row(children: [
                       Text(rupee(prod['price']),
-                          style: const TextStyle(color: AppColors.primaryPink, fontWeight: FontWeight.w900)),
+                          style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w900)),
                       if (qty > 1) ...[
                         const SizedBox(width: 6),
                         Text('= ${rupee((prod['price'] as num? ?? 0) * qty)}',
-                            style: const TextStyle(fontSize: 11.5, color: AppColors.textGrey)),
+                            style: const TextStyle(fontSize: 11.5, color: Colors.black)),
                       ],
                     ]),
                   ],
@@ -237,7 +237,7 @@ class CartScreen extends StatelessWidget {
                   GestureDetector(
                     onTap: () => Cart.remove(id),
                     child: const Text('Remove',
-                        style: TextStyle(fontSize: 11, color: AppColors.textGrey, fontWeight: FontWeight.w600)),
+                        style: TextStyle(fontSize: 11, color: Colors.black, fontWeight: FontWeight.w600)),
                   ),
                 ],
               ),
@@ -256,7 +256,7 @@ class CartScreen extends StatelessWidget {
           decoration: BoxDecoration(
               color: onTap == null ? AppPal.line : AppPal.tint,
               borderRadius: const BorderRadius.all(Radius.circular(8))),
-          child: Icon(i, size: 16, color: onTap == null ? AppColors.textGrey : AppColors.primaryPink),
+          child: Icon(i, size: 16, color: onTap == null ? Colors.black : Colors.black),
         ),
       );
 
@@ -282,7 +282,7 @@ class CartScreen extends StatelessWidget {
       decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(16))),
       child: Column(children: [
         row('Subtotal (${Cart.count} items)', rupee(subtotal)),
-        row('Delivery', ship == 0 ? 'FREE' : rupee(ship), color: ship == 0 ? const Color(0xFF16A34A) : null),
+        row('Delivery', ship == 0 ? 'FREE' : rupee(ship), color: ship == 0 ? Colors.black : null),
         const Divider(height: 20),
         row('Total', rupee(total), bold: true),
       ]),
@@ -301,7 +301,7 @@ class CartScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('Total', style: TextStyle(fontSize: 11.5, color: AppColors.textGrey)),
+            const Text('Total', style: TextStyle(fontSize: 11.5, color: Colors.black)),
             Text(rupee(total),
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppPal.text)),
           ],
@@ -317,12 +317,12 @@ class CartScreen extends StatelessWidget {
               height: 52,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [_pink, _purple]),
+                gradient: const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
                 borderRadius: const BorderRadius.all(Radius.circular(14)),
-                boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5))],
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.32), blurRadius: 12, offset: const Offset(0, 5))],
               ),
               child: const Text('Proceed to checkout',
-                  style: TextStyle(color: Colors.white, fontSize: 15.5, fontWeight: FontWeight.w800)),
+                  style: TextStyle(color: Colors.black, fontSize: 15.5, fontWeight: FontWeight.w800)),
             ),
           ),
         ),

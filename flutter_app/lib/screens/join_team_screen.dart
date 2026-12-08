@@ -26,7 +26,7 @@ class JoinTeamScreen extends StatefulWidget {
 class _JoinTeamScreenState extends State<JoinTeamScreen>
     with SingleTickerProviderStateMixin {
   static const _pink   = Color(0xFFDD7BDF);
-  static const _purple = Color(0xFFB3BFFF);
+  static const _purple = Color(0xFFDD7BDF);
 
   late final TabController _tabCtrl;
   bool _busy = false;
@@ -277,7 +277,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
       ..showSnackBar(SnackBar(
         content: Text(msg),
         behavior: SnackBarBehavior.floating,
-        backgroundColor: error ? Colors.redAccent : null,
+        backgroundColor: Colors.white,
       ));
   }
 
@@ -313,11 +313,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(16, top + 12, 16, 18),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
+        gradient: LinearGradient(colors: [Colors.white, Colors.white]),
       ),
       child: Row(
         children: [
@@ -326,10 +322,10 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
             child: Container(
               width: 36, height: 36,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.2),
+                color: Colors.black.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+              child: const Icon(Icons.arrow_back_rounded, color: Colors.black, size: 20),
             ),
           ),
           const SizedBox(width: 12),
@@ -337,10 +333,10 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text('Join a Team',
-                  style: TextStyle(color: Colors.white, fontSize: 20,
+                  style: TextStyle(color: Colors.black, fontSize: 20,
                       fontWeight: FontWeight.w900)),
               Text('Browse, scan, or enter a code',
-                  style: TextStyle(color: Colors.white70, fontSize: 12.5)),
+                  style: TextStyle(color: Colors.black, fontSize: 12.5)),
             ],
           ),
         ],
@@ -362,12 +358,13 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
         child: TabBar(
           controller: _tabCtrl,
           indicator: const BoxDecoration(
-            gradient: LinearGradient(colors: [_pink, _purple]),
+                color: Color(0xFFDD7BDF),
+            gradient: LinearGradient(colors: [Colors.white, Colors.white]),
             borderRadius: BorderRadius.all(Radius.circular(16)),
           ),
           indicatorSize: TabBarIndicatorSize.tab,
-          labelColor: Colors.white,
-          unselectedLabelColor: _purple,
+          labelColor: Colors.black,
+          unselectedLabelColor: Colors.black,
           labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13),
           unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
           dividerColor: Colors.transparent,
@@ -398,8 +395,8 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
           onChanged: _onSearchChanged,
           decoration: InputDecoration(
             hintText: 'Search teams, regions, tags...',
-            hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFFBBBBBB)),
-            prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFFBBBBBB), size: 20),
+            hintStyle: const TextStyle(fontSize: 13.5, color: Colors.black),
+            prefixIcon: const Icon(Icons.search_rounded, color: Colors.black, size: 20),
             filled: true,
             fillColor: AppPal.soft,
             contentPadding: const EdgeInsets.symmetric(vertical: 10),
@@ -413,9 +410,9 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
       // List
       Expanded(
         child: _listLoading
-            ? const Center(child: CircularProgressIndicator(color: _pink))
+            ? const Center(child: CircularProgressIndicator(color: Colors.black))
             : RefreshIndicator(
-                color: _pink,
+                color: Colors.black,
                 onRefresh: () => _loadTeams(reset: true),
                 child: _teams.isEmpty
                     ? ListView(padding: const EdgeInsets.all(24), children: const [
@@ -433,7 +430,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
                           if (i == _teams.length) {
                             return const Padding(
                               padding: EdgeInsets.all(16),
-                              child: Center(child: CircularProgressIndicator(color: _pink)),
+                              child: Center(child: CircularProgressIndicator(color: Colors.black)),
                             );
                           }
                           return _browseRow(_teams[i]);
@@ -502,25 +499,25 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
                 Text(about,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 11.5, color: Color(0xFF999999))),
+                    style: const TextStyle(fontSize: 11.5, color: Colors.black)),
               const SizedBox(height: 2),
               // Location + members
               Row(children: [
                 if (region.isNotEmpty) ...[
-                  const Icon(Icons.location_on_outlined, size: 12, color: Color(0xFF999999)),
+                  const Icon(Icons.location_on_outlined, size: 12, color: Colors.black),
                   const SizedBox(width: 2),
                   Flexible(
                     child: Text(region,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11.5, color: Color(0xFF999999))),
+                        style: const TextStyle(fontSize: 11.5, color: Colors.black)),
                   ),
-                  const Text(' · ', style: TextStyle(color: Color(0xFF999999))),
+                  const Text(' · ', style: TextStyle(color: Colors.black)),
                 ],
-                const Icon(Icons.group_outlined, size: 12, color: Color(0xFF999999)),
+                const Icon(Icons.group_outlined, size: 12, color: Colors.black),
                 const SizedBox(width: 2),
                 Text('$count/$max',
-                    style: const TextStyle(fontSize: 11.5, color: Color(0xFF999999))),
+                    style: const TextStyle(fontSize: 11.5, color: Colors.black)),
               ]),
             ],
           )),
@@ -544,7 +541,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.w700,
-          color: full ? Colors.redAccent : AppPal.green,
+          color: full ? Colors.black : AppPal.green,
         ),
       ),
     );
@@ -561,13 +558,13 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
     final bg = disabled
         ? AppPal.line
         : filled
-            ? _pink
+            ? Color(0xFFDD7BDF)
             : AppPal.card;
     final fg = disabled
-        ? const Color(0xFFAAAAAA)
+        ? Colors.black
         : filled
-            ? Colors.white
-            : _pink;
+            ? Colors.black
+            : Colors.black;
 
     return GestureDetector(
       onTap: disabled ? null : onTap,
@@ -577,7 +574,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
           color: bg,
           borderRadius: const BorderRadius.all(Radius.circular(12)),
           border: outlined || (!filled && !disabled)
-              ? Border.all(color: _pink, width: 1.3)
+              ? Border.all(color: Color(0xFFE0E0E0), width: 1.3)
               : null,
         ),
         child: Text(label,
@@ -611,7 +608,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
                 color: AppPal.tintPurple,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.tag_rounded, color: _purple, size: 28),
+              child: const Icon(Icons.tag_rounded, color: Colors.black, size: 28),
             ),
             const SizedBox(height: 14),
             Text('Got an invite code?',
@@ -621,16 +618,16 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
             const Text(
               'Type the 6-character code shared by the captain — the team shows up and you can join in one tap.',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12.5, color: Color(0xFF999999), height: 1.4),
+              style: TextStyle(fontSize: 12.5, color: Colors.black, height: 1.4),
             ),
             const SizedBox(height: 20),
             _codeBoxes(),
             const SizedBox(height: 14),
             TextButton.icon(
               onPressed: _pasteCode,
-              icon: const Icon(Icons.content_paste_rounded, size: 16, color: _purple),
+              icon: const Icon(Icons.content_paste_rounded, size: 16, color: Colors.black),
               label: const Text('Paste code',
-                  style: TextStyle(color: _purple, fontWeight: FontWeight.w700, fontSize: 13)),
+                  style: TextStyle(color: Colors.black, fontWeight: FontWeight.w700, fontSize: 13)),
             ),
             const SizedBox(height: 4),
             AnimatedOpacity(
@@ -641,16 +638,16 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
                 child: Container(
                   height: 50,
                   decoration: const BoxDecoration(
-                    gradient: LinearGradient(colors: [_pink, _purple]),
+                    gradient: LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
                     borderRadius: BorderRadius.all(Radius.circular(14)),
                   ),
                   alignment: Alignment.center,
                   child: _finding
                       ? const SizedBox(
                           width: 22, height: 22,
-                          child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
+                          child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2.5))
                       : const Text('Find Team',
-                          style: TextStyle(color: Colors.white,
+                          style: TextStyle(color: Colors.black,
                               fontWeight: FontWeight.w800, fontSize: 15)),
                 ),
               ),
@@ -658,12 +655,12 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
             if (_codeError != null) ...[
               const SizedBox(height: 12),
               Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                const Icon(Icons.error_outline_rounded, color: Colors.redAccent, size: 16),
+                const Icon(Icons.error_outline_rounded, color: Colors.black, size: 16),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(_codeError!,
                       textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.redAccent, fontSize: 13)),
+                      style: const TextStyle(color: Colors.black, fontSize: 13)),
                 ),
               ]),
             ],
@@ -695,7 +692,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
       decoration: BoxDecoration(
         color: AppPal.card,
         borderRadius: const BorderRadius.all(Radius.circular(16)),
-        border: Border.all(color: _pink.withValues(alpha: 0.35), width: 1.4),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.35), width: 1.4),
       ),
       child: Column(children: [
         Row(children: [
@@ -711,23 +708,23 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
                 Text(about,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontSize: 12, color: Color(0xFF999999))),
+                    style: const TextStyle(fontSize: 12, color: Colors.black)),
               const SizedBox(height: 4),
               Row(children: [
                 if (region.isNotEmpty) ...[
-                  const Icon(Icons.location_on_outlined, size: 13, color: Color(0xFF999999)),
+                  const Icon(Icons.location_on_outlined, size: 13, color: Colors.black),
                   const SizedBox(width: 2),
                   Flexible(
                     child: Text(region,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF999999))),
+                        style: const TextStyle(fontSize: 12, color: Colors.black)),
                   ),
-                  const Text('  ·  ', style: TextStyle(color: Color(0xFF999999))),
+                  const Text('  ·  ', style: TextStyle(color: Colors.black)),
                 ],
-                const Icon(Icons.group_outlined, size: 13, color: Color(0xFF999999)),
+                const Icon(Icons.group_outlined, size: 13, color: Colors.black),
                 const SizedBox(width: 2),
-                Text('$count/$max', style: const TextStyle(fontSize: 12, color: Color(0xFF999999))),
+                Text('$count/$max', style: const TextStyle(fontSize: 12, color: Colors.black)),
               ]),
             ]),
           ),
@@ -739,19 +736,19 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
             height: 50,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              gradient: full ? null : const LinearGradient(colors: [_pink, _purple]),
+              gradient: full ? null : const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
               color: full ? AppPal.line : null,
               borderRadius: const BorderRadius.all(Radius.circular(14)),
             ),
             child: _busy
                 ? const SizedBox(
                     width: 22, height: 22,
-                    child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5))
+                    child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2.5))
                 : Text(full ? 'Team is full' : 'Join $name',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                        color: full ? const Color(0xFFAAAAAA) : Colors.white,
+                        color: full ? Colors.black : Colors.black,
                         fontWeight: FontWeight.w800,
                         fontSize: 15)),
           ),
@@ -760,7 +757,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
         TextButton(
           onPressed: () => _openTeam(t),
           child: const Text('View team details',
-              style: TextStyle(color: _purple, fontWeight: FontWeight.w700, fontSize: 13)),
+              style: TextStyle(color: Colors.black, fontWeight: FontWeight.w700, fontSize: 13)),
         ),
       ]),
     );
@@ -787,9 +784,9 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
                   borderRadius: const BorderRadius.all(Radius.circular(14)),
                   border: Border.all(
                     color: active
-                        ? _pink
+                        ? Color(0xFFE0E0E0)
                         : char.isNotEmpty
-                            ? _pink.withValues(alpha: 0.4)
+                            ? Colors.black.withValues(alpha: 0.4)
                             : AppPal.line,
                     width: active ? 2 : 1.2,
                   ),
@@ -857,7 +854,7 @@ class _JoinTeamScreenState extends State<JoinTeamScreen>
       padding: const EdgeInsets.only(bottom: 4),
       child: Text(text,
           style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700,
-              color: Color(0xFF8B7F8E))),
+              color: Colors.black)),
     );
   }
 }
@@ -892,7 +889,7 @@ class _ScanTabView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (finding) {
-      return const Center(child: CircularProgressIndicator(color: Color(0xFFDD7BDF)));
+      return const Center(child: CircularProgressIndicator(color: Colors.black));
     }
     if (!active) return Container(color: AppPal.text);
     return _ScannerBox(onScanned: onScanned, onUseCode: onUseCode);
@@ -910,7 +907,7 @@ class _ScannerBox extends StatefulWidget {
 
 class _ScannerBoxState extends State<_ScannerBox> {
   static const _pink   = Color(0xFFDD7BDF);
-  static const _purple = Color(0xFFB3BFFF);
+  static const _purple = Color(0xFFDD7BDF);
 
   final _controller = MobileScannerController(
     detectionSpeed: DetectionSpeed.noDuplicates,
@@ -961,8 +958,8 @@ class _ScannerBoxState extends State<_ScannerBox> {
             child: Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.45), shape: BoxShape.circle),
-              child: Icon(_torch ? Icons.flash_on_rounded : Icons.flash_off_rounded, color: Colors.white),
+              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle),
+              child: Icon(_torch ? Icons.flash_on_rounded : Icons.flash_off_rounded, color: Colors.black),
             ),
           ),
         ),
@@ -975,13 +972,13 @@ class _ScannerBoxState extends State<_ScannerBox> {
               margin: const EdgeInsets.symmetric(horizontal: 32),
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.5),
+                color: Colors.white.withValues(alpha: 0.85),
                 borderRadius: const BorderRadius.all(Radius.circular(16)),
               ),
               child: const Text(
                 'Point the camera at the team QR code — it scans automatically',
                 textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.white, fontSize: 13.5, height: 1.4),
+                style: TextStyle(color: Colors.black, fontSize: 13.5, height: 1.4),
               ),
             ),
             const SizedBox(height: 14),
@@ -990,12 +987,12 @@ class _ScannerBoxState extends State<_ScannerBox> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                 decoration: const BoxDecoration(
-                  gradient: LinearGradient(colors: [_pink, _purple]),
+                  gradient: LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
                   borderRadius: BorderRadius.all(Radius.circular(14)),
                 ),
                 child: const Text(
                   '# Enter code instead',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13),
+                  style: TextStyle(color: Colors.black, fontWeight: FontWeight.w700, fontSize: 13),
                 ),
               ),
             ),

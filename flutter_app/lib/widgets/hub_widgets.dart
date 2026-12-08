@@ -5,11 +5,11 @@ import '../utils/app_theme.dart';
 /// Shared look for all the Menu pages (same gradient header as the rest of the app).
 class Hub {
   static const pink = Color(0xFFDD7BDF);
-  static const purple = Color(0xFFB3BFFF);
+  static const purple = Color(0xFFDD7BDF);
   static Color get bg => AppPal.pageBg;
   /// main text colour (dark ink in light mode, soft white in dark mode)
   static Color get dark => AppPal.text;
-  static const grey = Color(0xFF9E9E9E);
+  static const grey = Colors.black;
 
   static const _mon = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -33,7 +33,7 @@ class Hub {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(msg),
-        backgroundColor: error ? const Color(0xFFEF4444) : const Color(0xFF1A1A2E),
+        backgroundColor: Colors.white,
         behavior: SnackBarBehavior.floating,
       ));
   }
@@ -82,7 +82,7 @@ class HubScaffold extends StatelessWidget {
         Container(
           width: double.infinity,
           decoration: const BoxDecoration(
-            gradient: LinearGradient(colors: [Color(0xFFFFF58A), Color(0xFFFFBBE1), Color(0xFFDD7BDF)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+            gradient: LinearGradient(colors: [Colors.white, Colors.white]),
             borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
           ),
           padding: EdgeInsets.fromLTRB(14, top + 10, 14, bottom == null ? 18 : 6),
@@ -93,8 +93,8 @@ class HubScaffold extends StatelessWidget {
                 child: Container(
                   width: 40,
                   height: 40,
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: const BorderRadius.all(Radius.circular(11))),
-                  child: const Icon(Icons.arrow_back_rounded, color: Color(0xFF3B1F4F)),
+                  decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.22), borderRadius: const BorderRadius.all(Radius.circular(11))),
+                  child: const Icon(Icons.arrow_back_rounded, color: Colors.black),
                 ),
               ),
               const SizedBox(width: 12),
@@ -103,9 +103,9 @@ class HubScaffold extends StatelessWidget {
                   Text(title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Color(0xFF3B1F4F), fontSize: 19, fontWeight: FontWeight.w800)),
+                      style: const TextStyle(color: Colors.black, fontSize: 19, fontWeight: FontWeight.w800)),
                   if (subtitle != null)
-                    Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Color(0xFF6B4A7E), fontSize: 12)),
+                    Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.black, fontSize: 12)),
                 ]),
               ),
               ...actions,
@@ -131,8 +131,8 @@ class HubIconBtn extends StatelessWidget {
           width: 40,
           height: 40,
           margin: const EdgeInsets.only(left: 8),
-          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.22), borderRadius: const BorderRadius.all(Radius.circular(11))),
-          child: Icon(icon, color: const Color(0xFF3B1F4F), size: 21),
+          decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.22), borderRadius: const BorderRadius.all(Radius.circular(11))),
+          child: Icon(icon, color: Colors.black, size: 21),
         ),
       );
 }
@@ -159,7 +159,7 @@ class HubState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (loading) return const Center(child: CircularProgressIndicator(color: Hub.pink));
+    if (loading) return const Center(child: CircularProgressIndicator(color: Colors.black));
     if (error != null) {
       return Center(
         child: Padding(
@@ -169,18 +169,18 @@ class HubState extends StatelessWidget {
             const SizedBox(height: 10),
             Text(error!, textAlign: TextAlign.center, style: const TextStyle(color: Hub.grey)),
             const SizedBox(height: 12),
-            TextButton(onPressed: onRetry, child: const Text('Retry', style: TextStyle(color: Hub.pink, fontWeight: FontWeight.w800))),
+            TextButton(onPressed: onRetry, child: const Text('Retry', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800))),
           ]),
         ),
       );
     }
     if (empty) {
       return RefreshIndicator(
-        color: Hub.pink,
+        color: Colors.black,
         onRefresh: () async => onRetry(),
         child: ListView(children: [
           const SizedBox(height: 90),
-          Icon(emptyIcon, size: 54, color: Hub.pink.withValues(alpha: 0.4)),
+          Icon(emptyIcon, size: 54, color: Colors.black.withValues(alpha: 0.4)),
           const SizedBox(height: 10),
           Center(child: Text(emptyText, style: const TextStyle(color: Hub.grey, fontWeight: FontWeight.w600))),
         ]),
@@ -206,15 +206,15 @@ class HubButton extends StatelessWidget {
             height: 50,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [Hub.pink, Hub.purple]),
+              gradient: const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
               borderRadius: const BorderRadius.all(Radius.circular(14)),
-              boxShadow: [BoxShadow(color: Hub.pink.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))],
+              boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 10, offset: const Offset(0, 4))],
             ),
             child: busy
-                ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
+                ? const SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.black))
                 : Row(mainAxisSize: MainAxisSize.min, children: [
-                    if (icon != null) ...[Icon(icon, color: Colors.white, size: 19), const SizedBox(width: 8)],
-                    Text(label, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 15)),
+                    if (icon != null) ...[Icon(icon, color: Colors.black, size: 19), const SizedBox(width: 8)],
+                    Text(label, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800, fontSize: 15)),
                   ]),
           ),
         ),
@@ -246,12 +246,12 @@ class HubLink extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
       decoration: BoxDecoration(color: AppPal.tintPurple, borderRadius: const BorderRadius.all(Radius.circular(16))),
       child: Row(children: [
-        const Icon(Icons.link_rounded, size: 18, color: Hub.purple),
+        const Icon(Icons.link_rounded, size: 18, color: Colors.black),
         const SizedBox(width: 8),
-        Expanded(child: Text(url, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Hub.purple, fontSize: 12.5, fontWeight: FontWeight.w600))),
+        Expanded(child: Text(url, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.black, fontSize: 12.5, fontWeight: FontWeight.w600))),
         IconButton(
           visualDensity: VisualDensity.compact,
-          icon: const Icon(Icons.copy_rounded, size: 18, color: Hub.purple),
+          icon: const Icon(Icons.copy_rounded, size: 18, color: Colors.black),
           onPressed: () {
             Clipboard.setData(ClipboardData(text: url));
             Hub.toast(context, 'Link copied');

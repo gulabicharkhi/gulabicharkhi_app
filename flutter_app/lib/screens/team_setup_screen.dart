@@ -62,7 +62,7 @@ class TeamSetupScreen extends StatelessWidget {
                         fontSize: 30,
                         height: 1.15,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF111111),
+                        color: Colors.black,
                       ),
                     ),
                     const SizedBox(height: 14),
@@ -145,25 +145,21 @@ class _ActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final titleColor = filled ? Colors.white : const Color(0xFF111111);
-    final subColor = filled ? Colors.white.withValues(alpha: 0.88) : AppPal.textSub;
+    final titleColor = Colors.black;
+    final subColor = filled ? Colors.white.withValues(alpha: 0.85) : AppPal.textSub;
 
     return Material(
       color: Colors.transparent,
       child: Ink(
         decoration: BoxDecoration(
           gradient: filled
-              ? const LinearGradient(
-                  colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                )
+              ? const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)])
               : null,
           color: filled ? null : AppPal.card,
           borderRadius: const BorderRadius.all(Radius.circular(16)),
           boxShadow: [
             BoxShadow(
-              color: (filled ? AppColors.primaryPink : Colors.black)
+              color: Colors.black
                   .withValues(alpha: filled ? 0.28 : 0.06),
               blurRadius: filled ? 18 : 12,
               offset: const Offset(0, 6),
@@ -182,13 +178,13 @@ class _ActionCard extends StatelessWidget {
                   height: 46,
                   decoration: BoxDecoration(
                     color: filled
-                        ? Colors.white.withValues(alpha: 0.25)
+                        ? Colors.black.withValues(alpha: 0.25)
                         : AppPal.tintPurple,
                     borderRadius: const BorderRadius.all(Radius.circular(13)),
                   ),
                   child: Icon(
                     icon,
-                    color: filled ? Colors.white : const Color(0xFFB3BFFF),
+                    color: filled ? Colors.black : Colors.black,
                     size: 24,
                   ),
                 ),
@@ -215,7 +211,7 @@ class _ActionCard extends StatelessWidget {
                 ),
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: filled ? Colors.white : const Color(0xFFB3BFFF),
+                  color: filled ? Colors.black : Colors.black,
                   size: 26,
                 ),
               ],

@@ -48,8 +48,8 @@ class _TeamMatchesTabState extends State<TeamMatchesTab> {
             OutlinedButton(
               onPressed: _load,
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primaryPink,
-                side: const BorderSide(color: AppColors.primaryPink),
+                foregroundColor: Color(0xFFDD7BDF),
+                side: const BorderSide(color: Color(0xFFE0E0E0)),
               ),
               child: const Text('Retry'),
             ),
@@ -60,7 +60,7 @@ class _TeamMatchesTabState extends State<TeamMatchesTab> {
     if (_matches == null) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 40),
-        child: Center(child: CircularProgressIndicator(color: AppColors.primaryPink)),
+        child: Center(child: CircularProgressIndicator(color: Colors.black)),
       );
     }
     if (_matches!.isEmpty) {
@@ -93,7 +93,7 @@ class _TeamMatchesTabState extends State<TeamMatchesTab> {
     } else if (result == 'L') {
       scoreColor = AppColors.primaryPink;
     } else if (result == 'T') {
-      scoreColor = const Color(0xFFB3BFFF);
+      scoreColor = const Color(0xFFDD7BDF);
     } else {
       scoreColor = AppPal.text;
     }
@@ -147,7 +147,7 @@ class _TeamMatchesTabState extends State<TeamMatchesTab> {
                         sub,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11, color: AppColors.textGrey),
+                        style: const TextStyle(fontSize: 11, color: Colors.black),
                       ),
                   ],
                 ),

@@ -39,11 +39,11 @@ class MatchStyle {
   static MatchStyle of(String status) {
     switch (status) {
       case 'live':
-        return MatchStyle('LIVE', AppPal.red, AppPal.redBg, const Color(0xFFEF4444));
+        return MatchStyle('LIVE', AppPal.red, AppPal.redBg, Colors.black);
       case 'final':
-        return const MatchStyle('FINAL', Color(0xFF3730A3), Color(0xFFE0E7FF), Color(0xFFB3BFFF));
+        return const MatchStyle('FINAL', Colors.black, Colors.black, Colors.black);
       default: // pending / accepted
-        return MatchStyle('UPCOMING', AppPal.amber, AppPal.amberBg, const Color(0xFFF59E0B));
+        return MatchStyle('UPCOMING', AppPal.amber, AppPal.amberBg, Colors.black);
     }
   }
 }
@@ -137,7 +137,7 @@ class MatchCard extends StatelessWidget {
                 MatchStatusPill(status),
                 const Spacer(),
                 if (dist is num) ...[
-                  const Icon(Icons.location_on_rounded, size: 14, color: AppColors.primaryPink),
+                  const Icon(Icons.location_on_rounded, size: 14, color: Colors.black),
                   const SizedBox(width: 2),
                   Text(
                     '$dist km',
@@ -165,7 +165,7 @@ class MatchCard extends StatelessWidget {
               area.isNotEmpty ? area : 'Location not set',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 12.5, color: AppColors.textGrey),
+              style: const TextStyle(fontSize: 12.5, color: Colors.black),
             ),
             const SizedBox(height: 10),
             Container(
@@ -176,7 +176,7 @@ class MatchCard extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Expanded(child: _teamScore(a, scoreA, AppColors.primaryPink, left: true)),
+                  Expanded(child: _teamScore(a, scoreA, Colors.black, left: true)),
                   Column(
                     children: [
                       Container(
@@ -189,15 +189,15 @@ class MatchCard extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w800,
-                            color: AppColors.primaryPurple,
+                            color: Colors.black,
                           ),
                         ),
                       ),
                       const SizedBox(height: 3),
-                      const Text('CUTS', style: TextStyle(fontSize: 9.5, color: AppColors.textGrey)),
+                      const Text('CUTS', style: TextStyle(fontSize: 9.5, color: Colors.black)),
                     ],
                   ),
-                  Expanded(child: _teamScore(b, scoreB, const Color(0xFF9B3FD9), left: false)),
+                  Expanded(child: _teamScore(b, scoreB, Colors.black, left: false)),
                 ],
               ),
             ),
@@ -205,11 +205,11 @@ class MatchCard extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _action(Icons.schedule_rounded, timeLabel, const Color(0xFFD97706), null),
+                _action(Icons.schedule_rounded, timeLabel, Colors.black, null),
                 _action(
                   showScore ? Icons.scoreboard_rounded : Icons.info_outline_rounded,
                   showScore ? 'Scores' : 'Details',
-                  AppColors.primaryPink,
+                  Colors.black,
                   showScore && (match['id'] ?? '').toString().isNotEmpty
                       ? () => Navigator.push(
                             context,
@@ -219,7 +219,7 @@ class MatchCard extends StatelessWidget {
                           )
                       : onTap,
                 ),
-                _action(Icons.bar_chart_rounded, 'Leaderboard', AppColors.primaryPink, onLeaderboard),
+                _action(Icons.bar_chart_rounded, 'Leaderboard', Colors.black, onLeaderboard),
               ],
             ),
           ],
@@ -234,7 +234,7 @@ class MatchCard extends StatelessWidget {
         name.isEmpty ? 'Team' : name,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
+        style: const TextStyle(fontSize: 12, color: Colors.black),
       ),
     );
     return Column(

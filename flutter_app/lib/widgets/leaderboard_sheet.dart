@@ -86,13 +86,13 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
                 : null,
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Icon(icon, size: 16, color: on ? AppColors.primaryPink : AppColors.textGrey),
+            Icon(icon, size: 16, color: on ? Colors.black : Colors.black),
             const SizedBox(width: 6),
             Text(label,
                 style: TextStyle(
                     fontWeight: FontWeight.w800,
                     fontSize: 13,
-                    color: on ? AppColors.primaryPink : AppColors.textGrey)),
+                    color: on ? Colors.black : Colors.black)),
           ]),
         ),
       ),
@@ -106,13 +106,13 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(_matchError!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textGrey)),
+            Text(_matchError!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.black)),
             const SizedBox(height: 10),
             OutlinedButton(
               onPressed: _loadMatches,
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primaryPink,
-                side: const BorderSide(color: AppColors.primaryPink),
+                foregroundColor: Color(0xFFDD7BDF),
+                side: const BorderSide(color: Color(0xFFE0E0E0)),
               ),
               child: const Text('Retry'),
             ),
@@ -123,7 +123,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
     if (_matches == null) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 50),
-        child: Center(child: CircularProgressIndicator(color: AppColors.primaryPink)),
+        child: Center(child: CircularProgressIndicator(color: Colors.black)),
       );
     }
     if (_matches!.isEmpty) {
@@ -156,9 +156,9 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
         decoration: BoxDecoration(color: AppPal.soft, borderRadius: const BorderRadius.all(Radius.circular(12))),
         child: Column(children: [
           Row(children: [
-            live ? const HubChip('● LIVE', Color(0xFFEF4444)) : const HubChip('FINAL', Hub.grey),
+            live ? const HubChip('● LIVE', Colors.black) : const HubChip('FINAL', Hub.grey),
             const SizedBox(width: 6),
-            if (target > 0) HubChip('FIRST TO $target', Hub.pink),
+            if (target > 0) HubChip('FIRST TO $target', Colors.black),
             const Spacer(),
             Text(Hub.date(m['when']), style: const TextStyle(color: Hub.grey, fontSize: 11.5)),
           ]),
@@ -187,8 +187,8 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
           const SizedBox(height: 8),
           const Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             Text('Player-wise scores',
-                style: TextStyle(color: Hub.pink, fontWeight: FontWeight.w800, fontSize: 12)),
-            Icon(Icons.chevron_right_rounded, size: 16, color: Hub.pink),
+                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800, fontSize: 12)),
+            Icon(Icons.chevron_right_rounded, size: 16, color: Colors.black),
           ]),
         ]),
       ),
@@ -228,7 +228,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
               ),
               Text(
                 _tab == 0 ? 'More wins; if tied, more cuts' : 'Tap a match for player-wise cuts',
-                style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
+                style: const TextStyle(fontSize: 12, color: Colors.black),
               ),
               const SizedBox(height: 10),
               Container(
@@ -258,13 +258,13 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textGrey)),
+            Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: Colors.black)),
             const SizedBox(height: 10),
             OutlinedButton(
               onPressed: _load,
               style: OutlinedButton.styleFrom(
-                foregroundColor: AppColors.primaryPink,
-                side: const BorderSide(color: AppColors.primaryPink),
+                foregroundColor: Color(0xFFDD7BDF),
+                side: const BorderSide(color: Color(0xFFE0E0E0)),
               ),
               child: const Text('Retry'),
             ),
@@ -275,7 +275,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
     if (_teams == null) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 50),
-        child: Center(child: CircularProgressIndicator(color: AppColors.primaryPink)),
+        child: Center(child: CircularProgressIndicator(color: Colors.black)),
       );
     }
     if (_teams!.isEmpty) {
@@ -297,9 +297,9 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
     final rank = (t['rank'] as num?)?.toInt() ?? 0;
     final mine = t['isMine'] == true;
     final medal = rank == 1
-        ? const Color(0xFFF59E0B)
+        ? Colors.black
         : rank == 2
-            ? const Color(0xFF9CA3AF)
+            ? Colors.black
             : rank == 3
                 ? AppPal.amber
                 : null;
@@ -318,7 +318,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
                 : Text(
                     '$rank',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.textGrey),
+                    style: const TextStyle(fontWeight: FontWeight.w800, color: Colors.black),
                   ),
           ),
           const SizedBox(width: 8),
@@ -340,7 +340,7 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
                 ),
                 Text(
                   '${t['wins']}W  ${t['losses']}L  ${t['ties']}T  •  ${t['cutsScored']} cuts',
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.textGrey),
+                  style: const TextStyle(fontSize: 11.5, color: Colors.black),
                 ),
               ],
             ),
@@ -352,10 +352,10 @@ class _LeaderboardSheetState extends State<LeaderboardSheet> {
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  color: AppColors.primaryPink,
+                  color: Colors.black,
                 ),
               ),
-              const Text('wins', style: TextStyle(fontSize: 10, color: AppColors.textGrey)),
+              const Text('wins', style: TextStyle(fontSize: 10, color: Colors.black)),
             ],
           ),
         ],

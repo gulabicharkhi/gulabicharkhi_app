@@ -158,7 +158,6 @@ class _GulabiCharkhiAppState extends State<GulabiCharkhiApp> {
           title: 'Gulabi Charkhi',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.lightTheme,
-          darkTheme: AppTheme.darkTheme,
           themeMode: settings.themeMode,
           locale: settings.locale,
           navigatorKey: _navKey,
@@ -190,7 +189,7 @@ class _InviteCodeLandingScreen extends StatefulWidget {
 
 class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
   static const _pink   = Color(0xFFDD7BDF);
-  static const _purple = Color(0xFFB3BFFF);
+  static const _purple = Color(0xFFDD7BDF);
 
   bool _loading = true;
   bool _joining = false;
@@ -227,7 +226,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
     final ok = res['success'] == true;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text((res['message'] ?? (ok ? 'Team joined!' : 'Could not join')).toString()),
-      backgroundColor: ok ? AppPal.green : Colors.redAccent,
+      backgroundColor: Colors.white,
       behavior: SnackBarBehavior.floating,
     ));
     if (ok) Navigator.pop(context, TeamService.asMap(res['team']));
@@ -238,11 +237,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
     return Scaffold(
       body: Container(
         decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
+          gradient: LinearGradient(colors: [Colors.white, Colors.white]),
         ),
         child: SafeArea(
           child: Column(children: [
@@ -250,7 +245,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
             Align(
               alignment: Alignment.topLeft,
               child: IconButton(
-                icon: const Icon(Icons.close_rounded, color: Colors.white),
+                icon: const Icon(Icons.close_rounded, color: Colors.black),
                 onPressed: () => Navigator.pop(context),
               ),
             ),
@@ -259,7 +254,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.fromLTRB(28, 0, 28, 28),
                   child: _loading
-                      ? const CircularProgressIndicator(color: Colors.white)
+                      ? const CircularProgressIndicator(color: Colors.black)
                       : _error != null
                           ? _errorCard()
                           : _teamCard(),
@@ -292,15 +287,14 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
         Container(
           width: 72, height: 72,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)]),
+            gradient: const LinearGradient(colors: [Colors.white, Colors.white]),
             borderRadius: BorderRadius.circular(18),
           ),
           alignment: Alignment.center,
           child: Text(
             tag.length > 3 ? tag.substring(0, 3) : tag,
             style: const TextStyle(
-                color: Colors.white, fontWeight: FontWeight.w900, fontSize: 20),
+                color: Colors.black, fontWeight: FontWeight.w900, fontSize: 20),
           ),
         ),
         const SizedBox(height: 14),
@@ -315,14 +309,14 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
         // Location + members
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           if (region.isNotEmpty) ...[
-            const Icon(Icons.location_on_outlined, size: 14, color: Color(0xFF999999)),
+            const Icon(Icons.location_on_outlined, size: 14, color: Colors.black),
             const SizedBox(width: 3),
-            Text(region, style: const TextStyle(fontSize: 13, color: Color(0xFF999999))),
-            const Text('  ·  ', style: TextStyle(color: Color(0xFF999999))),
+            Text(region, style: const TextStyle(fontSize: 13, color: Colors.black)),
+            const Text('  ·  ', style: TextStyle(color: Colors.black)),
           ],
-          const Icon(Icons.group_outlined, size: 14, color: Color(0xFF999999)),
+          const Icon(Icons.group_outlined, size: 14, color: Colors.black),
           const SizedBox(width: 3),
-          Text('$count/$max', style: const TextStyle(fontSize: 13, color: Color(0xFF999999))),
+          Text('$count/$max', style: const TextStyle(fontSize: 13, color: Colors.black)),
         ]),
         const SizedBox(height: 6),
 
@@ -338,7 +332,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
             style: TextStyle(
               fontSize: 11.5,
               fontWeight: FontWeight.w700,
-              color: isFull ? Colors.redAccent : AppPal.green,
+              color: isFull ? Colors.black : AppPal.green,
             ),
           ),
         ),
@@ -355,7 +349,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
             widget.inviteCode,
             style: const TextStyle(
                 fontSize: 24, fontWeight: FontWeight.w900,
-                letterSpacing: 7, color: _pink),
+                letterSpacing: 7, color: Colors.black),
           ),
         ),
         const SizedBox(height: 20),
@@ -368,14 +362,14 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
               width: double.infinity,
               height: 52,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [_pink, _purple]),
+                gradient: const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
                 borderRadius: BorderRadius.circular(14),
               ),
               alignment: Alignment.center,
               child: _joining
-                  ? const CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5)
+                  ? const CircularProgressIndicator(color: Colors.black, strokeWidth: 2.5)
                   : const Text('Join Team 🪁',
-                      style: TextStyle(color: Colors.white,
+                      style: TextStyle(color: Colors.black,
                           fontWeight: FontWeight.w800, fontSize: 16)),
             ),
           )
@@ -389,7 +383,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
             ),
             alignment: Alignment.center,
             child: const Text('Team is full',
-                style: TextStyle(color: Color(0xFF999999),
+                style: TextStyle(color: Colors.black,
                     fontWeight: FontWeight.w700, fontSize: 15)),
           ),
 
@@ -397,7 +391,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
         TextButton(
           onPressed: () => Navigator.pop(context),
           child: const Text('Cancel',
-              style: TextStyle(color: Color(0xFF999999))),
+              style: TextStyle(color: Colors.black)),
         ),
       ]),
     );
@@ -411,7 +405,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
       ),
       padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
       child: Column(children: [
-        const Icon(Icons.link_off_rounded, size: 56, color: Color(0xFFCCCCCC)),
+        const Icon(Icons.link_off_rounded, size: 56, color: Colors.black),
         const SizedBox(height: 14),
         Text('The link did not work',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppPal.text)),
@@ -419,7 +413,7 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
         Text(
           _error ?? 'The invite code is wrong or has expired.',
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13.5, color: Color(0xFF888888), height: 1.4),
+          style: const TextStyle(fontSize: 13.5, color: Colors.black, height: 1.4),
         ),
         const SizedBox(height: 20),
         GestureDetector(
@@ -427,18 +421,18 @@ class _InviteCodeLandingScreenState extends State<_InviteCodeLandingScreen> {
           child: Container(
             width: double.infinity, height: 48,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(colors: [_pink, _purple]),
+              gradient: const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
               borderRadius: BorderRadius.circular(14),
             ),
             alignment: Alignment.center,
             child: const Text('Try again',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
           ),
         ),
         const SizedBox(height: 8),
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Go back', style: TextStyle(color: Color(0xFF999999))),
+          child: const Text('Go back', style: TextStyle(color: Colors.black)),
         ),
       ]),
     );

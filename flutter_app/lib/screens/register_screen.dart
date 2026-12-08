@@ -162,7 +162,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           padding: EdgeInsets.symmetric(vertical: 6),
                           child: Text('Sign in',
                               style: TextStyle(
-                                  color: AppColors.primaryPink,
+                                  color: Colors.black,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w700)),
                         ),

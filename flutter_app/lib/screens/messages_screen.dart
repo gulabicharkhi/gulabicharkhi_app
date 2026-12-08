@@ -52,10 +52,10 @@ class _MessagesScreenState extends State<MessagesScreen> {
       title: 'Direct Messages',
       subtitle: 'Chat with players and captains',
       fab: FloatingActionButton.extended(
-        backgroundColor: Hub.pink,
+        backgroundColor: Color(0xFFF2F2F2),
         onPressed: _newChat,
-        icon: const Icon(Icons.edit_rounded, color: Colors.white),
-        label: const Text('New chat', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+        icon: const Icon(Icons.edit_rounded, color: Colors.black),
+        label: const Text('New chat', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
       ),
       body: HubState(
         loading: _loading,
@@ -65,7 +65,7 @@ class _MessagesScreenState extends State<MessagesScreen> {
         emptyIcon: Icons.chat_bubble_outline_rounded,
         onRetry: _load,
         child: RefreshIndicator(
-          color: Hub.pink,
+          color: Colors.black,
           onRefresh: _load,
           child: ListView.separated(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 90),
@@ -100,8 +100,8 @@ class _MessagesScreenState extends State<MessagesScreen> {
                       if (unread > 0)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-                          decoration: const BoxDecoration(color: Hub.pink, borderRadius: BorderRadius.all(Radius.circular(8))),
-                          child: Text('$unread', style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w900)),
+                          decoration: const BoxDecoration(color: Color(0xFFF2F2F2), borderRadius: BorderRadius.all(Radius.circular(8))),
+                          child: Text('$unread', style: const TextStyle(color: Colors.black, fontSize: 11, fontWeight: FontWeight.w900)),
                         ),
                     ]),
                   ]),
@@ -122,10 +122,10 @@ Widget _avatar(String name, {double size = 46}) {
     height: size,
     alignment: Alignment.center,
     decoration: BoxDecoration(
-      gradient: const LinearGradient(colors: [Hub.pink, Hub.purple]),
+      gradient: const LinearGradient(colors: [Colors.white, Colors.white]),
       borderRadius: BorderRadius.circular(size * 0.32),
     ),
-    child: Text(l, style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: size * 0.4)),
+    child: Text(l, style: TextStyle(color: Colors.black, fontWeight: FontWeight.w900, fontSize: size * 0.4)),
   );
 }
 
@@ -184,7 +184,7 @@ class _PeopleScreenState extends State<_PeopleScreen> {
         ),
         Expanded(
           child: _loading
-              ? const Center(child: CircularProgressIndicator(color: Hub.pink))
+              ? const Center(child: CircularProgressIndicator(color: Colors.black))
               : _people.isEmpty
                   ? const Center(child: Text('No players found', style: TextStyle(color: Hub.grey)))
                   : ListView.separated(
@@ -307,14 +307,14 @@ class _ChatScreenState extends State<ChatScreen> {
                     margin: const EdgeInsets.only(bottom: 8),
                     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
                     decoration: BoxDecoration(
-                      gradient: mine ? const LinearGradient(colors: [Hub.pink, Hub.purple]) : null,
+                      gradient: mine ? const LinearGradient(colors: [Colors.white, Colors.white]) : null,
                       color: mine ? null : AppPal.card,
                       borderRadius: const BorderRadius.all(Radius.circular(14)),
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                      Text((m['text'] ?? '').toString(), style: TextStyle(color: mine ? Colors.white : Hub.dark, fontSize: 14.5)),
+                      Text((m['text'] ?? '').toString(), style: TextStyle(color: mine ? Colors.black : Hub.dark, fontSize: 14.5)),
                       const SizedBox(height: 3),
-                      Text(Hub.dateTime(m['createdAt']), style: TextStyle(color: mine ? Colors.white70 : Hub.grey, fontSize: 9.5)),
+                      Text(Hub.dateTime(m['createdAt']), style: TextStyle(color: mine ? Colors.black : Hub.grey, fontSize: 9.5)),
                     ]),
                   ),
                 );
@@ -343,10 +343,10 @@ class _ChatScreenState extends State<ChatScreen> {
                 child: Container(
                   width: 48,
                   height: 48,
-                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Hub.pink, Hub.purple])),
+                  decoration: const BoxDecoration(shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)])),
                   child: _sending
-                      ? const Padding(padding: EdgeInsets.all(13), child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.white))
-                      : const Icon(Icons.send_rounded, color: Colors.white, size: 21),
+                      ? const Padding(padding: EdgeInsets.all(13), child: CircularProgressIndicator(strokeWidth: 2.4, color: Colors.black))
+                      : const Icon(Icons.send_rounded, color: Colors.black, size: 21),
                 ),
               ),
             ]),

@@ -129,7 +129,7 @@ class _FeedState extends State<_Feed> with AutomaticKeepAliveClientMixin {
         content: const Text('This cannot be undone.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete', style: TextStyle(color: Color(0xFFEF4444)))),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Delete', style: TextStyle(color: Colors.black))),
         ],
       ),
     );
@@ -155,7 +155,7 @@ class _FeedState extends State<_Feed> with AutomaticKeepAliveClientMixin {
         emptyIcon: widget.cfg.icon,
         onRetry: _load,
         child: RefreshIndicator(
-          color: Hub.pink,
+          color: Colors.black,
           onRefresh: _load,
           child: ListView.builder(
             padding: EdgeInsets.fromLTRB(16, 16, 16, _canAdd ? 90 : 24),
@@ -179,10 +179,10 @@ class _FeedState extends State<_Feed> with AutomaticKeepAliveClientMixin {
           bottom: 16,
           child: FloatingActionButton.extended(
             heroTag: 'add_${widget.cfg.type}',
-            backgroundColor: Hub.pink,
+            backgroundColor: Color(0xFFF2F2F2),
             onPressed: _add,
-            icon: const Icon(Icons.add_rounded, color: Colors.white),
-            label: Text(widget.cfg.addLabel, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800)),
+            icon: const Icon(Icons.add_rounded, color: Colors.black),
+            label: Text(widget.cfg.addLabel, style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
           ),
         ),
     ]);
@@ -231,12 +231,12 @@ class _FeedCard extends StatelessWidget {
               width: 48,
               padding: const EdgeInsets.symmetric(vertical: 6),
               margin: const EdgeInsets.only(right: 12),
-              decoration: const BoxDecoration(gradient: LinearGradient(colors: [Hub.pink, Hub.purple]), borderRadius: BorderRadius.all(Radius.circular(10))),
+              decoration: const BoxDecoration(gradient: LinearGradient(colors: [Colors.white, Colors.white]), borderRadius: BorderRadius.all(Radius.circular(10))),
               child: Column(children: [
                 Text((DateTime.tryParse(eventDate.toString())?.toLocal().day ?? '').toString(),
-                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900)),
+                    style: const TextStyle(color: Colors.black, fontSize: 18, fontWeight: FontWeight.w900)),
                 Text(Hub.date(eventDate).split(' ').skip(1).take(1).join(),
-                    style: const TextStyle(color: Colors.white70, fontSize: 10.5, fontWeight: FontWeight.w700)),
+                    style: const TextStyle(color: Colors.black, fontSize: 10.5, fontWeight: FontWeight.w700)),
               ]),
             )
           else
@@ -244,8 +244,8 @@ class _FeedCard extends StatelessWidget {
               width: 40,
               height: 40,
               margin: const EdgeInsets.only(right: 12),
-              decoration: BoxDecoration(color: Hub.pink.withValues(alpha: 0.1), borderRadius: const BorderRadius.all(Radius.circular(11))),
-              child: Icon(cfg.icon, color: Hub.pink, size: 21),
+              decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.1), borderRadius: const BorderRadius.all(Radius.circular(11))),
+              child: Icon(cfg.icon, color: Colors.black, size: 21),
             ),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -259,7 +259,7 @@ class _FeedCard extends StatelessWidget {
               ),
             ]),
           ),
-          if (live) const HubChip('● LIVE', Color(0xFFEF4444)),
+          if (live) const HubChip('● LIVE', Colors.black),
           if (canDelete)
             IconButton(visualDensity: VisualDensity.compact, icon: const Icon(Icons.delete_outline_rounded, size: 20, color: Hub.grey), onPressed: onDelete),
         ]),
@@ -291,8 +291,8 @@ class _FeedCard extends StatelessWidget {
                 height: 42,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: live ? const Color(0xFFEF4444) : Hub.pink,
-                    foregroundColor: Colors.white,
+                    backgroundColor: live ? Color(0xFFDD7BDF) : Color(0xFFDD7BDF),
+                    foregroundColor: Colors.black,
                     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                   ),
                   onPressed: onOpen,
@@ -307,8 +307,8 @@ class _FeedCard extends StatelessWidget {
                 height: 42,
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: live ? const Color(0xFFEF4444) : Hub.purple,
-                    side: BorderSide(color: live ? const Color(0xFFEF4444) : Hub.purple),
+                    foregroundColor: live ? Color(0xFFDD7BDF) : Color(0xFFDD7BDF),
+                    side: BorderSide(color: live ? Color(0xFFE0E0E0) : Color(0xFFE0E0E0)),
                     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
                   ),
                   onPressed: onToggleLive,
@@ -326,7 +326,7 @@ class _FeedCard extends StatelessWidget {
             GestureDetector(
               onTap: onLike,
               child: Row(children: [
-                Icon(liked ? Icons.favorite_rounded : Icons.favorite_border_rounded, size: 20, color: liked ? Hub.pink : Hub.grey),
+                Icon(liked ? Icons.favorite_rounded : Icons.favorite_border_rounded, size: 20, color: liked ? Colors.black : Hub.grey),
                 const SizedBox(width: 5),
                 Text('${item['likes'] ?? 0}', style: const TextStyle(fontWeight: FontWeight.w700, color: Hub.grey)),
               ]),
@@ -444,7 +444,7 @@ class _AddSheetState extends State<_AddSheet> {
                   padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(14))),
                   child: Row(children: [
-                    const Icon(Icons.calendar_month_rounded, color: Hub.pink, size: 20),
+                    const Icon(Icons.calendar_month_rounded, color: Colors.black, size: 20),
                     const SizedBox(width: 10),
                     Text(_date == null ? 'Pick date & time *' : Hub.dateTime(DateTime(_date!.year, _date!.month, _date!.day, _time?.hour ?? 17, _time?.minute ?? 0).toIso8601String()),
                         style: TextStyle(color: _date == null ? Hub.grey : Hub.dark, fontWeight: FontWeight.w600)),
@@ -461,7 +461,7 @@ class _AddSheetState extends State<_AddSheet> {
             if (isStream) ...[
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                activeThumbColor: Hub.pink,
+                activeThumbColor: Color(0xFFDD7BDF),
                 title: const Text('Live right now', style: TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: const Text('Everyone gets a notification', style: TextStyle(fontSize: 11.5)),
                 value: _live,
@@ -469,7 +469,7 @@ class _AddSheetState extends State<_AddSheet> {
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                activeThumbColor: Hub.pink,
+                activeThumbColor: Color(0xFFDD7BDF),
                 title: const Text('Live chat', style: TextStyle(fontWeight: FontWeight.w700)),
                 value: _chatOn,
                 onChanged: (v) => setState(() => _chatOn = v),
@@ -482,7 +482,7 @@ class _AddSheetState extends State<_AddSheet> {
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                     decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(14))),
                     child: Row(children: [
-                      const Icon(Icons.schedule_rounded, color: Hub.pink, size: 20),
+                      const Icon(Icons.schedule_rounded, color: Colors.black, size: 20),
                       const SizedBox(width: 10),
                       Text(
                         _date == null
@@ -528,7 +528,7 @@ class _AdminGateState extends State<_AdminGate> {
   @override
   Widget build(BuildContext context) {
     if (!_ready) {
-      return Scaffold(backgroundColor: Hub.bg, body: const Center(child: CircularProgressIndicator(color: Hub.pink)));
+      return Scaffold(backgroundColor: Hub.bg, body: const Center(child: CircularProgressIndicator(color: Colors.black)));
     }
     return widget.builder(_admin, _canStream);
   }
@@ -551,8 +551,8 @@ class _TabbedPage extends StatelessWidget {
         bottom: TabBar(
           indicatorColor: Colors.white,
           indicatorWeight: 3,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
+          labelColor: Colors.black,
+          unselectedLabelColor: Colors.black,
           labelStyle: const TextStyle(fontWeight: FontWeight.w800),
           dividerColor: Colors.transparent,
           tabs: [for (final l in labels) Tab(text: l)],

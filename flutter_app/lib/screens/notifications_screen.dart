@@ -110,8 +110,8 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     return Scaffold(
       backgroundColor: AppPal.pageBg,
       appBar: AppBar(
-        backgroundColor: _pink,
-        foregroundColor: Colors.white,
+        backgroundColor: Color(0xFFF2F2F2),
+        foregroundColor: Colors.black,
         elevation: 0,
         title: const Text('Notifications',
             style: TextStyle(fontWeight: FontWeight.w900)),
@@ -120,7 +120,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             TextButton(
               onPressed: _markAllRead,
               child: const Text('Mark all read',
-                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                  style: TextStyle(color: Colors.black, fontWeight: FontWeight.w700)),
             ),
           IconButton(
             tooltip: 'Battle Arena',
@@ -138,14 +138,14 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
 
   Widget _body() {
     if (_loading) {
-      return const Center(child: CircularProgressIndicator(color: _pink));
+      return const Center(child: CircularProgressIndicator(color: Colors.black));
     }
     if (_error != null) {
       return Center(
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          const Icon(Icons.wifi_off_rounded, size: 56, color: Color(0xFFCCCCCC)),
+          const Icon(Icons.wifi_off_rounded, size: 56, color: Colors.black),
           const SizedBox(height: 10),
-          Text(_error!, style: const TextStyle(color: Color(0xFF9E9E9E))),
+          Text(_error!, style: const TextStyle(color: Colors.black)),
           const SizedBox(height: 12),
           OutlinedButton(onPressed: _load, child: const Text('Retry')),
         ]),
@@ -154,11 +154,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     if (_items.isEmpty) {
       return const Center(
         child: Text('No notifications yet',
-            style: TextStyle(fontSize: 15, color: Color(0xFF9E9E9E))),
+            style: TextStyle(fontSize: 15, color: Colors.black)),
       );
     }
     return RefreshIndicator(
-      color: _pink,
+      color: Colors.black,
       onRefresh: () => _load(silent: true),
       child: ListView.separated(
         padding: const EdgeInsets.fromLTRB(14, 12, 14, 24),
@@ -173,19 +173,19 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: unread ? AppPal.card : Colors.white.withValues(alpha: 0.7),
+                color: unread ? AppPal.card : Colors.white.withValues(alpha: 0.85),
                 borderRadius: const BorderRadius.all(Radius.circular(12)),
-                border: unread ? Border.all(color: _pink.withValues(alpha: 0.35)) : null,
+                border: unread ? Border.all(color: Colors.black.withValues(alpha: 0.35)) : null,
               ),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Container(
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: _pink.withValues(alpha: 0.12),
+                    color: Colors.black.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(_icon(type), color: _pink, size: 20),
+                  child: Icon(_icon(type), color: Colors.black, size: 20),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -200,7 +200,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         style: TextStyle(fontSize: 12.5, color: AppPal.textSub)),
                     const SizedBox(height: 4),
                     Text(_ago(n['createdAt']),
-                        style: const TextStyle(fontSize: 11, color: Color(0xFF9E9E9E))),
+                        style: const TextStyle(fontSize: 11, color: Colors.black)),
                   ]),
                 ),
                 if (unread)
@@ -208,7 +208,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                     margin: const EdgeInsets.only(top: 4, left: 6),
                     width: 9,
                     height: 9,
-                    decoration: const BoxDecoration(color: _pink, shape: BoxShape.circle),
+                    decoration: const BoxDecoration(color: Color(0xFFF2F2F2), shape: BoxShape.circle),
                   ),
               ]),
             ),

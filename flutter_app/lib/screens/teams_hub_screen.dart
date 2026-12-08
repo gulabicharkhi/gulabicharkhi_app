@@ -86,7 +86,7 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
           ),
           Expanded(
             child: RefreshIndicator(
-              color: AppColors.primaryPink,
+              color: Colors.black,
               onRefresh: () => _load(silent: true),
               child: ListView(
                 padding: EdgeInsets.fromLTRB(16, 6, 16, widget.bottomPadding),
@@ -97,7 +97,7 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
                     icon: Icons.person_add_alt_1_rounded,
                     title: 'Join a Team',
                     subtitle: 'Browse, scan a QR, or enter an invite code',
-                    colors: const [Color(0xFF8B5CF6), Color(0xFFB3BFFF)],
+                    colors: const [Colors.black, Colors.black],
                     onTap: () => _go(const JoinTeamScreen()),
                   ),
                   const SizedBox(height: 10),
@@ -106,16 +106,16 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
                     icon: Icons.add_circle_outline_rounded,
                     title: 'Create your Team',
                     subtitle: 'Start your own squad (more teams with a plan)',
-                    colors: const [Color(0xFFDD7BDF), Color(0xFFE91E63)],
+                    colors: const [Colors.black, Colors.black],
                     onTap: _createTeam,
                   ),
                   SectionLabel('My teams',
                       trailing: Text('${_teams.length} ${_teams.length == 1 ? 'team' : 'teams'}',
-                          style: const TextStyle(fontSize: 12, color: AppColors.textGrey))),
+                          style: const TextStyle(fontSize: 12, color: Colors.black))),
                   if (_loading)
                     const Padding(
                       padding: EdgeInsets.all(28),
-                      child: Center(child: CircularProgressIndicator(color: AppColors.primaryPink)),
+                      child: Center(child: CircularProgressIndicator(color: Colors.black)),
                     )
                   else if (_teams.isEmpty)
                     const WhiteCard(
@@ -130,8 +130,8 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
                           team: t,
                           onTap: () => _go(TeamDetailScreen(teamId: t['id'].toString())),
                           trailing: t['isCaptain'] == true
-                              ? MiniPill('Captain', fg: AppColors.primaryPink, bg: AppPal.tint)
-                              : const Icon(Icons.chevron_right_rounded, color: AppColors.textGrey),
+                              ? MiniPill('Captain', fg: Colors.black, bg: AppPal.tint)
+                              : const Icon(Icons.chevron_right_rounded, color: Colors.black),
                         )),
                   if (_pending.isNotEmpty) ...[
                     const SectionLabel('Pending requests'),
@@ -191,10 +191,10 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
                 width: 44,
                 height: 44,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.25),
+                  color: Colors.black.withValues(alpha: 0.25),
                   borderRadius: const BorderRadius.all(Radius.circular(12)),
                 ),
-                child: Icon(icon, color: Colors.white, size: 24),
+                child: Icon(icon, color: Colors.black, size: 24),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -203,14 +203,14 @@ class _TeamsHubScreenState extends State<TeamsHubScreen> {
                   children: [
                     Text(title,
                         style: const TextStyle(
-                            color: Colors.white, fontSize: 16.5, fontWeight: FontWeight.w800)),
+                            color: Colors.black, fontSize: 16.5, fontWeight: FontWeight.w800)),
                     const SizedBox(height: 2),
                     Text(subtitle,
-                        style: TextStyle(color: Colors.white.withValues(alpha: 0.9), fontSize: 12)),
+                        style: TextStyle(color: Colors.black.withValues(alpha: 0.9), fontSize: 12)),
                   ],
                 ),
               ),
-              const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 20),
+              const Icon(Icons.arrow_forward_rounded, color: Colors.black, size: 20),
             ],
           ),
         ),

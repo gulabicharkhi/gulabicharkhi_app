@@ -31,7 +31,7 @@ class SearchResults extends StatelessWidget {
     if (data == null) {
       return const Padding(
         padding: EdgeInsets.only(top: 60),
-        child: Center(child: CircularProgressIndicator(color: AppColors.primaryPink)),
+        child: Center(child: CircularProgressIndicator(color: Colors.black)),
       );
     }
 
@@ -54,7 +54,7 @@ class SearchResults extends StatelessWidget {
               padding: EdgeInsets.only(bottom: 4),
               child: LinearProgressIndicator(
                 minHeight: 2,
-                color: AppColors.primaryPink,
+                color: Colors.black,
                 backgroundColor: Colors.transparent,
               ),
             ),
@@ -112,12 +112,12 @@ class SearchResults extends StatelessWidget {
         child: Center(
           child: Column(
             children: [
-              Icon(icon, size: 52, color: AppColors.primaryPink.withValues(alpha: 0.4)),
+              Icon(icon, size: 52, color: Colors.black.withValues(alpha: 0.4)),
               const SizedBox(height: 12),
               Text(
                 text,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textGrey, fontSize: 14),
+                style: const TextStyle(color: Colors.black, fontSize: 14),
               ),
             ],
           ),
@@ -144,15 +144,11 @@ class SearchResults extends StatelessWidget {
       alignment: Alignment.center,
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(
-          colors: [AppColors.gradientStart, AppColors.gradientEnd],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: LinearGradient(colors: [Colors.white, Colors.white]),
       ),
       child: Text(
         s.isEmpty ? '?' : s.substring(0, 1).toUpperCase(),
-        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
+        style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800, fontSize: 16),
       ),
     );
   }
@@ -164,7 +160,7 @@ class SearchResults extends StatelessWidget {
           color: AppPal.tint,
           borderRadius: const BorderRadius.all(Radius.circular(11)),
         ),
-        child: Icon(icon, color: AppColors.primaryPink, size: 20),
+        child: Icon(icon, color: Colors.black, size: 20),
       );
 
   Widget _row({
@@ -206,13 +202,13 @@ class SearchResults extends StatelessWidget {
                           subtitle,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
+                          style: const TextStyle(fontSize: 12, color: Colors.black),
                         ),
                     ],
                   ),
                 ),
                 if (onTap != null)
-                  const Icon(Icons.chevron_right_rounded, color: AppColors.primaryPink),
+                  const Icon(Icons.chevron_right_rounded, color: Colors.black),
               ],
             ),
           ),

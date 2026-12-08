@@ -21,19 +21,19 @@ class AuthBackground extends StatelessWidget {
           Positioned(
             top: -120,
             right: -90,
-            child: _blob(300, AppColors.primaryPink.withValues(alpha: 0.28)),
+            child: _blob(300, Colors.black.withValues(alpha: 0.28)),
           ),
           // top-left purple glow
           Positioned(
             top: -80,
             left: -130,
-            child: _blob(280, AppColors.primaryPurple.withValues(alpha: 0.22)),
+            child: _blob(280, Colors.black.withValues(alpha: 0.22)),
           ),
           // bottom glow
           Positioned(
             bottom: -140,
             right: -60,
-            child: _blob(300, AppColors.primaryPurple.withValues(alpha: 0.14)),
+            child: _blob(300, Colors.black.withValues(alpha: 0.14)),
           ),
           SafeArea(child: child),
         ],
@@ -98,7 +98,7 @@ class AuthBackButton extends StatelessWidget {
                 borderRadius: const BorderRadius.all(Radius.circular(12)),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primaryPink.withValues(alpha: 0.10),
+                    color: Colors.black.withValues(alpha: 0.10),
                     blurRadius: 12,
                     offset: const Offset(0, 4),
                   ),
@@ -148,16 +148,14 @@ class AuthTitle extends StatelessWidget {
             ),
             ShaderMask(
               blendMode: BlendMode.srcIn,
-              shaderCallback: (r) => const LinearGradient(
-                colors: [AppColors.gradientStart, AppColors.gradientEnd],
-              ).createShader(r),
+              shaderCallback: (r) => const LinearGradient(colors: [Colors.white, Colors.white]).createShader(r),
               child: Text(
                 accent,
                 style: const TextStyle(
                   fontSize: 30,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.8,
-                  color: Colors.white,
+                  color: Colors.black,
                 ),
               ),
             ),
@@ -194,15 +192,15 @@ class AuthCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppPal.card,
         borderRadius: const BorderRadius.all(Radius.circular(16)),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.9)),
+        border: Border.all(color: Color(0xFFE0E0E0).withValues(alpha: 0.9)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryPurple.withValues(alpha: 0.10),
+            color: Colors.black.withValues(alpha: 0.10),
             blurRadius: 32,
             offset: const Offset(0, 14),
           ),
           BoxShadow(
-            color: AppColors.primaryPink.withValues(alpha: 0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -280,7 +278,7 @@ class _AuthFieldState extends State<AuthField> {
           autofillHints: widget.autofillHints,
           obscureText: widget.isPassword && _obscure,
           onFieldSubmitted: widget.onSubmitted,
-          cursorColor: AppColors.primaryPink,
+          cursorColor: Colors.black,
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w500,
@@ -291,7 +289,7 @@ class _AuthFieldState extends State<AuthField> {
             hintStyle: const TextStyle(
               fontSize: 14.5,
               fontWeight: FontWeight.w400,
-              color: Color(0xFFB4ABC0),
+              color: Colors.black,
             ),
             filled: true,
             fillColor: AppPal.soft,
@@ -299,7 +297,7 @@ class _AuthFieldState extends State<AuthField> {
                 const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
             prefixIcon: widget.icon == null
                 ? null
-                : Icon(widget.icon, size: 20, color: const Color(0xFFB08FB0)),
+                : Icon(widget.icon, size: 20, color: Colors.black),
             suffixIcon: widget.isPassword
                 ? IconButton(
                     splashRadius: 20,
@@ -309,15 +307,15 @@ class _AuthFieldState extends State<AuthField> {
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
                       size: 20,
-                      color: const Color(0xFFB08FB0),
+                      color: Colors.black,
                     ),
                   )
                 : null,
             border: _border(AppPal.line),
             enabledBorder: _border(AppPal.line),
-            focusedBorder: _border(AppColors.primaryPink, 1.6),
-            errorBorder: _border(AppColors.error),
-            focusedErrorBorder: _border(AppColors.error, 1.6),
+            focusedBorder: _border(Colors.black, 1.6),
+            errorBorder: _border(Colors.black),
+            focusedErrorBorder: _border(Colors.black, 1.6),
             errorStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
           ),
           validator: widget.validator,
@@ -340,21 +338,17 @@ class AuthBadge extends StatelessWidget {
       width: 76,
       height: 76,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [AppColors.gradientStart, AppColors.gradientEnd],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: const LinearGradient(colors: [Colors.white, Colors.white]),
         borderRadius: const BorderRadius.all(Radius.circular(14)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primaryPink.withValues(alpha: 0.35),
+            color: Colors.black.withValues(alpha: 0.35),
             blurRadius: 22,
             offset: const Offset(0, 10),
           ),
         ],
       ),
-      child: Icon(icon, color: Colors.white, size: 36),
+      child: Icon(icon, color: Colors.black, size: 36),
     );
   }
 }

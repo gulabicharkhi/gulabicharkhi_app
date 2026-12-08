@@ -135,7 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           alignment: Alignment.centerRight,
                           child: TextButton(
                             style: TextButton.styleFrom(
-                              foregroundColor: AppColors.primaryPurple,
+                              foregroundColor: Color(0xFFDD7BDF),
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 4, vertical: 8),
                               minimumSize: const Size(0, 32),
@@ -190,7 +190,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Text(
                             'Register',
                             style: TextStyle(
-                              color: AppColors.primaryPink,
+                              color: Colors.black,
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                             ),

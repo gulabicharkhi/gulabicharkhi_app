@@ -2,169 +2,185 @@ import 'package:flutter/material.dart';
 import '../services/app_settings.dart';
 
 class AppColors {
-  // Primary Colors - from screenshots
-  // Colour palette (Color Hunt): yellow FFF58A, pink FFBBE1, orchid DD7BDF, periwinkle B3BFFF
-  static const Color yellow = Color(0xFFFFF58A);
-  static const Color pastelPink = Color(0xFFFFBBE1);
-  static const Color orchid = Color(0xFFDD7BDF);
-  static const Color periwinkle = Color(0xFFB3BFFF);
-  /// text / icons that sit on top of the palette colours (deep plum, easy to read)
-  static const Color onBrand = Color(0xFF3B1F4F);
-  /// soft header gradient: yellow -> pink -> orchid
-  static const List<Color> headerGradient = [Color(0xFFFFF58A), Color(0xFFFFBBE1), Color(0xFFDD7BDF)];
-  static const Color bgPink = Color(0xFFFFFAE3);       // Light pink background
-  static const Color primaryPink = Color(0xFFDD7BDF);  // Hot pink
-  static const Color primaryPurple = Color(0xFFB3BFFF); // Purple
-  static const Color accentPink = Color(0xFFDD7BDF);   // Accent pink
-  
-  // Gradient colors
-  static const Color gradientStart = Color(0xFFDD7BDF); // Pink
-  static const Color gradientEnd = Color(0xFFB3BFFF);   // Purple
-  
-  // Input field colors
+  /// Only brand colour left in the app: used behind every button.
+  static const Color button = Color(0xFFDD7BDF);
+
+  // everything else is plain white / black
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color black = Color(0xFF000000);
+  static const Color line = Color(0xFFE0E0E0);
+
+  // kept so older code keeps compiling - all neutral now
+  static const Color onBrand = Color(0xFF000000);        // text on buttons
+  static const List<Color> headerGradient = [Color(0xFFFFFFFF), Color(0xFFFFFFFF)];
+  static const Color bgPink = Color(0xFFFFFFFF);
+  static const Color primaryPink = Color(0xFFDD7BDF);    // button colour
+  static const Color primaryPurple = Color(0xFFDD7BDF);  // button colour
+  static const Color accentPink = Color(0xFFDD7BDF);     // button colour
+  static const Color gradientStart = Color(0xFFDD7BDF);
+  static const Color gradientEnd = Color(0xFFDD7BDF);
   static const Color inputBg = Color(0xFFFFFFFF);
-  static const Color inputBorder = Color(0xFFFFBBE1);
-  
-  // Text colors
-  static const Color textDark = Color(0xFF1A1A2E);
-  static const Color textGrey = Color(0xFF9E9E9E);
-  static const Color textMuted = Color(0xFF7A7389);   // subtitles on auth screens
-  static const Color textPink = Color(0xFFDD7BDF);
-  static const Color fieldFill = Color(0xFFFFF7FC);   // input fill inside white cards
-  static const Color fieldBorder = Color(0xFFFFD3EC);
-  
-  // Status colors
-  static const Color success = Color(0xFF4CAF50);
-  static const Color error = Color(0xFFF44336);
-  static const Color warning = Color(0xFFFF9800);
+  static const Color inputBorder = Color(0xFFE0E0E0);
+  static const Color textDark = Color(0xFF000000);
+  static const Color textGrey = Color(0xFF000000);
+  static const Color textMuted = Color(0xFF000000);
+  static const Color textPink = Color(0xFF000000);
+  static const Color fieldFill = Color(0xFFFFFFFF);
+  static const Color fieldBorder = Color(0xFFE0E0E0);
+  static const Color success = Color(0xFF000000);
+  static const Color error = Color(0xFF000000);
+  static const Color warning = Color(0xFF000000);
 }
 
 
-/// Theme-aware colours used by every screen.
-/// Light values = the original look; dark values = the dark theme.
-/// They are read at build time, and AppSettings rebuilds the whole app when the theme changes,
-/// so every page (Shop, Matches, Profile ...) follows the dark / light switch - not just Home.
+/// Colours used by every screen. The app is white background + black text only.
+/// (dark mode is switched off - AppSettings.isDark is always false)
 class AppPal {
-  static bool get dark => AppSettings.instance.isDark;
+  static bool get dark => false;
 
-  static Color get pageBg     => dark ? const Color(0xFF14111A) : const Color(0xFFFFFAE3);
-  static Color get card       => dark ? const Color(0xFF221D2B) : Colors.white;
-  static Color get soft       => dark ? const Color(0xFF2C2636) : const Color(0xFFFFF4C2);
-  static Color get tint       => dark ? const Color(0xFF3A2447) : const Color(0xFFFFE0F2);
-  static Color get tintPurple => dark ? const Color(0xFF2E2340) : const Color(0xFFE6EBFF);
-  static Color get line       => dark ? const Color(0xFF3A3345) : const Color(0xFFFFE8A8);
+  static Color get pageBg     => Colors.white;
+  static Color get card       => Colors.white;
+  static Color get soft       => Colors.white;
+  static Color get tint       => Colors.white;
+  static Color get tintPurple => Colors.white;
+  static Color get line       => const Color(0xFFE0E0E0);
 
-  static Color get text       => dark ? const Color(0xFFF4EEF8) : const Color(0xFF1A1A1A);
-  static Color get textSub    => dark ? const Color(0xFFC9C2D3) : const Color(0xFF55505A);
-  static Color get muted      => dark ? const Color(0xFFB8B1C2) : const Color(0xFF7A7389);
+  static Color get text       => Colors.black;
+  static Color get textSub    => Colors.black;
+  static Color get muted      => Colors.black;
 
-  // status colours (text + soft background)
-  static Color get green      => dark ? const Color(0xFF4ADE80) : const Color(0xFF15803D);
-  static Color get greenBg    => dark ? const Color(0xFF16301F) : const Color(0xFFDCFCE7);
-  static Color get red        => dark ? const Color(0xFFF87171) : const Color(0xFFB91C1C);
-  static Color get redBg      => dark ? const Color(0xFF3A1B1E) : const Color(0xFFFEE2E2);
-  static Color get amber      => dark ? const Color(0xFFFBBF24) : const Color(0xFFB45309);
-  /// colour scheme for date / time pickers so they follow the dark / light switch
-  static ColorScheme picker(Color primary) => dark
-      ? ColorScheme.dark(primary: primary, onPrimary: Colors.white, surface: const Color(0xFF221D2B))
-      : ColorScheme.light(primary: primary, onPrimary: Colors.white, surface: Colors.white);
-  static Color get amberBg    => dark ? const Color(0xFF3A311A) : const Color(0xFFFFF58A);
+  static Color get green      => Colors.black;
+  static Color get greenBg    => Colors.white;
+  static Color get red        => Colors.black;
+  static Color get redBg      => Colors.white;
+  static Color get amber      => Colors.black;
+  static Color get amberBg    => Colors.white;
+  /// date / time picker colours (buttons use the brand colour)
+  static ColorScheme picker(Color primary) => const ColorScheme.light(
+      primary: AppColors.button, onPrimary: Colors.black, surface: Colors.white, onSurface: Colors.black);
 }
 
 class AppTheme {
+  static const String fontFamily = 'Poppins';
 
-  /// Dark theme (used by screens that opt in to dark mode - see AppSettings.isDark)
-  static ThemeData get darkTheme {
-    const bg = Color(0xFF14111A);
-    const card = Color(0xFF221D2B);
-    return ThemeData(
-      useMaterial3: true,
-      brightness: Brightness.dark,
-      scaffoldBackgroundColor: bg,
-      cardColor: card,
-      canvasColor: card,
-      fontFamily: 'Inter',
-      fontFamilyFallback: const ['sans-serif'],
-      colorScheme: const ColorScheme.dark(
-        primary: AppColors.primaryPink,
-        secondary: Color(0xFFB3BFFF),
-        surface: card,
-        error: AppColors.error,
-      ),
-      appBarTheme: const AppBarTheme(backgroundColor: bg, foregroundColor: Colors.white, elevation: 0),
-      elevatedButtonTheme: ElevatedButtonThemeData(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryPink,
-          foregroundColor: AppColors.onBrand,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
-          minimumSize: const Size(double.infinity, 54),
-          elevation: 0,
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-        ),
-      ),
-      bottomSheetTheme: const BottomSheetThemeData(backgroundColor: card),
-      dividerColor: const Color(0xFF3A3345),
-      inputDecorationTheme: const InputDecorationTheme(
-        filled: true,
-        fillColor: Color(0xFF2C2636),
-        border: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
-        enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.all(Radius.circular(14)), borderSide: BorderSide.none),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(14)),
-          borderSide: BorderSide(color: AppColors.primaryPink, width: 1.5),
-        ),
-        labelStyle: TextStyle(color: Color(0xFFB8B1C2), fontSize: 14),
-        hintStyle: TextStyle(color: Color(0xFF8E8798), fontSize: 14),
-        contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-      ), dialogTheme: const DialogThemeData(backgroundColor: card),
-    );
-  }
+  /// kept for compatibility - the app is white-only, so "dark" is the same as light
+  static ThemeData get darkTheme => lightTheme;
+
   static ThemeData get lightTheme {
+    const border = OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(14)),
+      borderSide: BorderSide(color: Color(0xFFE0E0E0)),
+    );
+    const focus = OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(14)),
+      borderSide: BorderSide(color: Colors.black, width: 1.5),
+    );
+    final btnShape = const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14)));
     return ThemeData(
       useMaterial3: true,
-      scaffoldBackgroundColor: AppColors.bgPink,
-      progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primaryPink),
-      // Inter (bundled in assets/fonts) with a sans-serif fallback
-      fontFamily: 'Inter',
+      brightness: Brightness.light,
+      scaffoldBackgroundColor: Colors.white,
+      canvasColor: Colors.white,
+      cardColor: Colors.white,
+      dividerColor: const Color(0xFFE0E0E0),
+      // Poppins (bundled in assets/fonts) with a sans-serif fallback
+      fontFamily: fontFamily,
       fontFamilyFallback: const ['sans-serif'],
       colorScheme: const ColorScheme.light(
-        primary: AppColors.primaryPink,
-        secondary: AppColors.primaryPurple,
-        surface: AppColors.bgPink,
-        error: AppColors.error,
+        primary: AppColors.button,
+        onPrimary: Colors.black,
+        secondary: AppColors.button,
+        onSecondary: Colors.black,
+        surface: Colors.white,
+        onSurface: Colors.black,
+        error: Colors.black,
+        onError: Colors.white,
+        surfaceTint: Colors.transparent,
       ),
+      textTheme: ThemeData.light().textTheme.apply(
+            fontFamily: fontFamily,
+            bodyColor: Colors.black,
+            displayColor: Colors.black,
+          ),
+      iconTheme: const IconThemeData(color: Colors.black),
+      primaryIconTheme: const IconThemeData(color: Colors.black),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: Colors.black),
+      appBarTheme: const AppBarTheme(
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: IconThemeData(color: Colors.black),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(
+          backgroundColor: Colors.white, surfaceTintColor: Colors.transparent),
+      dialogTheme: const DialogThemeData(backgroundColor: Colors.white, surfaceTintColor: Colors.transparent),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: Colors.white,
+        contentTextStyle: const TextStyle(color: Colors.black, fontFamily: fontFamily),
+        actionTextColor: Colors.black,
+      ),
+      navigationBarTheme: const NavigationBarThemeData(
+          backgroundColor: Colors.white, surfaceTintColor: Colors.transparent, indicatorColor: Color(0xFFDD7BDF)),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.black : Colors.white),
+        trackColor: WidgetStateProperty.resolveWith(
+            (s) => s.contains(WidgetState.selected) ? AppColors.button : const Color(0xFFE0E0E0)),
+      ),
+      checkboxTheme: CheckboxThemeData(
+        fillColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? AppColors.button : Colors.white),
+        checkColor: const WidgetStatePropertyAll(Colors.black),
+        side: const BorderSide(color: Colors.black),
+      ),
+      radioTheme: const RadioThemeData(fillColor: WidgetStatePropertyAll(Colors.black)),
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
+          backgroundColor: AppColors.button, foregroundColor: Colors.black, elevation: 0),
+      textSelectionTheme: const TextSelectionThemeData(cursorColor: Colors.black, selectionHandleColor: AppColors.button),
       inputDecorationTheme: const InputDecorationTheme(
         filled: true,
-        fillColor: AppColors.inputBg,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(14)),
-          borderSide: BorderSide.none,
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(14)),
-          borderSide: BorderSide.none,
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(14)),
-          borderSide: BorderSide(color: AppColors.primaryPink, width: 1.5),
-        ),
-        errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.all(Radius.circular(14)),
-          borderSide: BorderSide(color: AppColors.error, width: 1.5),
-        ),
-        labelStyle: TextStyle(color: AppColors.textGrey, fontSize: 14),
-        hintStyle: TextStyle(color: AppColors.textGrey, fontSize: 14),
+        fillColor: Colors.white,
+        border: border,
+        enabledBorder: border,
+        disabledBorder: border,
+        focusedBorder: focus,
+        errorBorder: focus,
+        focusedErrorBorder: focus,
+        labelStyle: TextStyle(color: Colors.black, fontSize: 14),
+        hintStyle: TextStyle(color: Colors.black54, fontSize: 14),
+        errorStyle: TextStyle(color: Colors.black),
         contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),
+      // every button sits on #DD7BDF with black text
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primaryPink,
-          foregroundColor: AppColors.onBrand,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14))),
+          backgroundColor: AppColors.button,
+          foregroundColor: Colors.black,
+          disabledBackgroundColor: AppColors.button.withValues(alpha: 0.5),
+          disabledForegroundColor: Colors.black54,
+          shape: btnShape,
           minimumSize: const Size(double.infinity, 54),
           elevation: 0,
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
+          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, fontFamily: fontFamily),
         ),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.button,
+          foregroundColor: Colors.black,
+          shape: btnShape,
+          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontFamily: fontFamily),
+        ),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.button,
+          foregroundColor: Colors.black,
+          side: BorderSide.none,
+          shape: btnShape,
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(foregroundColor: Colors.black),
       ),
     );
   }
@@ -193,15 +209,11 @@ class GradientButton extends StatelessWidget {
         width: double.infinity,
         height: 54,
         decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            colors: [AppColors.gradientStart, AppColors.gradientEnd],
-            begin: Alignment.centerLeft,
-            end: Alignment.centerRight,
-          ),
+          color: AppColors.button,
           borderRadius: const BorderRadius.all(Radius.circular(14)),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primaryPink.withValues(alpha: 0.35),
+              color: Colors.black.withValues(alpha: 0.12),
               blurRadius: 12,
               offset: const Offset(0, 4),
             ),
@@ -248,7 +260,7 @@ class GradientButton extends StatelessWidget {
 class GulabiLogo extends StatelessWidget {
   final double size;
   final Color color;
-  const GulabiLogo({super.key, this.size = 48, this.color = AppColors.primaryPink});
+  const GulabiLogo({super.key, this.size = 48, this.color = Colors.black});
 
   @override
   Widget build(BuildContext context) {
@@ -317,11 +329,12 @@ class AppUi {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(msg),
+          content: Text(msg, style: const TextStyle(color: Colors.black)),
           duration: duration,
-          backgroundColor: error ? AppColors.error : AppColors.success,
+          backgroundColor: Colors.white,
           behavior: SnackBarBehavior.floating,
-          shape: const RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(12))),
+          shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(12)), side: BorderSide(color: Color(0xFFE0E0E0))),
           margin: const EdgeInsets.all(16),
         ),
       );

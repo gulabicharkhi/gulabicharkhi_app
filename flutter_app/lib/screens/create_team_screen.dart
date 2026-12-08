@@ -118,7 +118,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.check_circle_rounded, color: AppColors.success, size: 54),
+            const Icon(Icons.check_circle_rounded, color: Colors.black, size: 54),
             const SizedBox(height: 10),
             Text(
               '${team?['name'] ?? 'Your team'} is ready!',
@@ -130,7 +130,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
             const Text(
               'Share this invite code with your friends',
               textAlign: TextAlign.center,
-              style: TextStyle(color: AppColors.textGrey, fontSize: 13),
+              style: TextStyle(color: Colors.black, fontSize: 13),
             ),
             const SizedBox(height: 16),
             Container(
@@ -138,7 +138,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
               decoration: BoxDecoration(
                 color: AppPal.tint,
                 borderRadius: const BorderRadius.all(Radius.circular(12)),
-                border: Border.all(color: AppColors.primaryPink.withValues(alpha: 0.4)),
+                border: Border.all(color: Colors.black.withValues(alpha: 0.4)),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -149,7 +149,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
                       fontSize: 26,
                       letterSpacing: 5,
                       fontWeight: FontWeight.w800,
-                      color: AppColors.primaryPink,
+                      color: Colors.black,
                     ),
                   ),
                   IconButton(
@@ -157,7 +157,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
                       Clipboard.setData(ClipboardData(text: code));
                       AppUi.snack(ctx, 'Invite code copied');
                     },
-                    icon: const Icon(Icons.copy_rounded, color: AppColors.primaryPurple),
+                    icon: const Icon(Icons.copy_rounded, color: Colors.black),
                   ),
                 ],
               ),
@@ -195,7 +195,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
                 const SizedBox(height: 6),
                 const Center(
                   child: Text('Team badge (made from your tag)',
-                      style: TextStyle(fontSize: 11.5, color: AppColors.textGrey)),
+                      style: TextStyle(fontSize: 11.5, color: Colors.black)),
                 ),
                 _label('Team name', required: true),
                 TextField(
@@ -240,7 +240,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
                   padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
                   child: SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
-                    activeColor: AppColors.primaryPink,
+                    activeColor: Color(0xFFDD7BDF),
                     value: _public,
                     onChanged: (v) => setState(() => _public = v),
                     title: const Text('Public team',
@@ -294,7 +294,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
                   min: min.toDouble(),
                   max: 20,
                   divisions: (20 - min) == 0 ? null : 20 - min,
-                  activeColor: AppColors.primaryPink,
+                  activeColor: Color(0xFFDD7BDF),
                   onChanged: (v) => setState(() => _max = v.round()),
                 ),
               ),
@@ -302,7 +302,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
             ],
           ),
           Text('Range $min – 20',
-              style: const TextStyle(fontSize: 11.5, color: AppColors.textGrey)),
+              style: const TextStyle(fontSize: 11.5, color: Colors.black)),
         ],
       ),
     );
@@ -318,7 +318,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
             borderRadius: const BorderRadius.all(Radius.circular(10)),
           ),
           child: Icon(icon,
-              size: 18, color: onTap == null ? AppColors.textGrey : AppColors.primaryPink),
+              size: 18, color: onTap == null ? Colors.black : Colors.black),
         ),
       );
 
@@ -330,7 +330,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
             style: TextStyle(
                 fontSize: 11.5, letterSpacing: 0.8, fontWeight: FontWeight.w800, color: AppPal.textSub),
             children: required
-                ? const [TextSpan(text: ' *', style: TextStyle(color: AppColors.primaryPink))]
+                ? const [TextSpan(text: ' *', style: TextStyle(color: Colors.black))]
                 : null,
           ),
         ),
@@ -338,7 +338,7 @@ class _CreateTeamScreenState extends State<CreateTeamScreen> {
 
   Widget _hint(String t) => Padding(
         padding: const EdgeInsets.only(left: 2, top: 2),
-        child: Text(t, style: const TextStyle(fontSize: 11.5, color: AppColors.textGrey)),
+        child: Text(t, style: const TextStyle(fontSize: 11.5, color: Colors.black)),
       );
 
   InputDecoration _dec(String hint) => InputDecoration(

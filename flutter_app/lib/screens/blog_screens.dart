@@ -68,16 +68,16 @@ class _BlogListScreenState extends State<BlogListScreen> {
           if (!_loading && _posts.isNotEmpty) _chips(),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.primaryPink))
+                ? const Center(child: CircularProgressIndicator(color: Colors.black))
                 : _error != null && _posts.isEmpty
-                    ? Center(child: Text(_error!, style: const TextStyle(color: AppColors.textGrey)))
+                    ? Center(child: Text(_error!, style: const TextStyle(color: Colors.black)))
                     : RefreshIndicator(
-                        color: AppColors.primaryPink,
+                        color: Colors.black,
                         onRefresh: _load,
                         child: shown.isEmpty
                             ? ListView(children: const [
                                 SizedBox(height: 100),
-                                Center(child: Text('No posts in this category', style: TextStyle(color: AppColors.textGrey))),
+                                Center(child: Text('No posts in this category', style: TextStyle(color: Colors.black))),
                               ])
                             : ListView.separated(
                                 padding: const EdgeInsets.fromLTRB(16, 6, 16, 30),
@@ -112,13 +112,13 @@ class _BlogListScreenState extends State<BlogListScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                gradient: sel ? const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)]) : null,
+                gradient: sel ? const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]) : null,
                 color: sel ? null : AppPal.card,
                 borderRadius: const BorderRadius.all(Radius.circular(14)),
               ),
               child: Text(cats[i],
                   style: TextStyle(
-                      fontSize: 13, fontWeight: FontWeight.w700, color: sel ? const Color(0xFF3B1F4F) : AppPal.muted)),
+                      fontSize: 13, fontWeight: FontWeight.w700, color: sel ? Colors.black : AppPal.muted)),
             ),
           );
         },
@@ -165,8 +165,8 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final c1 = hexColor((_post['colors'] is List && (_post['colors'] as List).isNotEmpty) ? _post['colors'][0] : null, const Color(0xFFDD7BDF));
-    final c2 = hexColor((_post['colors'] is List && (_post['colors'] as List).length > 1) ? _post['colors'][1] : null, const Color(0xFFB3BFFF));
+    final c1 = hexColor((_post['colors'] is List && (_post['colors'] as List).isNotEmpty) ? _post['colors'][0] : null, Colors.black);
+    final c2 = hexColor((_post['colors'] is List && (_post['colors'] as List).length > 1) ? _post['colors'][1] : null, Colors.black);
     final content = (_post['content'] ?? '').toString();
     final paras = content.split(RegExp(r'\n\s*\n')).where((s) => s.trim().isNotEmpty).toList();
 
@@ -178,14 +178,14 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
             expandedHeight: 280,
             pinned: true,
             backgroundColor: c2,
-            foregroundColor: Colors.white,
+            foregroundColor: Colors.black,
             leading: Padding(
               padding: const EdgeInsets.all(8),
               child: GestureDetector(
                 onTap: () => Navigator.maybePop(context),
                 child: Container(
                   decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.3), shape: BoxShape.circle),
-                  child: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                  child: const Icon(Icons.arrow_back_rounded, color: Colors.black),
                 ),
               ),
             ),
@@ -199,7 +199,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
                       gradient: LinearGradient(
                         begin: Alignment.topCenter,
                         end: Alignment.bottomCenter,
-                        colors: [Colors.transparent, Colors.black.withValues(alpha: 0.5)],
+                        colors: [Colors.transparent, Colors.white.withValues(alpha: 0.85)],
                         stops: const [0.5, 1],
                       ),
                     ),
@@ -226,7 +226,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
                           color: AppPal.tint, borderRadius: const BorderRadius.all(Radius.circular(8))),
                       child: Text((_post['category'] ?? 'Blog').toString().toUpperCase(),
                           style: const TextStyle(
-                              fontSize: 10.5, letterSpacing: 0.8, fontWeight: FontWeight.w800, color: AppColors.primaryPink)),
+                              fontSize: 10.5, letterSpacing: 0.8, fontWeight: FontWeight.w800, color: Colors.black)),
                     ),
                     const SizedBox(height: 12),
                     Text((_post['title'] ?? '').toString(),
@@ -235,18 +235,18 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
                     const SizedBox(height: 10),
                     Row(
                       children: [
-                        const Icon(Icons.person_outline_rounded, size: 15, color: AppColors.textGrey),
+                        const Icon(Icons.person_outline_rounded, size: 15, color: Colors.black),
                         const SizedBox(width: 4),
                         Text((_post['author'] ?? 'Gulabi Charkhi').toString(),
-                            style: const TextStyle(fontSize: 12.5, color: AppColors.textGrey)),
+                            style: const TextStyle(fontSize: 12.5, color: Colors.black)),
                         const SizedBox(width: 12),
-                        const Icon(Icons.schedule_rounded, size: 14, color: AppColors.textGrey),
+                        const Icon(Icons.schedule_rounded, size: 14, color: Colors.black),
                         const SizedBox(width: 4),
                         Text('${_post['readMins'] ?? 3} min read',
-                            style: const TextStyle(fontSize: 12.5, color: AppColors.textGrey)),
+                            style: const TextStyle(fontSize: 12.5, color: Colors.black)),
                         const SizedBox(width: 12),
                         Text(MatchFmt.ago(_post['publishedAt']),
-                            style: const TextStyle(fontSize: 12.5, color: AppColors.textGrey)),
+                            style: const TextStyle(fontSize: 12.5, color: Colors.black)),
                       ],
                     ),
                     const SizedBox(height: 18),
@@ -254,7 +254,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
                       Container(
                         padding: const EdgeInsets.fromLTRB(14, 4, 0, 4),
                         decoration: const BoxDecoration(
-                            border: Border(left: BorderSide(color: AppColors.primaryPink, width: 3))),
+                            border: Border(left: BorderSide(color: Color(0xFFE0E0E0), width: 3))),
                         child: Text(_post['excerpt'].toString(),
                             style: TextStyle(
                                 fontSize: 15, height: 1.5, fontStyle: FontStyle.italic, color: AppPal.muted)),
@@ -263,7 +263,7 @@ class _BlogDetailScreenState extends State<BlogDetailScreen> {
                     if (_loading && paras.isEmpty)
                       const Center(child: Padding(
                         padding: EdgeInsets.all(24),
-                        child: CircularProgressIndicator(color: AppColors.primaryPink),
+                        child: CircularProgressIndicator(color: Colors.black),
                       ))
                     else
                       ...paras.map((t) => Padding(

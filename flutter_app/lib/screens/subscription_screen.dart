@@ -52,7 +52,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   margin: const EdgeInsets.only(bottom: 14),
                   child: Row(
                     children: [
-                      const Icon(Icons.info_outline_rounded, color: AppColors.primaryPink, size: 22),
+                      const Icon(Icons.info_outline_rounded, color: Colors.black, size: 22),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -97,10 +97,10 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
         decoration: BoxDecoration(
           color: AppPal.card,
           borderRadius: const BorderRadius.all(Radius.circular(16)),
-          border: Border.all(color: on ? AppColors.primaryPink : Colors.transparent, width: 2),
+          border: Border.all(color: on ? Color(0xFFE0E0E0) : Colors.transparent, width: 2),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primaryPurple.withValues(alpha: on ? 0.18 : 0.06),
+              color: Colors.black.withValues(alpha: on ? 0.18 : 0.06),
               blurRadius: 16,
               offset: const Offset(0, 6),
             ),
@@ -112,7 +112,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             Row(
               children: [
                 Icon(on ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                    color: on ? AppColors.primaryPink : AppColors.textGrey, size: 22),
+                    color: on ? Colors.black : Colors.black, size: 22),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Column(
@@ -125,11 +125,11 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                                   fontSize: 18, fontWeight: FontWeight.w900, color: AppPal.text)),
                           if (p.popular) ...[
                             const SizedBox(width: 8),
-                            const MiniPill('MOST POPULAR', fg: Colors.white, bg: AppColors.primaryPink),
+                            const MiniPill('MOST POPULAR', fg: Colors.black, bg: Color(0xFFF2F2F2)),
                           ],
                         ],
                       ),
-                      Text(p.tagline, style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
+                      Text(p.tagline, style: const TextStyle(fontSize: 12, color: Colors.black)),
                     ],
                   ),
                 ),
@@ -138,8 +138,8 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   children: [
                     Text('₹${p.price}',
                         style: const TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.w900, color: AppColors.primaryPink)),
-                    const Text('per month', style: TextStyle(fontSize: 10.5, color: AppColors.textGrey)),
+                            fontSize: 22, fontWeight: FontWeight.w900, color: Colors.black)),
+                    const Text('per month', style: TextStyle(fontSize: 10.5, color: Colors.black)),
                   ],
                 ),
               ],
@@ -150,7 +150,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                 padding: const EdgeInsets.only(bottom: 5),
                 child: Row(
                   children: [
-                    const Icon(Icons.check_circle_rounded, size: 16, color: Color(0xFF16A34A)),
+                    const Icon(Icons.check_circle_rounded, size: 16, color: Colors.black),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(perk, style: TextStyle(fontSize: 13, color: AppPal.text)),

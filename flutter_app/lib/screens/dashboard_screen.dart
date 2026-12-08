@@ -41,14 +41,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // ---- Theme-aware colours (light / dark) ----
   bool get _dark => AppSettings.instance.isDark;
   Color get _pageBg => _dark ? const Color(0xFF14111A) : AppPal.pageBg;
-  Color get _card => _dark ? const Color(0xFF221D2B) : Colors.white;
+  Color get _card => _dark ? const Color(0xFF221D2B) : Colors.black;
   Color get _text => _dark ? const Color(0xFFF4EEF8) : AppPal.text;
   Color get _tint => _dark ? const Color(0xFF3A2447) : AppPal.tint;
   Color get _soft => _dark ? const Color(0xFF2C2636) : AppPal.soft;
   Color get _line => _dark ? const Color(0xFF3A3345) : AppPal.line;
   static const _navHeight = 74.0;
   static const _pink = Color(0xFFDD7BDF);
-  static const _purple = Color(0xFFB3BFFF);
+  static const _purple = Color(0xFFDD7BDF);
 
   // Tabs: 0 Home | 1 Matches (centre) | 2 Team | 3 Shop | 4 Associations
   int _selectedIndex = 0;
@@ -419,7 +419,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   // ------------------------------------------------------------------
   Widget _buildHomeTab(double bottomInset) {
     return RefreshIndicator(
-      color: AppColors.primaryPink,
+      color: Colors.black,
       edgeOffset: MediaQuery.of(context).padding.top + 20,
       onRefresh: _refreshAll,
       child: SingleChildScrollView(
@@ -468,11 +468,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final top = MediaQuery.of(context).padding.top;
     return Container(
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFFFFF58A), Color(0xFFFFBBE1), Color(0xFFDD7BDF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: LinearGradient(colors: [Colors.white, Colors.white]),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
       ),
       clipBehavior: Clip.antiAlias,
@@ -519,7 +515,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                  color: Color(0xFF3B1F4F),
+                                  color: Colors.black,
                                   fontSize: 19,
                                   fontWeight: FontWeight.w800,
                                   letterSpacing: -0.3),
@@ -528,7 +524,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               'Kite Battle Arena'.tr,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Color(0xFF3B1F4F), fontSize: 11.5),
+                              style: const TextStyle(color: Colors.black, fontSize: 11.5),
                             ),
                           ],
                         ),
@@ -578,7 +574,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           width: size,
           height: size,
           decoration: BoxDecoration(
-              shape: BoxShape.circle, color: Colors.white.withValues(alpha: alpha)),
+              shape: BoxShape.circle, color: Colors.black.withValues(alpha: alpha)),
         ),
       );
 
@@ -590,13 +586,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
         height: 40,
         padding: const EdgeInsets.symmetric(horizontal: 11),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.22),
+          color: Colors.black.withValues(alpha: 0.22),
           borderRadius: const BorderRadius.all(Radius.circular(12)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(_weather?.icon ?? Icons.cloud_outlined, color: const Color(0xFF3B1F4F), size: 18),
+            Icon(_weather?.icon ?? Icons.cloud_outlined, color: Colors.black, size: 18),
             const SizedBox(width: 5),
             ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 74),
@@ -604,7 +600,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 _weatherLabel,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Color(0xFF3B1F4F), fontSize: 12.5, fontWeight: FontWeight.w700),
+                style: const TextStyle(color: Colors.black, fontSize: 12.5, fontWeight: FontWeight.w700),
               ),
             ),
           ],
@@ -624,18 +620,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
           height: 30,
           padding: const EdgeInsets.symmetric(horizontal: 10),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.18),
+            color: Colors.black.withValues(alpha: 0.18),
             borderRadius: const BorderRadius.all(Radius.circular(12)),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: const Color(0xFF3B1F4F), size: 14),
+              Icon(icon, color: Colors.black, size: 14),
               const SizedBox(width: 5),
               Text(
                 label,
                 style: const TextStyle(
-                  color: Color(0xFF3B1F4F),
+                  color: Colors.black,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.2,
@@ -657,10 +653,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.25),
+            color: Colors.black.withValues(alpha: 0.25),
             borderRadius: const BorderRadius.all(Radius.circular(12)),
           ),
-          child: Icon(icon, color: const Color(0xFF3B1F4F), size: 22),
+          child: Icon(icon, color: Colors.black, size: 22),
         ),
       ),
     );
@@ -693,11 +689,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: l.code == cur ? FontWeight.w800 : FontWeight.w500,
-                        color: l.code == cur ? _pink : _text,
+                        color: l.code == cur ? Colors.black : _text,
                       ),
                     ),
                   ),
-                  if (l.code == cur) const Icon(Icons.check_rounded, size: 18, color: _pink),
+                  if (l.code == cur) const Icon(Icons.check_rounded, size: 18, color: Colors.black),
                 ],
               ),
             ),
@@ -707,17 +703,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
         height: 44,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.25),
+          color: Colors.black.withValues(alpha: 0.25),
           borderRadius: const BorderRadius.all(Radius.circular(14)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.language_rounded, color: Color(0xFF3B1F4F), size: 20),
+            const Icon(Icons.language_rounded, color: Colors.black, size: 20),
             const SizedBox(width: 5),
             Text(cur.toUpperCase(),
-                style: const TextStyle(color: Color(0xFF3B1F4F), fontSize: 12.5, fontWeight: FontWeight.w800)),
-            const Icon(Icons.arrow_drop_down_rounded, color: Color(0xFF3B1F4F), size: 22),
+                style: const TextStyle(color: Colors.black, fontSize: 12.5, fontWeight: FontWeight.w800)),
+            const Icon(Icons.arrow_drop_down_rounded, color: Colors.black, size: 22),
           ],
         ),
       ),
@@ -725,13 +721,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   /// Dark / Light theme toggle
-  Widget _themeButton() {
-    return _headerIconButton(
-      _dark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
-      _dark ? 'Light mode'.tr : 'Dark mode'.tr,
-      () => AppSettings.instance.toggleTheme(),
-    );
-  }
+  Widget _themeButton() => const SizedBox.shrink(); // dark mode removed (white-only app)
 
   /// 3-line menu icon -> list of all extra pages (messages, tournaments, rules...)
   Widget _menuButton() {
@@ -741,10 +731,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
         width: 50,
         height: 50,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.25),
+          color: Colors.black.withValues(alpha: 0.25),
           borderRadius: const BorderRadius.all(Radius.circular(14)),
         ),
-        child: const Icon(Icons.menu_rounded, color: Color(0xFF3B1F4F), size: 26),
+        child: const Icon(Icons.menu_rounded, color: Colors.black, size: 26),
       ),
     );
   }
@@ -759,10 +749,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.22),
+              color: Colors.black.withValues(alpha: 0.22),
               borderRadius: const BorderRadius.all(Radius.circular(11)),
             ),
-            child: const Icon(Icons.notifications_none_rounded, color: Color(0xFF3B1F4F), size: 22),
+            child: const Icon(Icons.notifications_none_rounded, color: Colors.black, size: 22),
           ),
           if (_unread > 0)
             Positioned(
@@ -771,12 +761,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEF4444),
+                  color: Color(0xFFF2F2F2),
                   borderRadius: const BorderRadius.all(Radius.circular(10)),
-                  border: Border.all(color: Colors.white, width: 1.5),
+                  border: Border.all(color: Color(0xFFE0E0E0), width: 1.5),
                 ),
                 child: Text(_unread > 9 ? '9+' : '$_unread',
-                    style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.w900)),
+                    style: const TextStyle(color: Colors.black, fontSize: 9, fontWeight: FontWeight.w900)),
               ),
             ),
         ],
@@ -797,7 +787,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
       child: Row(
         children: [
-          const Icon(Icons.search_rounded, color: _pink, size: 22),
+          const Icon(Icons.search_rounded, color: Colors.black, size: 22),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -805,11 +795,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               focusNode: _searchFocus,
               onChanged: _onQueryChanged,
               textInputAction: TextInputAction.search,
-              cursorColor: _pink,
+              cursorColor: Colors.black,
               style: TextStyle(fontSize: 14.5, color: _text),
               decoration: InputDecoration(
                 hintText: 'Search matches, teams, venues...'.tr,
-                hintStyle: const TextStyle(fontSize: 13.5, color: AppColors.textGrey),
+                hintStyle: const TextStyle(fontSize: 13.5, color: Colors.black),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -825,7 +815,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 width: 32,
                 height: 32,
                 decoration: BoxDecoration(color: _tint, shape: BoxShape.circle),
-                child: const Icon(Icons.close_rounded, color: _pink, size: 18),
+                child: const Icon(Icons.close_rounded, color: Colors.black, size: 18),
               ),
             ),
         ],
@@ -868,11 +858,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       padding: const EdgeInsets.all(3),
       decoration: const BoxDecoration(
         shape: BoxShape.circle,
-        gradient: LinearGradient(
-          colors: [_pink, _purple],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: LinearGradient(colors: [Colors.white, Colors.white]),
       ),
       child: Container(
         decoration: BoxDecoration(
@@ -885,7 +871,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         child: photo == null
             ? Text(_initials(name),
                 style: TextStyle(
-                    fontSize: size * 0.32, fontWeight: FontWeight.w900, color: AppColors.primaryPink))
+                    fontSize: size * 0.32, fontWeight: FontWeight.w900, color: Colors.black))
             : null,
       ),
     );
@@ -907,10 +893,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
       decoration: BoxDecoration(
-        color: _dark ? _card : const Color(0xFFFFF58A),
+        color: _dark ? _card : Color(0xFFF2F2F2),
         borderRadius: const BorderRadius.all(Radius.circular(16)),
         boxShadow: [
-          BoxShadow(color: _purple.withValues(alpha: 0.12), blurRadius: 22, offset: const Offset(0, 8)),
+          BoxShadow(color: Colors.black.withValues(alpha: 0.12), blurRadius: 22, offset: const Offset(0, 8)),
         ],
       ),
       child: Column(
@@ -927,7 +913,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('${_greeting()} 👋',
-                        style: const TextStyle(color: AppColors.textGrey, fontSize: 12)),
+                        style: const TextStyle(color: Colors.black, fontSize: 12)),
                     Text(
                       name,
                       maxLines: 1,
@@ -941,9 +927,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       runSpacing: 5,
                       children: [
                         if (fedId.isNotEmpty)
-                          _chip(Icons.verified_rounded, fedId, const Color(0xFF16A34A), AppPal.greenBg),
+                          _chip(Icons.verified_rounded, fedId, Colors.black, AppPal.greenBg),
                         if (city.isNotEmpty)
-                          _chip(Icons.location_on_rounded, city, AppColors.primaryPurple, AppPal.tintPurple),
+                          _chip(Icons.location_on_rounded, city, Colors.black, AppPal.tintPurple),
                       ],
                     ),
                   ],
@@ -955,7 +941,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   width: 38,
                   height: 38,
                   decoration: BoxDecoration(color: _tint, shape: BoxShape.circle),
-                  child: const Icon(Icons.edit_outlined, color: AppColors.primaryPink, size: 18),
+                  child: const Icon(Icons.edit_outlined, color: Colors.black, size: 18),
                 ),
               ),
             ],
@@ -973,7 +959,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               child: Row(
                 children: [
                   Icon(team != null ? Icons.shield_rounded : Icons.group_add_rounded,
-                      size: 18, color: AppColors.primaryPink),
+                      size: 18, color: Colors.black),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
@@ -985,11 +971,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       style: TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: team != null ? _text : AppColors.primaryPink,
+                        color: team != null ? _text : Colors.black,
                       ),
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.textGrey),
+                  const Icon(Icons.chevron_right_rounded, size: 20, color: Colors.black),
                 ],
               ),
             ),
@@ -1012,14 +998,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       Text(
                         rank == null ? '—' : '#$rank',
                         style: const TextStyle(
-                            fontSize: 19, fontWeight: FontWeight.w800, color: AppColors.primaryPink),
+                            fontSize: 19, fontWeight: FontWeight.w800, color: Colors.black),
                       ),
                       const SizedBox(height: 2),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text('Rank'.tr, style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
-                          const Icon(Icons.chevron_right_rounded, size: 14, color: AppColors.primaryPink),
+                          Text('Rank'.tr, style: const TextStyle(fontSize: 12, color: Colors.black)),
+                          const Icon(Icons.chevron_right_rounded, size: 14, color: Colors.black),
                         ],
                       ),
                     ],
@@ -1033,7 +1019,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             Row(
               children: [
                 Text('Win rate'.tr,
-                    style: const TextStyle(fontSize: 11.5, color: AppColors.textGrey, fontWeight: FontWeight.w600)),
+                    style: const TextStyle(fontSize: 11.5, color: Colors.black, fontWeight: FontWeight.w600)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: ClipRRect(
@@ -1042,7 +1028,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       value: winRate,
                       minHeight: 7,
                       backgroundColor: _dark ? const Color(0xFF3A3345) : AppPal.line,
-                      valueColor: const AlwaysStoppedAnimation<Color>(_pink),
+                      valueColor: const AlwaysStoppedAnimation<Color>(Colors.black),
                     ),
                   ),
                 ),
@@ -1085,7 +1071,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           Text(value,
               style: TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: _text)),
           const SizedBox(height: 2),
-          Text(label.tr, style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
+          Text(label.tr, style: const TextStyle(fontSize: 12, color: Colors.black)),
         ],
       ),
     );
@@ -1116,7 +1102,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Text('Matches near you'.tr,
                   style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _text)),
               const SizedBox(height: 2),
-              Text(sub, style: const TextStyle(color: AppColors.textGrey, fontSize: 12.5)),
+              Text(sub, style: const TextStyle(color: Colors.black, fontSize: 12.5)),
             ],
           ),
         ),
@@ -1125,7 +1111,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Padding(
             padding: const EdgeInsets.only(top: 4),
             child: Text('View All →'.tr,
-                style: const TextStyle(color: AppColors.primaryPink, fontSize: 13.5, fontWeight: FontWeight.w700)),
+                style: const TextStyle(color: Colors.black, fontSize: 13.5, fontWeight: FontWeight.w700)),
           ),
         ),
       ],
@@ -1136,7 +1122,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     if (_matchesLoading && _matches.isEmpty) {
       return const SizedBox(
         height: 140,
-        child: Center(child: CircularProgressIndicator(color: AppColors.primaryPink)),
+        child: Center(child: CircularProgressIndicator(color: Colors.black)),
       );
     }
     if (_matchesError != null && _matches.isEmpty) {
@@ -1177,8 +1163,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 width: on ? 22 : 7,
                 height: 7,
                 decoration: BoxDecoration(
-                  gradient: on ? const LinearGradient(colors: [_pink, _purple]) : null,
-                  color: on ? null : (_dark ? const Color(0xFF4A4256) : const Color(0xFFE5CFE0)),
+                  gradient: on ? const LinearGradient(colors: [Colors.white, Colors.white]) : null,
+                  color: on ? null : (_dark ? const Color(0xFF4A4256) : Color(0xFFF2F2F2)),
                   borderRadius: const BorderRadius.all(Radius.circular(4)),
                 ),
               );
@@ -1197,15 +1183,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
         decoration: BoxDecoration(color: _card, borderRadius: const BorderRadius.all(Radius.circular(16))),
         child: Column(
           children: [
-            Icon(icon, size: 36, color: AppColors.primaryPink.withValues(alpha: 0.5)),
+            Icon(icon, size: 36, color: Colors.black.withValues(alpha: 0.5)),
             const SizedBox(height: 8),
             Text(text,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppColors.textGrey, fontSize: 13, height: 1.35)),
+                style: const TextStyle(color: Colors.black, fontSize: 13, height: 1.35)),
             if (retry)
               TextButton(
                 onPressed: () => _loadMatches(force: true),
-                child: Text('Retry'.tr, style: const TextStyle(color: AppColors.primaryPink)),
+                child: Text('Retry'.tr, style: const TextStyle(color: Colors.black)),
               ),
           ],
         ),
@@ -1228,7 +1214,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: [
                 Text(title.tr,
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: _text)),
-                Text(sub.tr, style: const TextStyle(color: AppColors.textGrey, fontSize: 12.5)),
+                Text(sub.tr, style: const TextStyle(color: Colors.black, fontSize: 12.5)),
               ],
             ),
           ),
@@ -1237,7 +1223,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             child: Padding(
               padding: const EdgeInsets.only(bottom: 2),
               child: Text('View All →'.tr,
-                  style: const TextStyle(color: AppColors.primaryPink, fontSize: 13.5, fontWeight: FontWeight.w700)),
+                  style: const TextStyle(color: Colors.black, fontSize: 13.5, fontWeight: FontWeight.w700)),
             ),
           ),
         ],
@@ -1265,13 +1251,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 height: 84,
                 padding: const EdgeInsets.symmetric(horizontal: 18),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFB3BFFF), Color(0xFFDD7BDF)],
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                  ),
+                  gradient: const LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
                   borderRadius: const BorderRadius.all(Radius.circular(20)),
-                  boxShadow: [BoxShadow(color: _pink.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))],
+                  boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 16, offset: const Offset(0, 6))],
                 ),
                 child: Row(
                   children: [
@@ -1282,10 +1264,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         children: [
                           Text('SEASON SALE'.tr,
                               style: const TextStyle(
-                                  color: Colors.white70, fontSize: 10.5, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
+                                  color: Colors.black, fontSize: 10.5, letterSpacing: 1.2, fontWeight: FontWeight.w800)),
                           const SizedBox(height: 2),
                           Text('Up to $maxOff% off on kite gear',
-                              style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                              style: const TextStyle(color: Colors.black, fontSize: 17, fontWeight: FontWeight.w800)),
                         ],
                       ),
                     ),
@@ -1293,7 +1275,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
                       decoration: BoxDecoration(color: AppPal.card, borderRadius: const BorderRadius.all(Radius.circular(12))),
                       child: Text('Shop now'.tr,
-                          style: const TextStyle(color: _pink, fontWeight: FontWeight.w800, fontSize: 12.5)),
+                          style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800, fontSize: 12.5)),
                     ),
                   ],
                 ),
@@ -1346,9 +1328,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
         decoration: BoxDecoration(color: _card, borderRadius: const BorderRadius.all(Radius.circular(16))),
         child: Column(
           children: [
-            Text(msg.tr, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.textGrey, fontSize: 13)),
+            Text(msg.tr, textAlign: TextAlign.center, style: const TextStyle(color: Colors.black, fontSize: 13)),
             if (retry != null)
-              TextButton(onPressed: retry, child: Text('Retry'.tr, style: const TextStyle(color: AppColors.primaryPink))),
+              TextButton(onPressed: retry, child: Text('Retry'.tr, style: const TextStyle(color: Colors.black))),
           ],
         ),
       ),
@@ -1408,7 +1390,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 borderRadius: const BorderRadius.all(Radius.circular(16)),
                 boxShadow: [
                   BoxShadow(
-                      color: AppColors.primaryPink.withValues(alpha: 0.12),
+                      color: Colors.black.withValues(alpha: 0.12),
                       blurRadius: 18,
                       offset: const Offset(0, -4)),
                 ],
@@ -1444,20 +1426,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         height: 62,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFFDD7BDF), Color(0xFFB3BFFF)],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+                          gradient: const LinearGradient(colors: [Colors.white, Colors.white]),
                           border: Border.all(color: _card, width: 4),
                           boxShadow: [
                             BoxShadow(
-                                color: AppColors.primaryPink.withValues(alpha: 0.4),
+                                color: Colors.black.withValues(alpha: 0.4),
                                 blurRadius: 14,
                                 offset: const Offset(0, 5)),
                           ],
                         ),
-                        child: const Icon(Icons.gps_fixed_rounded, color: Color(0xFF3B1F4F), size: 28),
+                        child: const Icon(Icons.gps_fixed_rounded, color: Colors.black, size: 28),
                       ),
                       const SizedBox(height: 4),
                       Text(
@@ -1466,8 +1444,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           fontSize: 11,
                           fontWeight: _selectedIndex == 1 ? FontWeight.w800 : FontWeight.w600,
                           color: _selectedIndex == 1
-                              ? AppColors.primaryPink
-                              : AppColors.primaryPink.withValues(alpha: 0.85),
+                              ? Colors.black
+                              : Colors.black.withValues(alpha: 0.85),
                         ),
                       ),
                     ],
@@ -1491,7 +1469,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(selected ? activeIcon : icon,
-                size: 24, color: selected ? AppColors.primaryPink : (_dark ? const Color(0xFF8E8798) : const Color(0xFF9A93A0))),
+                size: 24, color: selected ? Colors.black : (_dark ? const Color(0xFF8E8798) : Colors.black45)),
             const SizedBox(height: 3),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2),
@@ -1504,7 +1482,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                    color: selected ? AppColors.primaryPink : (_dark ? const Color(0xFFB8B1C2) : const Color(0xFF6F6877)),
+                    color: selected ? Colors.black : (_dark ? const Color(0xFFB8B1C2) : Colors.black45),
                   ),
                 ),
               ),

@@ -251,18 +251,11 @@ class _OtpScreenState extends State<OtpScreen>
                       width: 80,
                       height: 80,
                       decoration: BoxDecoration(
-                        gradient: const LinearGradient(
-                          colors: [
-                            Color(0xFFB3BFFF),
-                            AppColors.gradientStart,
-                          ],
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                        ),
+                        gradient: const LinearGradient(colors: [Colors.white, Colors.white]),
                         borderRadius: const BorderRadius.all(Radius.circular(16)),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primaryPurple.withValues(alpha: 0.35),
+                            color: Colors.black.withValues(alpha: 0.35),
                             blurRadius: 16,
                             offset: const Offset(0, 4),
                           ),
@@ -271,7 +264,7 @@ class _OtpScreenState extends State<OtpScreen>
                       child: const Center(
                         child: Icon(
                           Icons.email_rounded,
-                          color: Colors.white,
+                          color: Colors.black,
                           size: 40,
                         ),
                       ),
@@ -291,7 +284,7 @@ class _OtpScreenState extends State<OtpScreen>
                           TextSpan(text: widget.isReset ? 'Verify ' : 'Verify your '),
                           TextSpan(
                             text: widget.isReset ? 'OTP' : 'email',
-                            style: const TextStyle(color: AppColors.primaryPink),
+                            style: const TextStyle(color: Colors.black),
                           ),
                         ],
                       ),
@@ -302,7 +295,7 @@ class _OtpScreenState extends State<OtpScreen>
                     const Text(
                       'Enter the 6-digit code we sent to',
                       style: TextStyle(
-                        color: AppColors.textGrey,
+                        color: Colors.black,
                         fontSize: 14,
                       ),
                     ),
@@ -310,7 +303,7 @@ class _OtpScreenState extends State<OtpScreen>
                     Text(
                       _maskedEmail,
                       style: const TextStyle(
-                        color: AppColors.primaryPurple,
+                        color: Colors.black,
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
                       ),
@@ -349,7 +342,7 @@ class _OtpScreenState extends State<OtpScreen>
                         const Text(
                           "Didn't receive the code? ",
                           style: TextStyle(
-                            color: AppColors.textGrey,
+                            color: Colors.black,
                             fontSize: 13,
                           ),
                         ),
@@ -370,13 +363,13 @@ class _OtpScreenState extends State<OtpScreen>
                                         height: 16,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: AppColors.primaryPink,
+                                          color: Colors.black,
                                         ),
                                       )
                                     : const Text(
                                         'Resend now',
                                         style: TextStyle(
-                                          color: AppColors.primaryPink,
+                                          color: Colors.black,
                                           fontSize: 13,
                                           fontWeight: FontWeight.w700,
                                         ),
@@ -393,11 +386,11 @@ class _OtpScreenState extends State<OtpScreen>
                       child: const Text(
                         'Wrong email? Change it',
                         style: TextStyle(
-                          color: AppColors.primaryPurple,
+                          color: Colors.black,
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           decoration: TextDecoration.underline,
-                          decorationColor: AppColors.primaryPurple,
+                          decorationColor: Colors.black,
                         ),
                       ),
                     ),
@@ -430,14 +423,14 @@ class _OtpScreenState extends State<OtpScreen>
       decoration: BoxDecoration(
         color: AppPal.amberBg,
         borderRadius: const BorderRadius.all(Radius.circular(16)),
-        border: Border.all(color: const Color(0xFFFFF58A)),
+        border: Border.all(color: Color(0xFFE0E0E0)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.warning_amber_rounded, color: AppColors.warning, size: 18),
+              const Icon(Icons.warning_amber_rounded, color: Colors.black, size: 18),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -454,7 +447,7 @@ class _OtpScreenState extends State<OtpScreen>
           const SizedBox(height: 6),
           Text(
             _emailError ?? 'Tap "Resend now" once the timer ends and try again.',
-            style: const TextStyle(fontSize: 12, color: Color(0xFF795548)),
+            style: const TextStyle(fontSize: 12, color: Colors.black),
           ),
           if (_devOtp != null) ...[
             const SizedBox(height: 10),
@@ -470,14 +463,14 @@ class _OtpScreenState extends State<OtpScreen>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     const Icon(Icons.bolt_rounded,
-                        size: 16, color: AppColors.primaryPink),
+                        size: 16, color: Colors.black),
                     const SizedBox(width: 6),
                     Text(
                       'DEV: tap to autofill $_devOtp',
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primaryPink,
+                        color: Colors.black,
                       ),
                     ),
                   ],
@@ -535,7 +528,7 @@ class _OtpScreenState extends State<OtpScreen>
             ),
             focusedBorder: const OutlineInputBorder(
               borderRadius: BorderRadius.all(Radius.circular(14)),
-              borderSide: BorderSide(color: AppColors.primaryPink, width: 2),
+              borderSide: BorderSide(color: Color(0xFFE0E0E0), width: 2),
             ),
           ),
           onChanged: (value) {

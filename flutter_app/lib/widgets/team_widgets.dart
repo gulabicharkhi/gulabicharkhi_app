@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../utils/app_theme.dart';
 
 Color get kTeamPageBg => AppPal.pageBg;
-const kTeamHeaderColors = [Color(0xFFDD7BDF), Color(0xFFB3BFFF)];
+const kTeamHeaderColors = [Colors.black, Colors.black];
 
 /// Gradient header (back button + title + subtitle) - same on all team screens
 class GradientHeader extends StatelessWidget {
@@ -26,11 +26,7 @@ class GradientHeader extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(14, MediaQuery.of(context).padding.top + 10, 14, 18),
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          colors: kTeamHeaderColors,
-          begin: Alignment.centerLeft,
-          end: Alignment.centerRight,
-        ),
+        gradient: LinearGradient(colors: [Colors.white, Colors.white]),
         borderRadius: BorderRadius.vertical(bottom: Radius.circular(26)),
       ),
       child: Row(
@@ -42,10 +38,10 @@ class GradientHeader extends StatelessWidget {
                 width: 38,
                 height: 38,
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.22),
+                  color: Colors.black.withValues(alpha: 0.22),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 20),
+                child: const Icon(Icons.arrow_back_rounded, color: Colors.black, size: 20),
               ),
             ),
             const SizedBox(width: 12),
@@ -59,7 +55,7 @@ class GradientHeader extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    color: Colors.white,
+                    color: Colors.black,
                     fontSize: 19,
                     fontWeight: FontWeight.w800,
                   ),
@@ -69,7 +65,7 @@ class GradientHeader extends StatelessWidget {
                     subtitle!,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white70, fontSize: 12),
+                    style: const TextStyle(color: Colors.black, fontSize: 12),
                   ),
               ],
             ),
@@ -94,10 +90,10 @@ class HeaderIconButton extends StatelessWidget {
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.22),
+          color: Colors.black.withValues(alpha: 0.22),
           shape: BoxShape.circle,
         ),
-        child: Icon(icon, color: Colors.white, size: 20),
+        child: Icon(icon, color: Colors.black, size: 20),
       ),
     );
   }
@@ -119,12 +115,12 @@ class TeamAvatar extends StatelessWidget {
   });
 
   static const _palettes = [
-    [Color(0xFF1FB5C9), Color(0xFF0E8FA8)],
-    [Color(0xFFF59E0B), Color(0xFFD97706)],
-    [Color(0xFFA855F7), Color(0xFFB3BFFF)],
-    [Color(0xFFEC4899), Color(0xFFBE185D)],
-    [Color(0xFFB3BFFF), Color(0xFF8E9CF0)],
-    [Color(0xFF10B981), Color(0xFF047857)],
+    [Colors.black, Colors.black],
+    [Colors.black, Colors.black],
+    [Colors.black, Colors.black],
+    [Colors.black, Colors.black],
+    [Colors.black, Colors.black],
+    [Colors.black, Colors.black],
   ];
 
   @override
@@ -169,7 +165,7 @@ class TeamAvatar extends StatelessWidget {
       child: Text(
         text,
         style: TextStyle(
-          color: Colors.white,
+          color: Colors.black,
           fontWeight: FontWeight.w800,
           fontSize: size * (text.length > 2 ? 0.27 : 0.36),
         ),
@@ -303,7 +299,7 @@ class PillTabs extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 9),
                 decoration: BoxDecoration(
-                  color: on ? const Color(0xFFB3BFFF) : Colors.transparent,
+                  color: on ? Color(0xFFDD7BDF) : Colors.transparent,
                   borderRadius: const BorderRadius.all(Radius.circular(12)),
                 ),
                 // FittedBox: icon + label shrink together instead of being cut ("Scoreb...")
@@ -314,7 +310,7 @@ class PillTabs extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(icons[i],
-                          size: 14, color: on ? const Color(0xFF3B1F4F) : const Color(0xFFB3BFFF)),
+                          size: 14, color: on ? Colors.black : Colors.black),
                       const SizedBox(width: 4),
                       Text(
                         labels[i],
@@ -322,7 +318,7 @@ class PillTabs extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: on ? Colors.white : const Color(0xFFB3BFFF),
+                          color: on ? Colors.black : Colors.black,
                         ),
                       ),
                     ],
@@ -391,23 +387,23 @@ class TeamRow extends StatelessWidget {
                   Row(
                     children: [
                       if (region.isNotEmpty) ...[
-                        const Icon(Icons.location_on_outlined, size: 13, color: AppColors.textGrey),
+                        const Icon(Icons.location_on_outlined, size: 13, color: Colors.black),
                         const SizedBox(width: 2),
                         Flexible(
                           child: Text(
                             region,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
+                            style: const TextStyle(fontSize: 12, color: Colors.black),
                           ),
                         ),
                         const SizedBox(width: 8),
                       ],
-                      const Icon(Icons.group_outlined, size: 13, color: AppColors.textGrey),
+                      const Icon(Icons.group_outlined, size: 13, color: Colors.black),
                       const SizedBox(width: 2),
                       Text(
                         '$count/$max',
-                        style: const TextStyle(fontSize: 12, color: AppColors.textGrey),
+                        style: const TextStyle(fontSize: 12, color: Colors.black),
                       ),
                     ],
                   ),
@@ -437,7 +433,7 @@ class SmallPinkButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: filled && !disabled ? AppColors.primaryPink : AppPal.tint,
+          color: filled && !disabled ? Color(0xFFDD7BDF) : AppPal.tint,
           borderRadius: const BorderRadius.all(Radius.circular(12)),
         ),
         child: Text(
@@ -446,8 +442,8 @@ class SmallPinkButton extends StatelessWidget {
             fontSize: 12.5,
             fontWeight: FontWeight.w800,
             color: filled && !disabled
-                ? Colors.white
-                : (disabled ? AppColors.textGrey : AppColors.primaryPink),
+                ? Colors.black
+                : (disabled ? Color(0xFFDD7BDF) : Color(0xFFDD7BDF)),
           ),
         ),
       ),
@@ -471,7 +467,7 @@ class EmptyState extends StatelessWidget {
             width: 52,
             height: 52,
             decoration: BoxDecoration(color: AppPal.tintPurple, shape: BoxShape.circle),
-            child: Icon(icon, color: const Color(0xFFB3BFFF), size: 26),
+            child: Icon(icon, color: Colors.black, size: 26),
           ),
           const SizedBox(height: 12),
           Text(
@@ -484,7 +480,7 @@ class EmptyState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12.5, color: AppColors.textGrey, height: 1.3),
+            style: const TextStyle(fontSize: 12.5, color: Colors.black, height: 1.3),
           ),
         ],
       ),
@@ -507,12 +503,12 @@ Future<bool> confirmDialog(
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Cancel', style: TextStyle(color: AppColors.textGrey)),
+          child: const Text('Cancel', style: TextStyle(color: Colors.black)),
         ),
         TextButton(
           onPressed: () => Navigator.pop(ctx, true),
           child: Text(confirmText,
-              style: const TextStyle(color: AppColors.primaryPink, fontWeight: FontWeight.w800)),
+              style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
         ),
       ],
     ),

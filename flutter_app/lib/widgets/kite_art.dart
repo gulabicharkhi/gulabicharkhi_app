@@ -24,8 +24,8 @@ class SmartImage extends StatelessWidget {
     super.key,
     this.url,
     this.kind = 'kites',
-    this.c1 = const Color(0xFFDD7BDF),
-    this.c2 = const Color(0xFFB3BFFF),
+    this.c1 = const Color(0xFFE0E0E0),
+    this.c2 = const Color(0xFFBDBDBD),
     this.fit = BoxFit.cover,
   });
 
@@ -52,8 +52,8 @@ class KiteArt extends StatelessWidget {
   const KiteArt({
     super.key,
     this.kind = 'kites',
-    this.c1 = const Color(0xFFDD7BDF),
-    this.c2 = const Color(0xFFB3BFFF),
+    this.c1 = const Color(0xFFE0E0E0),
+    this.c2 = const Color(0xFFBDBDBD),
   });
 
   @override
@@ -168,10 +168,10 @@ class _KitePainter extends CustomPainter {
 
     // 4 triangles = 2-tone sail
     final fills = [
-      Colors.white.withValues(alpha: 0.96),
-      Colors.white.withValues(alpha: 0.78),
-      Colors.white.withValues(alpha: 0.66),
-      Colors.white.withValues(alpha: 0.88),
+      Colors.black.withValues(alpha: 0.96),
+      Colors.black.withValues(alpha: 0.78),
+      Colors.black.withValues(alpha: 0.66),
+      Colors.black.withValues(alpha: 0.88),
     ];
     final centre = Offset(ctr.dx, ctr.dy - hh * 0.15);
     final tris = [

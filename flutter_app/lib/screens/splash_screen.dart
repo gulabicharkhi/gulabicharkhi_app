@@ -232,12 +232,7 @@ class _SplashScreenState extends State<SplashScreen> {
       width: size.width,
       height: size.height,
       decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF2A0A4A), AppColors.primaryPurple, AppColors.primaryPink],
-          stops: [0.0, 0.5, 1.0],
-        ),
+        gradient: LinearGradient(colors: [Colors.white, Colors.white]),
       ),
       child: _videoFailed
           ? Center(
@@ -255,13 +250,13 @@ class _SplashScreenState extends State<SplashScreen> {
                       height: 72,
                       fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) =>
-                          const GulabiLogo(size: 60, color: AppColors.primaryPink),
+                          const GulabiLogo(size: 60, color: Colors.black),
                     ),
                   ),
                   const SizedBox(height: 24),
                   const Text('Gulabi Charkhi',
                       style: TextStyle(
-                          color: Colors.white,
+                          color: Colors.black,
                           fontSize: 28,
                           fontWeight: FontWeight.w900)),
                   if (kDebugMode && _videoError.isNotEmpty)
@@ -269,7 +264,7 @@ class _SplashScreenState extends State<SplashScreen> {
                       padding: const EdgeInsets.fromLTRB(24, 18, 24, 0),
                       child: Text(_videoError,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                          style: const TextStyle(color: Colors.black, fontSize: 11)),
                     ),
                 ],
               ),
@@ -291,7 +286,7 @@ class AuthLogoImage extends StatelessWidget {
       height: height,
       fit: BoxFit.contain,
       errorBuilder: (_, __, ___) =>
-          GulabiLogo(size: height * 0.8, color: AppColors.primaryPink),
+          GulabiLogo(size: height * 0.8, color: Colors.black),
     );
   }
 }

@@ -132,7 +132,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       (route) => false,
                     ),
                     style: TextButton.styleFrom(
-                        foregroundColor: AppColors.primaryPurple),
+                        foregroundColor: Color(0xFFDD7BDF)),
                     icon: const Icon(Icons.arrow_back_rounded, size: 18),
                     label: const Text(
                       'Back to login',

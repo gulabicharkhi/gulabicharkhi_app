@@ -5,7 +5,7 @@ import '../widgets/team_widgets.dart';
 import '../widgets/shop_widgets.dart';
 
 const _pink = Color(0xFFDD7BDF);
-const _purple = Color(0xFFB3BFFF);
+const _purple = Color(0xFFDD7BDF);
 
 const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -27,9 +27,9 @@ class _St {
 _St _statusOf(String s) {
   switch (s) {
     case 'confirmed':
-      return _St('Confirmed', const Color(0xFFB3BFFF), AppPal.tintPurple);
+      return _St('Confirmed', Colors.black, AppPal.tintPurple);
     case 'shipped':
-      return const _St('Shipped', Color(0xFF0369A1), Color(0xFFE0F2FE));
+      return const _St('Shipped', Colors.black, Colors.black);
     case 'delivered':
       return _St('Delivered', AppPal.green, AppPal.greenBg);
     case 'cancelled':
@@ -78,8 +78,8 @@ class OrderSuccessScreen extends StatelessWidget {
                     width: 112,
                     height: 112,
                     decoration: const BoxDecoration(
-                        shape: BoxShape.circle, gradient: LinearGradient(colors: [Color(0xFF22C55E), Color(0xFF16A34A)])),
-                    child: const Icon(Icons.check_rounded, color: Colors.white, size: 68),
+                        shape: BoxShape.circle, gradient: LinearGradient(colors: [Colors.white, Colors.white])),
+                    child: const Icon(Icons.check_rounded, color: Colors.black, size: 68),
                   ),
                 ),
                 const SizedBox(height: 22),
@@ -108,18 +108,18 @@ class OrderSuccessScreen extends StatelessWidget {
                     height: 54,
                     alignment: Alignment.center,
                     decoration: const BoxDecoration(
-                      gradient: LinearGradient(colors: [_pink, _purple]),
+                      gradient: LinearGradient(colors: [Color(0xFFDD7BDF), Color(0xFFDD7BDF)]),
                       borderRadius: BorderRadius.all(Radius.circular(14)),
                     ),
                     child: const Text('Track order',
-                        style: TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
+                        style: TextStyle(color: Colors.black, fontSize: 16, fontWeight: FontWeight.w800)),
                   ),
                 ),
                 const SizedBox(height: 10),
                 TextButton(
                   onPressed: () => Navigator.popUntil(context, (r) => r.isFirst),
                   child: const Text('Continue shopping',
-                      style: TextStyle(color: AppColors.primaryPink, fontWeight: FontWeight.w800, fontSize: 15)),
+                      style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800, fontSize: 15)),
                 ),
               ],
             ),
@@ -130,7 +130,7 @@ class OrderSuccessScreen extends StatelessWidget {
   }
 
   Widget _kv(String k, String v) => Row(children: [
-        Text(k, style: const TextStyle(color: AppColors.textGrey, fontSize: 13.5)),
+        Text(k, style: const TextStyle(color: Colors.black, fontSize: 13.5)),
         const Spacer(),
         Flexible(
           child: Text(v,
@@ -184,9 +184,9 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
           const GradientHeader(title: 'My Orders', subtitle: 'Track and manage your orders'),
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.primaryPink))
+                ? const Center(child: CircularProgressIndicator(color: Colors.black))
                 : RefreshIndicator(
-                    color: AppColors.primaryPink,
+                    color: Colors.black,
                     onRefresh: _load,
                     child: _orders.isEmpty
                         ? ListView(padding: const EdgeInsets.all(24), children: [
@@ -234,7 +234,7 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
             ),
           ]),
           const SizedBox(height: 2),
-          Text(_fmtDate(o['createdAt']), style: const TextStyle(fontSize: 11.5, color: AppColors.textGrey)),
+          Text(_fmtDate(o['createdAt']), style: const TextStyle(fontSize: 11.5, color: Colors.black)),
           const SizedBox(height: 12),
           Row(children: [
             for (final it in items.take(4))
@@ -252,14 +252,14 @@ class _MyOrdersScreenState extends State<MyOrdersScreen> {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: AppPal.tintPurple, borderRadius: const BorderRadius.all(Radius.circular(13))),
                 child: Text('+${items.length - 4}',
-                    style: const TextStyle(color: _purple, fontWeight: FontWeight.w800)),
+                    style: const TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
               ),
             const Spacer(),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(rupee(o['total']),
-                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: AppColors.primaryPink)),
+                  style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: Colors.black)),
               Text('${items.fold<int>(0, (s, e) => s + ((e['qty'] as num?)?.toInt() ?? 0))} items',
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.textGrey)),
+                  style: const TextStyle(fontSize: 11.5, color: Colors.black)),
             ]),
           ]),
         ]),
@@ -309,7 +309,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Keep order')),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Cancel order', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w800)),
+            child: const Text('Cancel order', style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800)),
           ),
         ],
       ),
@@ -343,7 +343,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
           GradientHeader(title: 'Order #${o['orderNo']}', subtitle: _fmtDate(o['createdAt'])),
           Expanded(
             child: RefreshIndicator(
-              color: AppColors.primaryPink,
+              color: Colors.black,
               onRefresh: _refresh,
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(16, 14, 16, 30),
@@ -386,7 +386,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700)),
                                 Text('${rupee(it['price'])}  x  ${it['qty']}',
-                                    style: const TextStyle(fontSize: 12, color: AppColors.textGrey)),
+                                    style: const TextStyle(fontSize: 12, color: Colors.black)),
                               ]),
                             ),
                             Text(rupee((it['price'] as num? ?? 0) * (it['qty'] as num? ?? 0)),
@@ -440,15 +440,15 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                         decoration: BoxDecoration(
                           color: AppPal.card,
                           borderRadius: const BorderRadius.all(Radius.circular(14)),
-                          border: Border.all(color: Colors.redAccent, width: 1.4),
+                          border: Border.all(color: Color(0xFFE0E0E0), width: 1.4),
                         ),
                         child: _cancelling
                             ? const SizedBox(
                                 width: 22,
                                 height: 22,
-                                child: CircularProgressIndicator(color: Colors.redAccent, strokeWidth: 2.4))
+                                child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2.4))
                             : const Text('Cancel order',
-                                style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w800, fontSize: 15)),
+                                style: TextStyle(color: Colors.black, fontWeight: FontWeight.w800, fontSize: 15)),
                       ),
                     ),
                   ],
@@ -521,7 +521,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
             done: true,
             last: true,
             active: true,
-            color: Colors.redAccent),
+            color: Color(0xFFF2F2F2)),
       ]);
 
   Widget _step({
@@ -531,7 +531,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
     required bool done,
     required bool last,
     required bool active,
-    Color color = const Color(0xFF16A34A),
+    Color color = Colors.black,
   }) {
     final c = done ? color : AppPal.line;
     return IntrinsicHeight(
@@ -543,7 +543,7 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
               width: 20,
               height: 20,
               decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-              child: Icon(done ? Icons.check_rounded : null, size: 13, color: Colors.white),
+              child: Icon(done ? Icons.check_rounded : null, size: 13, color: Colors.black),
             ),
             if (!last) Expanded(child: Container(width: 2, color: c)),
           ]),
@@ -557,9 +557,9 @@ class _OrderDetailScreenState extends State<OrderDetailScreen> {
                   style: TextStyle(
                       fontWeight: active ? FontWeight.w900 : FontWeight.w700,
                       fontSize: 13.5,
-                      color: done ? AppPal.text : AppColors.textGrey)),
-              if (sub.isNotEmpty && done) Text(sub, style: const TextStyle(fontSize: 11.5, color: AppColors.textGrey)),
-              if (time != null) Text(_fmtDate(time.toIso8601String()), style: const TextStyle(fontSize: 11, color: AppColors.textGrey)),
+                      color: done ? AppPal.text : Colors.black)),
+              if (sub.isNotEmpty && done) Text(sub, style: const TextStyle(fontSize: 11.5, color: Colors.black)),
+              if (time != null) Text(_fmtDate(time.toIso8601String()), style: const TextStyle(fontSize: 11, color: Colors.black)),
             ]),
           ),
         ),
