@@ -1,11 +1,10 @@
 import 'dart:async';
-import '../utils/app_theme.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 /// How the weather is for flying kites
-enum KiteLevel { great, okay, poor, danger }
+enum KiteLevel { great, okay, poor, strong, danger }
 
 class DayForecast {
   final DateTime date;
@@ -24,6 +23,34 @@ class DayForecast {
   });
 }
 
+class HourForecast {
+  final DateTime time; // city local time
+  final double wind, gust, temp; // km/h, km/h, °C
+  final int rain, dir, code; // %, degrees, WMO
+  const HourForecast({
+    required this.time,
+    required this.wind,
+    required this.gust,
+    required this.temp,
+    required this.rain,
+    required this.dir,
+    required this.code,
+  });
+
+  KiteLevel get level => kiteLevelFor(wind, gust, code);
+}
+
+/// Flying hours shown on the chart (6 AM to 7 PM)
+const int flyFrom = 6, flyTo = 19;
+
+KiteLevel kiteLevelFor(double wind, double gust, int code) {
+  if (code >= 95 || wind >= 35 || gust >= 50) return KiteLevel.danger;
+  if (wind >= 25) return KiteLevel.strong;
+  if (wind >= 13) return KiteLevel.great;
+  if (wind >= 8) return KiteLevel.okay;
+  return KiteLevel.poor;
+}
+
 class WeatherInfo {
   final String place; // e.g. "Jaipur, Rajasthan"
   final double temp;
@@ -37,6 +64,8 @@ class WeatherInfo {
   final bool isDay;
   final List<DayForecast> daily; // starting from today
   final DateTime fetchedAt;
+  final List<HourForecast> hourly;
+  final Duration utcOffset;
 
   const WeatherInfo({
     required this.place,
@@ -51,74 +80,30 @@ class WeatherInfo {
     required this.isDay,
     required this.daily,
     required this.fetchedAt,
+    required this.hourly,
+    required this.utcOffset,
   });
+
+  /// Current time in the selected city (same "clock" as [HourForecast.time])
+  DateTime get cityNow => DateTime.now().toUtc().add(utcOffset);
+
+  /// Flying hours of the day that is [offset] days after today
+  List<HourForecast> flyingHours(int offset) {
+    final n = cityNow;
+    final d = DateTime.utc(n.year, n.month, n.day + offset);
+    return hourly
+        .where((h) =>
+            h.time.year == d.year &&
+            h.time.month == d.month &&
+            h.time.day == d.day &&
+            h.time.hour >= flyFrom &&
+            h.time.hour <= flyTo)
+        .toList();
+  }
 
   String get condition => WeatherService.conditionText(code);
   IconData get icon => WeatherService.conditionIcon(code, isDay);
   String get windCompass => WeatherService.compass(windDir);
-
-  // ---------------- Kite flying verdict ----------------
-  bool get _stormy => code >= 95;
-  bool get _rainy =>
-      (code >= 51 && code <= 67) || (code >= 80 && code <= 86) || precipitation > 0.2;
-
-  KiteLevel get kiteLevel {
-    if (_stormy || windSpeed >= 40 || windGust >= 55) return KiteLevel.danger;
-    if (_rainy || windSpeed < 5 || windSpeed >= 30) return KiteLevel.poor;
-    if (windSpeed < 10 || windSpeed >= 25) return KiteLevel.okay;
-    return KiteLevel.great;
-  }
-
-  String get kiteTitle {
-    switch (kiteLevel) {
-      case KiteLevel.great:
-        return 'Perfect for kite flying';
-      case KiteLevel.okay:
-        return 'Possible, but a bit difficult';
-      case KiteLevel.poor:
-        return 'Not good for kites';
-      case KiteLevel.danger:
-        return 'Do not fly kites today';
-    }
-  }
-
-  String get kiteTip {
-    if (_stormy) return 'There is a risk of lightning / storm. It is not safe to fly kites in the open.';
-    if (windSpeed >= 40 || windGust >= 55) return 'The wind is very strong, both the manjha and the kite can go out of control.';
-    if (_rainy) return 'In rain the kite and manjha get wet. Hold the match later.';
-    if (windSpeed < 5) return 'The wind is very light, the kite will not even lift.';
-    if (windSpeed >= 30) return 'The wind is strong. Only experienced players, with thick string.';
-    if (windSpeed < 10) return 'The wind is light. Use a light kite and thin string.';
-    if (windSpeed >= 25) return 'The wind is quite strong. Handle the string carefully while engaging.';
-    return 'The wind is just right. Best time for a kite fight!';
-  }
-
-  /// For the 0-100 bar
-  double get kiteScore {
-    switch (kiteLevel) {
-      case KiteLevel.great:
-        return 0.92;
-      case KiteLevel.okay:
-        return 0.6;
-      case KiteLevel.poor:
-        return 0.3;
-      case KiteLevel.danger:
-        return 0.1;
-    }
-  }
-
-  Color get kiteColor {
-    switch (kiteLevel) {
-      case KiteLevel.great:
-        return AppColors.ink;
-      case KiteLevel.okay:
-        return AppColors.ink;
-      case KiteLevel.poor:
-        return AppColors.ink;
-      case KiteLevel.danger:
-        return AppColors.ink;
-    }
-  }
 }
 
 class WeatherException implements Exception {
@@ -173,11 +158,13 @@ class WeatherService {
         'longitude': '$lng',
         'current':
             'temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
+        'hourly':
+            'temperature_2m,precipitation_probability,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
         'daily':
             'weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max',
         'wind_speed_unit': 'kmh',
         'timezone': 'auto',
-        'forecast_days': '4',
+        'forecast_days': '5',
       });
       final wRes = await http.get(wUri).timeout(_timeout);
       if (wRes.statusCode != 200) throw WeatherException('Could not get the weather data.');
@@ -201,7 +188,26 @@ class WeatherService {
           ),
       ];
 
+      final h = w['hourly'] as Map;
+      List hl(String k) => (h[k] as List?) ?? const [];
+      final hTimes = hl('time');
+      final hourly = <HourForecast>[
+        for (var i = 0; i < hTimes.length; i++)
+          HourForecast(
+            // parsed as UTC so phone time zone / DST never shifts the city clock
+            time: DateTime.parse('${hTimes[i]}Z'),
+            wind: n(hl('wind_speed_10m')[i]),
+            gust: n(hl('wind_gusts_10m')[i]),
+            temp: n(hl('temperature_2m')[i]),
+            rain: n(hl('precipitation_probability')[i]).round(),
+            dir: n(hl('wind_direction_10m')[i]).round(),
+            code: n(hl('weather_code')[i]).round(),
+          ),
+      ];
+
       final info = WeatherInfo(
+        hourly: hourly,
+        utcOffset: Duration(seconds: n(w['utc_offset_seconds']).round()),
         place: place,
         temp: n(c['temperature_2m']),
         feelsLike: n(c['apparent_temperature']),

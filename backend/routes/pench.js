@@ -9,7 +9,7 @@ const rooms = new Map();
 const KITES = [[1.0, 1.0], [1.3, 0.85], [0.85, 1.3], [1.15, 1.05], [0.95, 1.2], [1.4, 0.75]]; // [speed, sharp]
 const stats = (i) => [KITES[i % 6][0] * [1, 1.1, 0.9][Math.floor(i / 6)], KITES[i % 6][1] * [1, 0.9, 1.1][Math.floor(i / 6)]];
 const ANCHORS = [0.12, 0.88, 0.37, 0.63, 0.25, 0.75, 0.5, 0.05];
-const WIN = 5, MAX = 4, TICK = 50;
+const WIN = 5, MAX = 8, TICK = 50;
 
 // Token check without a database read, because sync is called many times a second
 const auth = (req, res, next) => {
@@ -44,6 +44,8 @@ function addPlayer(room, uid, body) {
     manjha: Math.round(clamp(body.manjha, 0, 5, 1)),
     side: old ? old.side : '',
     score: old ? old.score : 0,
+    lost: old ? old.lost : 0,
+    device: String(body.device || ''),
     pull: false,
     loose: false,
     seen: Date.now(),
@@ -68,7 +70,58 @@ async function matchRole(matchId, uid) {
   if (!side) return null;
   const team = await Team.findById(side === 'challenger' ? b.challengerTeam : b.opponentTeam).select('name captain').lean();
   const captain = is(uid, b[`${side}Captain`]) || is(uid, team && team.captain);
-  return { side, captain, team: (team && team.name) || side };
+  return { side, captain, team: (team && team.name) || side, teamId: String(side === 'challenger' ? b.challengerTeam : b.opponentTeam) };
+}
+
+// Team score and every player's won / lost kites, read from the saved match
+async function loadScore(room) {
+  const Battle = require('../models/Battle');
+  const b = await Battle.findById(room.matchId)
+    .populate('challengerTeam', 'name').populate('opponentTeam', 'name').lean();
+  if (!b) return;
+  const board = {};
+  const row = (id) => (board[String(id)] = board[String(id)] || { won: 0, lost: 0 });
+  for (const c of b.cutEvents || []) {
+    if (c.status !== 'approved') continue;
+    (c.winners || []).forEach((id) => row(id).won++);
+    (c.losers || []).forEach((id) => row(id).lost++);
+  }
+  room.board = board;
+  room.live = b.status === 'live';
+  room.score = {
+    challengerTeam: (b.challengerTeam && b.challengerTeam.name) || 'Team A',
+    opponentTeam: (b.opponentTeam && b.opponentTeam.name) || 'Team B',
+    challenger: b.challengerCuts || 0,
+    opponent: b.opponentCuts || 0,
+  };
+}
+
+// The server saw the cut itself, so it is saved as approved and the score goes up at once
+async function saveCut(room, winner, loser) {
+  const Battle = require('../models/Battle');
+  const User = require('../models/User');
+  const now = new Date();
+  const saved = await Battle.findOneAndUpdate(
+    { _id: room.matchId, status: 'live' },
+    {
+      $push: {
+        cutEvents: {
+          _id: new mongoose.Types.ObjectId(),
+          claimedBy: winner.id, claimedByTeam: winner.teamId, claimedByRole: 'player',
+          cutPlayer: winner.id, winners: [winner.id], losers: [loser.id],
+          status: 'approved', createdAt: now, resolvedAt: now,
+        },
+      },
+      $inc: { [winner.side === 'challenger' ? 'challengerCuts' : 'opponentCuts']: 1 },
+    }
+  );
+  if (saved) {
+    await Promise.all([
+      User.updateOne({ _id: winner.id }, { $inc: { 'stats.cuts': 1, 'stats.bouts': 1 } }),
+      User.updateOne({ _id: loser.id }, { $inc: { 'stats.cutsLost': 1, 'stats.bouts': 1 } }),
+    ]);
+  }
+  await loadScore(room);
 }
 
 const view = (room, uid) => ({
@@ -78,10 +131,13 @@ const view = (room, uid) => ({
   winner: room.winner,
   host: room.host === uid,
   cuts: room.cuts,
+  score: room.score || null,
   bout: room.bout || [],
   me: uid,
   players: [...room.players.values()].map((p) => ({
-    id: p.id, name: p.name, kite: p.kite, manjha: p.manjha, score: p.score,
+    id: p.id, name: p.name, kite: p.kite, manjha: p.manjha,
+    score: room.match ? ((room.board || {})[p.id] || {}).won || 0 : p.score,
+    lost: room.match ? ((room.board || {})[p.id] || {}).lost || 0 : p.lost,
     x: p.x, y: p.y, hp: p.hp, len: p.len, ax: anchor(p)[0],
     side: p.side, team: p.team || '', captain: p.captain === true,
   })),
@@ -98,9 +154,10 @@ router.post('/rooms', auth, async (req, res) => {
       if (!role) return fail(res, 'Only players of a live match can fly here.', 403);
       const key = `m${matchId}`;
       let m = rooms.get(key);
-      if (!m) rooms.set(key, (m = { code: key, match: true, bout: null, host: req.uid, status: 'waiting', winner: '', cuts: [], players: new Map() }));
+      if (!m) rooms.set(key, (m = { code: key, match: true, matchId, bout: null, host: req.uid, status: 'waiting', winner: '', cuts: [], players: new Map() }));
       if (!m.players.has(req.uid) && m.players.size >= 30) return fail(res, 'The sky is full.');
       Object.assign(addPlayer(m, req.uid, req.body), role);
+      await loadScore(m);
       return res.json(view(m, req.uid));
     } catch (error) {
       console.error('Pench match join error:', error);
@@ -119,8 +176,18 @@ router.post('/rooms', auth, async (req, res) => {
 router.post('/rooms/:code/join', auth, (req, res) => {
   const room = rooms.get(req.params.code);
   if (!room) return fail(res, 'Room not found.', 404);
-  if (!room.players.has(req.uid) && room.players.size >= MAX) return fail(res, 'Room is full.');
+  const old = room.players.get(req.uid);
+  // one account = one kite: say so clearly when a second phone uses the same login
+  if (old && req.body.device && old.device !== String(req.body.device) && Date.now() - old.seen < 5000) {
+    return fail(res, 'This account is already in the room. Log in with a different account on this phone.');
+  }
+  if (!old && room.players.size >= MAX) return fail(res, 'Room is full.');
   addPlayer(room, req.uid, req.body);
+  // an invited player has arrived: the match starts by itself
+  if (!old && room.status === 'waiting' && room.invited && room.invited.has(req.uid)) {
+    room.players.forEach((p) => { p.score = 0; p.lost = 0; place(p); });
+    Object.assign(room, { status: 'playing', winner: '' });
+  }
   res.json(view(room, req.uid));
 });
 
@@ -129,9 +196,45 @@ router.post('/rooms/:code/start', auth, (req, res) => {
   if (!room) return fail(res, 'Room not found.', 404);
   if (room.host !== req.uid) return fail(res, 'Only the host can start.', 403);
   if (room.players.size < 2) return fail(res, 'Waiting for one more player.');
-  room.players.forEach((p) => { p.score = 0; place(p); });
+  room.players.forEach((p) => { p.score = 0; p.lost = 0; place(p); });
   Object.assign(room, { status: 'playing', winner: '' });
   res.json(view(room, req.uid));
+});
+
+// People who can be invited: app users by name (only name and city are sent out)
+router.post('/rooms/:code/players', auth, async (req, res) => {
+  const room = rooms.get(req.params.code);
+  if (!room || room.match || !room.players.has(req.uid)) return fail(res, 'Room not found.', 404);
+  try {
+    const User = require('../models/User');
+    const q = String(req.body.q || '').trim().slice(0, 30).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const users = await User.find({ _id: { $ne: req.uid }, ...(q ? { name: { $regex: q, $options: 'i' } } : {}) })
+      .select('name city').sort({ name: 1 }).limit(50).lean();
+    res.json({ success: true, users: users.map((u) => ({ id: String(u._id), name: u.name, city: u.city || '' })) });
+  } catch (error) {
+    console.error('Pench players error:', error);
+    fail(res, 'Could not load players.', 500);
+  }
+});
+
+// Sends the room code to one player as an in-app + push notification
+router.post('/rooms/:code/invite', auth, async (req, res) => {
+  const room = rooms.get(req.params.code);
+  const me = room && !room.match && room.players.get(req.uid);
+  if (!me) return fail(res, 'Room not found.', 404);
+  const to = String(req.body.userId || '');
+  if (!mongoose.isValidObjectId(to) || to === req.uid) return fail(res, 'Choose a player.');
+  room.invited = room.invited || new Map();
+  if (Date.now() - (room.invited.get(to) || 0) < 20000) return fail(res, 'Invite already sent. Wait a few seconds.');
+  room.invited.set(to, Date.now());
+  const Notification = require('../models/Notification');
+  const sent = await Notification.send(to, 'pench_invite', 'Kite match invite 🪁',
+    `${me.name} invited you to fly. Room code ${room.code}. Tap to join.`, `Pench:${room.code}`);
+  if (!sent) {
+    room.invited.delete(to);
+    return fail(res, 'Could not send the invite. Try again.', 500);
+  }
+  res.json({ success: true });
 });
 
 // Match only: a captain picks one player from each team
@@ -192,6 +295,8 @@ function step(room, dt) {
       if (a.hp > 0 && b.hp > 0) continue;
       const [winner, loser] = a.hp > b.hp ? [a, b] : [b, a];
       winner.score++;
+      loser.lost++;
+      if (room.match) saveCut(room, winner, loser).catch((e) => console.error('Pench cut save error:', e));
       room.cuts = [...room.cuts, { n: (room.cuts.at(-1)?.n || 0) + 1, by: winner.id, victim: loser.id }].slice(-20);
       place(loser);
       winner.hp = 1;

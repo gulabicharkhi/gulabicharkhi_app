@@ -13,6 +13,7 @@ import '../services/battle_service.dart';
 import '../widgets/leaderboard_sheet.dart';
 import '../widgets/match_chat_sheet.dart';
 import 'score_center_screen.dart';
+import 'pench_screen.dart';
 import '../utils/app_theme.dart';
 
 /// Full detail screen of a match
@@ -2002,6 +2003,8 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
 
     // LIVE ───────────────────────────────────────────────────────────────────
     else if (status == 'live') {
+      btns.add(_flyBtn());
+      btns.add(const SizedBox(height: 8));
       btns.add(_bigBtn(
         'Claim Kite Cut ✂️',
         Icons.content_cut_rounded,
@@ -2035,12 +2038,20 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
     );
   }
 
+  Widget _flyBtn() => _bigBtn('Fly this match 🪁', Icons.air_rounded, () async {
+        await openMatchPench(context, widget.matchId);
+        if (mounted) _load(silent: true);
+      });
+
   // ── actions for a normal PLAYER (not captain) ────────────────────────────
   Widget _playerActions(Map<String, dynamic> m, String status) {
     if (status == 'live') {
       return Padding(
         padding: const EdgeInsets.only(bottom: 4),
-        child: _bigBtn(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          _flyBtn(),
+          const SizedBox(height: 8),
+          _bigBtn(
           'I cut a kite ✂️',
           Icons.content_cut_rounded,
           () async {
@@ -2050,6 +2061,7 @@ class _MatchDetailScreenState extends State<MatchDetailScreen>
                 winnerIds: r['winners']!, loserIds: r['losers']!));
           },
         ),
+        ]),
       );
     }
     return const SizedBox.shrink();

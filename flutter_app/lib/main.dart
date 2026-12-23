@@ -5,6 +5,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 import 'screens/splash_screen.dart';
 import 'screens/match_detail_screen.dart';
+import 'screens/pench_screen.dart';
 import 'services/team_service.dart';
 import 'services/notification_service.dart';
 import 'utils/app_theme.dart';
@@ -82,7 +83,10 @@ class _GulabiCharkhiAppState extends State<GulabiCharkhiApp> {
       final refType = data['refType'] ?? '';
       final refId   = data['refId']   ?? '';
 
-      if (refType == 'Battle' && refId.isNotEmpty) {
+      if (refType.toString().startsWith('Pench:')) {
+        final ctx = _navKey.currentState?.overlay?.context;
+        if (ctx != null) openPenchInvite(ctx, refType.toString().substring(6));
+      } else if (refType == 'Battle' && refId.isNotEmpty) {
         final nav = _navKey.currentState;
         if (nav == null) return;
         nav.push(MaterialPageRoute(

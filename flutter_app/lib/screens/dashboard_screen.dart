@@ -16,6 +16,7 @@ import '../services/shop_service.dart';
 import '../services/sample_data.dart';
 import '../widgets/search_results.dart';
 import '../widgets/weather_sheet.dart';
+import 'pench_screen.dart';
 import '../services/battle_service.dart';
 import '../widgets/match_card.dart';
 import '../widgets/leaderboard_sheet.dart';
@@ -446,6 +447,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
                 child: _buildPlayerCard(),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+                child: PenchBanner(
+                  onTap: () => Navigator.push(
+                      context, MaterialPageRoute(builder: (_) => const PenchHomeScreen())),
+                ),
               ),
               _buildSaleBanner(),
               const SizedBox(height: 34),

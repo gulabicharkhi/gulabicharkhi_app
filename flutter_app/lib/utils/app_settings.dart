@@ -18,6 +18,7 @@ class AppSettings extends ChangeNotifier {
     AppLanguage('en', 'English'),
     AppLanguage('hi', 'हिन्दी (Hindi)'),
     AppLanguage('ur', 'اردو (Urdu)', rtl: true),
+    AppLanguage('fa', 'دری (Dari)', rtl: true),
     AppLanguage('bn', 'বাংলা (Bengali)'),
     AppLanguage('ar', 'العربية (Arabic)', rtl: true),
     AppLanguage('id', 'Bahasa Indonesia'),

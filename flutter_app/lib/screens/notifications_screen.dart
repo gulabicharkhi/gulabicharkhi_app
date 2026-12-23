@@ -3,6 +3,7 @@ import '../services/battle_service.dart';
 import 'battle_arena_screen.dart';
 import 'match_detail_screen.dart';
 import 'messages_screen.dart';
+import 'pench_screen.dart';
 import 'tournament_hub_screen.dart';
 import '../utils/app_theme.dart';
 
@@ -55,7 +56,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Future<void> _tap(Map<String, dynamic> n) async {
     final refType = (n['refType'] ?? '').toString();
     final refId = (n['refId'] ?? '').toString();
-    if (refType == 'Battle' && refId.isNotEmpty) {
+    if (refType.startsWith('Pench:')) {
+      await openPenchInvite(context, refType.substring(6));
+      if (mounted) _load(silent: true);
+    } else if (refType == 'Battle' && refId.isNotEmpty) {
       await Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => MatchDetailScreen(matchId: refId)),
@@ -85,6 +89,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       case 'cut_approved':
       case 'cut_rejected':     return Icons.content_cut_rounded;
       case 'target_reached':   return Icons.emoji_events_rounded;
+      case 'pench_invite':     return Icons.air_rounded;
       case 'direct_message':   return Icons.chat_bubble_rounded;
       case 'tournament_new':
       case 'tournament_notice':

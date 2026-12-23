@@ -611,8 +611,8 @@ router.post('/:id/accept', protect, wrap('Accept challenge', async (req, res) =>
   if (!mongoose.isValidObjectId(req.params.id)) return fail(res, 400, 'Invalid battle id');
 
   const battle = await Battle.findById(req.params.id)
-    .populate('opponentTeam', 'captain name')
-    .populate('challengerTeam', 'name');
+    .populate('opponentTeam', 'captain name members')
+    .populate('challengerTeam', 'captain name members');
 
   if (!battle) return fail(res, 404, 'Battle not found.');
   if (battle.status !== 'pending') return fail(res, 400, 'This challenge is no longer pending.');
@@ -625,13 +625,35 @@ router.post('/:id/accept', protect, wrap('Accept challenge', async (req, res) =>
   battle.opponentCaptain = req.user._id;
   battle.status = 'accepted';
   battle.acceptedAt = new Date();
+
+  // Accepting starts the match. A match scheduled for later, or a team that is short of players,
+  // stays "accepted" and uses the two "Start Battle" buttons as before.
+  const teams = [battle.challengerTeam, battle.opponentTeam];
+  const enough = teams.every((t) => t && new Set([...(t.members || []), t.captain].filter(Boolean).map(sid)).size >= MIN_PLAYERS);
+  const later = !!battle.scheduledAt && new Date(battle.scheduledAt).getTime() > Date.now() + 5 * 60 * 1000;
+  const startNow = enough && !later;
+  if (startNow) {
+    Object.assign(battle, { status: 'live', startedAt: new Date(), challengerReady: true, opponentReady: true });
+  }
   await battle.save();
+
+  if (startNow) {
+    const ids = [...new Set(teams.flatMap((t) => [...(t.members || []), t.captain]).filter(Boolean).map(sid))];
+    await Notification.broadcast(
+      ids,
+      'battle_started',
+      'Battle is LIVE! 🪁',
+      `${battle.challengerTeam.name} vs ${battle.opponentTeam.name} has started!`,
+      'Battle',
+      battle._id
+    );
+  }
 
   // Notification to the challenger captain - include the schedule info too
   const schedText = battle.scheduledAt
     ? ` Match schedule: ${new Date(battle.scheduledAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}.`
     : '';
-  await Notification.send(
+  if (!startNow) await Notification.send(
     battle.challengerCaptain,
     'battle_accepted',
     `${myTeam.name} accepted the challenge! 🎉`,
@@ -642,7 +664,9 @@ router.post('/:id/accept', protect, wrap('Accept challenge', async (req, res) =>
 
   res.status(200).json({
     success: true,
-    message: `Challenge accepted! The match will begin once both captains press "Start Battle".`,
+    message: startNow
+      ? 'Challenge accepted! The match is LIVE.'
+      : 'Challenge accepted! The match will begin once both captains press "Start Battle".',
     battle: battleDetail(battle, req.user._id),
   });
 }));

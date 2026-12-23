@@ -8,6 +8,7 @@ import 'tournament_hub_screen.dart';
 import 'feed_screens.dart';
 import 'score_center_screen.dart';
 import 'referral_screen.dart';
+import 'kaata_screen.dart';
 import '../utils/app_theme.dart';
 
 /// The page opened by the 3-line (menu) icon in the dashboard header.
@@ -46,6 +47,9 @@ class _MoreMenuScreenState extends State<MoreMenuScreen> {
       _Item(Icons.groups_2_rounded, 'Community & Events', 'Kite flyers, meets & events', () => const CommunityScreen()),
       _Item(Icons.military_tech_rounded, 'Seniors & Vlogs', 'Senior players and their vlogs', () => const SeniorsVlogsScreen()),
       _Item(Icons.live_tv_rounded, 'Streaming', 'Live matches & replays', () => const StreamingScreen()),
+    ]),
+    _Group('KAATA', [
+      _Item(Icons.menu_book_rounded, 'Kaata (Ledger)', 'Track who owes you and what you owe', () => const KaataScreen()),
     ]),
     _Group('REWARDS', [
       _Item(Icons.card_giftcard_rounded, 'Refer & Earn', 'Invite friends, get shop discounts', () => const ReferralScreen()),
