@@ -205,7 +205,9 @@ function step(room, dt) {
 setInterval(() => {
   const now = Date.now();
   for (const [code, room] of rooms) {
-    for (const [id, p] of room.players) if (now - p.seen > 8000) room.players.delete(id);
+    // a waiting room stays 5 minutes, so the host can switch apps to share the code
+    const limit = !room.match && room.status !== 'playing' ? 300000 : 8000;
+    for (const [id, p] of room.players) if (now - p.seen > limit) room.players.delete(id);
     if (!room.players.size) { rooms.delete(code); continue; }
     if (!room.players.has(room.host)) room.host = room.players.keys().next().value;
     if (room.match) {
