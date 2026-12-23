@@ -16,7 +16,7 @@ const Team = require('./models/Team');
 const app = express();
 
 // ==================== MIDDLEWARE ====================
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '5mb' })); // 5mb: Kaata ledger backups can be large
 app.use(cors({
   origin: '*',
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
@@ -43,6 +43,8 @@ app.use('/api/shop',          require('./routes/shop'));      // NEW: products +
 app.use('/api/orders',        require('./routes/orders'));    // NEW: cart checkout + my orders
 app.use('/api/referral',      require('./routes/referral'));  // NEW: Refer & Earn
 app.use('/api/hub',           require('./routes/hub'));       // NEW: menu pages (messages, community, tournaments, scores...)
+app.use('/api/kaata',         require('./routes/kaata'));     // NEW: Kaata ledger cloud backup / restore
+app.use('/api/pench',         require('./routes/pench'));     // Pench multiplayer rooms
 
 // Health check
 app.get('/api/health', (req, res) => {
